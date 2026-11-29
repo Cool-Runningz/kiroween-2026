@@ -4,6 +4,141 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 3: Delete tests catch a disk that was still readable while deleting
+
+**Covers:** phase-3-file-uploads, task 12.3 (completes top-level task 12)
+
+**What was built:**
+- `disks.deleteSweep.test.ts` has 23 tests for the DELETE sweep: pagination, 1000-key and 25-item batches, a failure at each of seven steps followed by a retry, live and expired leases, the time budget, and the order of the final steps.
+- A one-line fix in `getDiskHandler` so a deleting disk returns the same 404 as a missing one.
+
+**Concepts explained:**
+- **Test that fails first:** the test was written from the requirement ("every read of a deleting disk is a 404"), not from the code, so it found a place the code had missed. Writing tests from the requirement is what makes them useful.
+- **Same answer for "gone" and "not yours":** the handler returns an identical 404 body for a missing disk, someone else's disk and a deleting disk, so a caller cannot tell them apart.
+
+**Decisions:** The test was kept strict and the handler was fixed. Earlier, task 5.1 had left `GET /disks/{diskId}` unguarded because the task text only named mutations, but requirement 10.2 covers reads too.
+
+**Challenges:** `GET /disks/{diskId}` returned 200 for a deleting disk. The cause was a missing `deleting` check in that one handler. The other read paths already had the check.
+
+**Takeaways:**
+- `getDiskById` still returns deleting disks on purpose, because the sweep needs them. Every new handler must check `deleting` itself.
+- The sweep reads `Date.now()` directly, so time tests spy on it.
+
+**Who did what:** Kiro wrote the tests and the fix. Understanding not confirmed.
+Check yourself: (1) Why must a deleting disk look "not found" to a read? (2) Why does `getDiskById` still return it?
+
+---
+
+## 2026-11-29 - Phase 3: Counter invariant tests and the resumable DELETE sweep
+
+**Covers:** phase-3-file-uploads, tasks 10.2, 11.1, 11.2, 12.1 and 12.2 (completes top-level tasks 10 and 11)
+
+**What was built:**
+- Create, edit and remove handlers for notes and links, and the store helpers DELETE needs (mark deleting, list file items, batch-delete, remove the disk last).
+- `counterInvariants.test.ts` runs random sequences of up to 220 operations and checks the three counters after every step. `concurrencyInvariants.test.ts` runs operations at the same time and checks that limits hold and a lease has one winner.
+- `deleteDiskHandler` now runs a sweep: set the marker, check for live leases, delete S3 objects by key and by prefix, delete file items, re-list `committed/`, then delete the disk item last. It returns a retryable 409 `OPERATION_IN_PROGRESS` when a lease is live or the 6 s budget runs out.
+
+**Concepts explained:**
+- **Invariant test:** instead of one expected result, you state a rule that must always hold (for example, `activeItemCount` equals the number of visible items) and check it after random actions. It is like a property check on state in a frontend reducer.
+- **Concurrency test with a fake:** the fake store can pause between steps, so tests can interleave requests. It checks ordering and outcomes, but cannot prove DynamoDB's own isolation.
+- **Resumable operation:** each DELETE does as much as it can and can be called again. Every step is safe to repeat, so a crash or a timeout only means "call again".
+
+**Decisions:** The sweep lives in `modules/disks.ts`, not the repository, because the repository has no object store. Shared test overrides moved into `storeProviders.ts` to avoid a circular import. A failed S3 batch delete returns a generic 500 (design wording) rather than the retryable 409, and a repeat DELETE retries the same keys either way.
+
+**Challenges:** None of the invariant or concurrency runs found a violation. A caveat: nobody checked that the random runs reach every success path, or that the tests would fail against a deliberately broken fake.
+
+**Takeaways:**
+- Passing property tests are only as strong as the operations they reach.
+- `DisksRepository.deleteDisk` is now unused by the handler but still used by one test.
+
+**Who did what:** Kiro implemented all of it. Understanding not confirmed.
+Check yourself: (1) Why does DELETE return "retry later" instead of waiting for a lease to expire? (2) Why is the disk item deleted last?
+
+---
+
+## 2026-11-29 - Phase 3: Confirm and cancel handlers, and non-destructive note/link edits in the stores
+
+**Covers:** phase-3-file-uploads, tasks 9.2 and 10.1 (completes top-level task 9)
+
+**What was built:**
+- `confirmUploadHandler` claims the lease, checks the uploaded object (HEAD for length and type, then the first bytes for a JPEG/PNG/WebP signature), copies it to `committed/`, finalizes in DynamoDB and deletes the pending copy as a best effort.
+- `cancelUploadHandler` releases a pending reservation and deletes both S3 keys, and a repeated cancel succeeds.
+- `editNoteOrLink` and `removeFile` in the stores follow the generation rules: an edit retires the old item and adds a new one in one transaction, and a removal only marks the item.
+
+**Concepts explained:**
+- **HEAD check vs the first-bytes check:** HEAD asks S3 for an object's size and type without downloading it. Those values come from the uploader's request, so the handler also reads the first few bytes and compares them with what a JPEG, PNG or WebP starts with. It is the same idea as not trusting a file's extension.
+- **Non-destructive edit:** editing a note does not overwrite it. The old item is marked as removed from the next saved version and a new item is added. Recipients keep seeing the old one until the creator saves.
+- **404 vs 403 on HEAD:** a missing object is reported as "upload not found". A 403 is treated as a server configuration error, never as "missing".
+
+**Decisions:** If releasing a reservation after a failed check itself fails, the handler returns a retryable `CONFIRMATION_IN_PROGRESS` and leaves the S3 objects alone, because deleting them could hurt a concurrent confirmation. The task did not cover this case, so it was a judgment call.
+
+**Challenges:** The handler's expiry check uses `Date.now()` while the fake store has its own clock, so two lease-timing paths (expired lease at finalize, minimum time before copy) are not yet tested at the handler level. Task 9.3 is meant to cover them.
+
+**Takeaways:**
+- A remove or edit never deletes data. Only disk deletion does.
+- Only the cancel handler deletes S3 objects early, and only after the DynamoDB release succeeds.
+
+**Who did what:** Kiro implemented both. Understanding not confirmed.
+Check yourself: (1) Why read the first bytes when HEAD already reports a content type? (2) Why does an edit add a new item instead of changing the old one?
+
+---
+
+## 2026-11-29 - Phase 3: Confirmation leases, finalize and cancel in the stores
+
+**Covers:** phase-3-file-uploads, tasks 8.1 and 9.1
+
+**What was built:**
+- `claimConfirmation` takes a 30-second lease on a pending photo in one `TransactWriteItems`: it updates the file item and checks the disk is not deleting.
+- `finalizeConfirmation` marks the photo committed and lowers `pendingUploadCount`. It needs the matching lease token and an unexpired lease, and it works while the disk is deleting.
+- `releaseReservation` and `cancelPendingUpload` delete a pending item and undo its counters, but refuse while another request holds a live lease (plus a 5 s margin).
+- `files.ts` handles requesting, retrying and listing uploads, and the fake store mirrors all of it.
+
+**Concepts explained:**
+- **Lease:** a claim that expires on its own. If a request crashes, nobody has to clean up, because the claim simply runs out. A browser tab with a lock that times out is the nearest frontend comparison.
+- **Lease token:** a random value stored with the claim. A later request that re-claims gets a new token, so an older, slower request can no longer finish the job.
+- **Idempotent retry:** finalizing twice must not subtract twice, so a second attempt that finds the photo already committed reports success without touching the counter.
+
+**Decisions:** You chose that finalize requires an unexpired lease, not only a matching token. The first implementation followed the design, which let an expired but uncontested lease finalize. The alternative avoids leaving a copied object when a confirmation runs slow, but a request that runs past 30 s now fails and must be retried. `design.md` and `requirements.md` were edited to match.
+
+**Challenges:** The design's code used `if_not_exists` and arithmetic inside condition expressions, which DynamoDB does not allow (see the earlier entry). Times such as "now minus the margin" are now computed in code and passed in as values. Checked against DynamoDB Local.
+
+**Takeaways:**
+- A lease that has expired is no longer proof that nobody else is working, so cancel waits an extra margin.
+- Spec and code can disagree. Reviewing a flagged difference caught this one before more code depended on it.
+
+**Who did what:** You made the finalize decision. Kiro implemented and checked it. Understanding not confirmed.
+Check yourself: (1) Why does a new claim stop an old request from finalizing? (2) Why does cancel wait longer than the lease expiry?
+
+---
+
+## 2026-11-29 - Phase 3: The all-or-nothing "add a file" write, and a design snippet that was invalid
+
+**Covers:** phase-3-file-uploads, tasks 7.1-7.2
+
+**What was built:**
+- `fileValidation.ts` checks photo declarations (type, extension, size, name), notes, links (http/https only) and the first bytes of a file.
+- `fileStore.ts` now adds a photo reservation or a note/link in one `TransactWriteItems`: one write updates the disk's counters under conditions, and one `Put` creates the file item.
+- When the transaction is refused, one consistent read of the disk decides which error to return: not found, stale generation, item limit or disk full.
+- `listWorkingFiles` returns the creator's files and pending uploads, and `getFile` reads one item.
+
+**Concepts explained:**
+- **Transaction:** several writes that either all happen or none do, like a database transaction in a SQL app. Here it keeps a disk's counters and its file items from drifting apart.
+- **Condition expression:** the rule DynamoDB checks before applying a write. It runs inside the database, so two requests arriving together cannot both pass a limit check.
+- **Why counters on the disk:** counting items with a query and then writing leaves a gap for a second request. A counter on the same item that the condition checks closes the gap.
+
+**Decisions:** Handlers pass `expectedGeneration` explicitly, because the store cannot know the client's generation otherwise. This adds a parameter that the design's signatures did not have.
+
+**Challenges:** The design wrote the conditions as `if_not_exists(activeItemCount, :zero) < :limit` and `totalWorkingSize + :size <= :capacity`. DynamoDB condition expressions allow neither `if_not_exists` nor arithmetic. The code uses `(attribute_not_exists(activeItemCount) OR activeItemCount < :limit)` and `totalWorkingSize <= :maxBefore`, with `:maxBefore` computed as capacity minus size. `if_not_exists` is still valid in the update part. A quick run against DynamoDB Local confirmed the limits (50 MB exactly accepted, one more byte refused). The design.md snippet has not been corrected.
+
+**Takeaways:**
+- Do arithmetic in code and pass the result as a value. Conditions can only compare.
+- A passing fake test does not prove a DynamoDB expression is valid. DynamoDB Local found this one.
+
+**Who did what:** Kiro implemented and sanity-checked it. Understanding not confirmed.
+Check yourself: (1) Why is a counter on the disk item safer than counting file items before writing? (2) How do you check "size fits" when conditions cannot add numbers?
+
+---
+
 ## 2026-11-29 - Phase 3: Phase 2 writes now refuse a disk that is being deleted
 
 **Covers:** phase-3-file-uploads, tasks 5.1-5.3 (completes top-level task 5)

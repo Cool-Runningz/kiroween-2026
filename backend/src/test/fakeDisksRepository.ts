@@ -36,6 +36,11 @@ export interface FakeDisksRepository extends DisksRepository {
   /** Set totalPublishedSize directly. Throws if the disk does not exist. */
   setTotalPublishedSize(diskId: string, size: number): void;
   getStoredDisk(diskId: string): DiskRecord | undefined;
+  /**
+   * The live (uncloned) disk map keyed by PK. Shared with the fake file store so
+   * counter updates land on the same Disk_Items. Tests should not use this directly.
+   */
+  liveDisks(): Map<string, DiskRecord>;
   getAllDisks(): DiskRecord[];
   getAllIdentities(): IdentityRecord[];
   hasIdentity(tokenHash: string): boolean;
@@ -193,6 +198,9 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     getStoredDisk(diskId) {
       const disk = disks.get(diskKey(diskId));
       return disk ? clone(disk) : undefined;
+    },
+    liveDisks() {
+      return disks;
     },
     getAllDisks() {
       return clone([...disks.values()]);

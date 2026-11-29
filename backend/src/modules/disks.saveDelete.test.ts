@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ALLOWED_COLORS, ALLOWED_LABEL_STYLES } from "../lib/diskOptions";
 import { hashToken } from "../lib/tokens";
 import { createFakeDisksRepository } from "../test/fakeDisksRepository";
+import { createFakeFileStore } from "../test/fakeFileStore";
+import { FakeObjectStore } from "../test/fakeObjectStore";
+import { setFileStore, setObjectStore } from "../lib/storeProviders";
 import {
   createDiskHandler,
   deleteDiskHandler,
@@ -14,14 +17,23 @@ import {
 } from "./disks";
 
 const repo = createFakeDisksRepository();
+const files = createFakeFileStore(repo);
+let objects = new FakeObjectStore();
 
 beforeEach(() => {
   repo.reset();
+  files.reset();
+  objects = new FakeObjectStore();
   setDisksRepository(repo);
+  // Delete now sweeps through the file and object stores.
+  setFileStore(files);
+  setObjectStore(objects);
 });
 
 afterEach(() => {
   setDisksRepository(null);
+  setFileStore(null);
+  setObjectStore(null);
 });
 
 interface Meta {
@@ -155,6 +167,67 @@ describe("delete handler examples", () => {
     const res = await del(token, "not-a-uuid");
     expect(res.statusCode).toBe(404);
     expect(parse(res)).toEqual(NOT_FOUND);
+  });
+
+  const reserve = async (token: string, diskId: string, fileId: string) => {
+    const out = await files.reservePhotoUpload(
+      diskId,
+      hashToken(token),
+      { fileId, fileName: "a.png", mimeType: "image/png", sizeBytes: 10 },
+      0,
+    );
+    expect(out.outcome).toBe("created");
+  };
+
+  it("removes File_Items and every object under both prefixes, including orphans, and spares other disks", async () => {
+    const { token, diskId } = await createDisk();
+    const other = await createDisk();
+    await reserve(token, diskId, "f1");
+    const bytes = Buffer.from("x");
+    objects.seedObject(`uploads/pending/${diskId}/f1`, bytes, "image/png");
+    objects.seedObject(`uploads/committed/${diskId}/orphan`, bytes, "image/png");
+    objects.seedObject(`uploads/pending/${other.diskId}/keep`, bytes, "image/png");
+
+    const res = await del(token, diskId);
+    expect(res.statusCode).toBe(200);
+    expect(parse(res)).toEqual({ diskId });
+    expect(objects.allKeys()).toEqual([`uploads/pending/${other.diskId}/keep`]);
+    expect(files.getAllFiles(diskId)).toHaveLength(0);
+    expect(repo.getStoredDisk(diskId)).toBeUndefined();
+    expect(repo.hasIdentity(hashToken(token))).toBe(true);
+  });
+
+  it("returns a retryable 409 with Retry-After while a lease is live and leaves everything in place", async () => {
+    const { token, diskId } = await createDisk();
+    await reserve(token, diskId, "f1");
+    objects.seedObject(`uploads/pending/${diskId}/f1`, Buffer.from("x"), "image/png");
+    expect((await files.claimConfirmation(diskId, hashToken(token), "f1")).outcome).toBe("claimed");
+
+    const res = await del(token, diskId);
+    expect(res.statusCode).toBe(409);
+    expect(parse(res).code).toBe("OPERATION_IN_PROGRESS");
+    expect(Number(res.headers?.["Retry-After"])).toBeGreaterThan(0);
+    expect(repo.getStoredDisk(diskId)?.deleting).toBe(true);
+    expect(files.getAllFiles(diskId)).toHaveLength(1);
+    expect(objects.allKeys()).toHaveLength(1);
+  });
+
+  it("returns 500 and keeps the marker and Disk_Item when an object fails to delete, then completes on repeat", async () => {
+    const { token, diskId } = await createDisk();
+    const key = `uploads/committed/${diskId}/stuck`;
+    objects.seedObject(key, Buffer.from("x"), "image/png");
+    objects.forceDeleteFailure([key]);
+
+    const failed = await del(token, diskId);
+    expect(failed.statusCode).toBe(500);
+    expect(repo.getStoredDisk(diskId)?.deleting).toBe(true);
+    expect(objects.allKeys()).toEqual([key]);
+
+    // The fault clears (reset also empties the fake bucket), and a repeat DELETE completes.
+    objects.reset();
+    const retry = await del(token, diskId);
+    expect(retry.statusCode).toBe(200);
+    expect(repo.getStoredDisk(diskId)).toBeUndefined();
   });
 });
 

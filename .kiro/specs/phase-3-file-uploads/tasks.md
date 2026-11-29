@@ -95,25 +95,25 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Handler tests against the fake: with `deleting = true`, `PUT /disks/{diskId}` (rename and restyle) and `POST /disks/{diskId}/save` return 404 `NOT_FOUND` with a body identical to a nonexistent disk and change nothing; `GET /disks` omits the disk; Save copies `totalWorkingSize` into `totalPublishedSize` and still touches no file item; the existing Phase 2 tests still pass
     - _Requirements: 5.6, 5.7, 5.8, 10.2, 10.3, 16.12, 20.1, 20.4_
 
-- [-] 6. Checkpoint — ObjectStore and guards, then commit
+- [x] 6. Checkpoint — ObjectStore and guards, then commit
   - Run `npx vitest --run` and `npx tsc --noEmit` in `backend/`; ensure all tests pass, ask the user if questions arise
   - Before committing, check nothing sensitive is staged: stage files by name only, then run `git diff --cached --name-only` and confirm it contains no `backend/env.json`, no `.aws-sam/`, no `node_modules/`, no MinIO credentials, no signed URLs, and no management tokens (`git diff --cached` searched for `X-Amz-Signature`, `Bearer `, `MINIO_ROOT`). Ask the user to confirm before running `git commit`
   - _Requirements: 11.1, 14.4_
 
-- [ ] 7. FileStore foundation, validation and the item-adding transaction
-  - [~] 7.1 Create `src/lib/fileValidation.ts` and the `FileStore` types in `src/lib/fileStore.ts`
+- [x] 7. FileStore foundation, validation and the item-adding transaction
+  - [x] 7.1 Create `src/lib/fileValidation.ts` and the `FileStore` types in `src/lib/fileStore.ts`
     - Validators: photo declaration (MIME exactly one of three, extension consistent with type case-insensitively, size an integer from 1 to the File_Size_Limit, file name trimmed to 1 to 100 characters), note text (1 to 10,000 trimmed), link URL (`URL` constructor, `http`/`https` only, at most 2,048 characters), link label (1 to 100 trimmed). Error messages name the rule and never echo the submitted value. Reuse `parseRequestBody` from `validation.ts`
     - In `fileStore.ts`, define `FileRecord`, the outcome types and the `FileStore` interface from the design (stub the methods later tasks implement) and export `getFileStore()` following the `getDisksRepository()` caching pattern
     - _Requirements: 1.5, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.18, 12.3, 12.4, 12.5, 12.11_
 
-  - [~] 7.2 Implement the DynamoDB item-adding transaction and reads in `fileStore.ts`
+  - [x] 7.2 Implement the DynamoDB item-adding transaction and reads in `fileStore.ts`
     - `reservePhotoUpload` and `createNoteOrLink`: one `TransactWriteItems` of an `Update` on the Disk_Item (condition: deleting not set, `publishedGeneration = :expected`, `if_not_exists(activeItemCount, 0) < 100`, and for photos `totalWorkingSize + :size <= 50 MB`; effect: `activeItemCount` plus 1 via `if_not_exists`, and for photos `totalWorkingSize` plus size and `pendingUploadCount` plus 1) and a `Put` of the File_Item guarded by `attribute_not_exists(PK)`. Ownership is part of the Disk_Item condition (`GSI1PK = :mgmt`)
     - On `TransactionCanceledException`, one `GetItem` on the Disk_Item to classify: not found, not owned or deleting gives `not-found`; generation mismatch gives `stale`; item count gives `item-limit`; capacity gives `disk-full`
     - Reads: `listWorkingFiles` (one consistent `Query` on `PK` with `SK` beginning `FILE#`, partitioned into committed working files and pending uploads, returns null for not-found, not-owned or deleting) and `getFile`
     - Never decide a limit by querying and then writing. On SDK errors log only `{ errorName, context }`
     - _Requirements: 1.1, 1.6, 1.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.16, 2.19, 2.20, 5.12, 6.11, 7.1, 7.2, 12.1, 12.2_
 
-  - [~] 7.3 Create the in-memory fake in `src/test/fakeFileStore.ts`
+  - [x] 7.3 Create the in-memory fake in `src/test/fakeFileStore.ts`
     - Implements `FileStore` over the same state object as `fakeDisksRepository`, reproducing every condition from 7.2 (ownership, deleting, generation, item limit, capacity, missing `activeItemCount` as 0) and the same outcomes. Add a way for tests to set clock time, set the marker, and inspect every File_Item and counter
     - _Requirements: 14.2, 14.3, 16.1_
 
@@ -124,8 +124,8 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Include boundary examples: exactly 10,485,760 bytes and one more; 0 bytes; `.JPG` with `image/jpeg`; `.png` with `image/jpeg`; `javascript:` and `file:` links; 2,048 versus 2,049 characters
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 12.3, 12.4, 12.5_
 
-- [ ] 8. Photo upload request, retry, listing and previews
-  - [~] 8.1 Create `src/modules/files.ts` with the request, retry and list handlers and register the routes
+- [x] 8. Photo upload request, retry, listing and previews
+  - [x] 8.1 Create `src/modules/files.ts` with the request, retry and list handlers and register the routes
     - `requestUploadHandler` (`POST /disks/{diskId}/files/uploads`): authenticate, validate UUID and body, validate the declaration before any S3 call, generate `fileId`, read the disk for `publishedGeneration`, call `reservePhotoUpload`, then `createUploadUrl`, return 201 with `{ file, uploadUrl, uploadUrlExpiresAt }` and `Cache-Control: no-store`. Map outcomes: `stale` to `STALE_WRITE`, `disk-full` to `DISK_FULL`, `item-limit` to `ITEM_LIMIT_REACHED`, `not-found` to `NOT_FOUND`. Ignore client-supplied `fileId`, `uploadStatus`, `s3Key`, generations. Never store a URL
     - `retryUploadHandler` (`POST .../uploads/{fileId}/retry`): ownership check, pending photo only, return a fresh URL for the same key without changing any counter
     - `listFilesHandler` (`GET /disks/{diskId}/files`): return `{ files, pendingUploads }` with `Cache-Control: no-store`; each committed photo gets a fresh `downloadUrl` and `downloadUrlExpiresAt`; never include `PK`, `SK`, `s3Key`, lease fields, or tokens; no Download_URL for a removed photo
@@ -133,19 +133,19 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Run `npx tsc --noEmit` and `sam build`
     - _Requirements: 1.1, 1.2, 1.4, 1.7, 1.8, 1.9, 1.10, 1.11, 2.7, 6.1, 6.11, 6.12, 6.13, 7.3, 7.4, 7.5, 7.6, 7.7, 8.3, 8.4, 8.6, 8.7, 11.3, 11.4, 19.1, 19.2, 19.4_
 
-  - [~] 8.2 Write handler tests for request, retry and list
+  - [x] 8.2 Write handler tests for request, retry and list
     - Against the fakes: successful request creates a pending item with `addedInGeneration = publishedGeneration + 1` and returns a URL with `no-store`; bad type, extension mismatch and 10 MB plus one return `UNSUPPORTED_FILE_TYPE` or `FILE_TOO_LARGE` with no item, no counter change and no URL signed; `STALE_WRITE`, `DISK_FULL`, `ITEM_LIMIT_REACHED` and deleting `NOT_FOUND` each return the right code, including on a disk with no `activeItemCount`; cross-tenant access returns 404 identical to nonexistent; no response contains `PK`, `SK`, `s3Key`, a lease field or a token; retry changes no counter; list separates pending from committed
     - _Requirements: 1.1, 1.8, 2.4, 2.5, 2.7, 2.11, 2.12, 2.13, 2.14, 2.20, 6.1, 6.11, 6.12, 16.5, 16.8, 16.9_
 
-- [ ] 9. Confirmation (lease), cancellation and release
-  - [~] 9.1 Implement claim, finalize, release and cancel in `fileStore.ts` and `fakeFileStore.ts`
+- [x] 9. Confirmation (lease), cancellation and release
+  - [x] 9.1 Implement claim, finalize, release and cancel in `fileStore.ts` and `fakeFileStore.ts`
     - `claimConfirmation`: `TransactWriteItems` of an `Update` on the File_Item (condition `uploadStatus = pending` and lease absent or expired; sets a new random `confirmLeaseId` and `confirmLeaseUntil = now + LEASE_MS`) and a `ConditionCheck` on the Disk_Item that the marker is not set. On failure, read the item to return `already-committed`, `lease-live`, or `not-found`
     - `finalizeConfirmation`: `TransactWriteItems` setting `uploadStatus = committed` and the committed `s3Key`, removing the lease fields, and decrementing `pendingUploadCount`; conditional on `uploadStatus = pending` and `confirmLeaseId` equal to the caller's token; no `deleting` condition (the one exemption); never changes `activeItemCount` or `totalWorkingSize`; an already-committed failure returns `already-done`
     - `releaseLeaseBestEffort`; `releaseReservation` (one DynamoDB-only transaction: delete the pending item conditional on pending and (no Lease_Live or the caller's own token), decrement `pendingUploadCount`, `totalWorkingSize` by `sizeBytes` and `activeItemCount`); `cancelPendingUpload` returning `cancelled`, `already-gone`, `already-committed`, or `lease-live`. Counters must never go below 0
     - Lease_Live is `confirmLeaseUntil + LEASE_SAFETY_MS > now`; a new claim uses plain expiry. Take the clock from an injectable function so tests control time
     - _Requirements: 4.2, 4.8, 4.9, 4.10, 4.12, 4.16, 4.17, 4.18, 5.1, 5.2, 5.3, 5.4, 5.5, 5.11, 6.2, 6.3, 6.5, 6.8, 6.9, 6.10, 10.4_
 
-  - [~] 9.2 Add `confirmUploadHandler` and `cancelUploadHandler` to `src/modules/files.ts` and register routes
+  - [x] 9.2 Add `confirmUploadHandler` and `cancelUploadHandler` to `src/modules/files.ts` and register routes
     - Confirm, in order: claim (map failures per 4.12); `headObject` (null gives release lease best-effort plus 409 `UPLOAD_NOT_FOUND`; any other error gives release lease plus 500 `INTERNAL_ERROR`, never `UPLOAD_NOT_FOUND`); compare length and content type to the declaration; `readFirstBytes` and compare to the JPEG, PNG or WebP signature; on any disagreement apply the Release_Procedure with the invocation's own token and return 400 `UPLOAD_INVALID`, then delete both S3 keys best-effort; check at least `MIN_COPY_LEASE_MS` remains (otherwise release and return `CONFIRMATION_IN_PROGRESS` with `Retry-After`); `copyObject`; finalize; best-effort delete of the pending object. A retry on an already-committed photo returns success without calling S3
     - Cancel: Release_Procedure step 1 in DynamoDB first, then best-effort delete of both the pending and committed keys; `lease-live` returns `CONFIRMATION_IN_PROGRESS` with `Retry-After`; `already-committed` returns `ALREADY_COMMITTED`; already gone returns 200
     - Same 404 for a `fileId` that does not exist, belongs to another disk, or belongs to another identity. Register `POST .../uploads/{fileId}/confirm` and `.../cancel` in `app.ts`
@@ -159,13 +159,13 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - **Validates: Requirements 2.17, 4.2, 4.4, 4.5, 4.10, 4.15, 4.16, 4.21, 6.6, 6.8, 16.3, 16.7, 16.10, 16.14, 16.16**
     - _Requirements: 4.10, 4.13, 4.14, 4.15, 4.16, 6.5, 6.6, 6.8, 6.9, 6.10, 16.7, 16.10, 16.14, 16.16_
 
-- [ ] 10. Notes, links and removal
-  - [~] 10.1 Implement `editNoteOrLink` and `removeFile` in `fileStore.ts` and `fakeFileStore.ts`
+- [x] 10. Notes, links and removal
+  - [x] 10.1 Implement `editNoteOrLink` and `removeFile` in `fileStore.ts` and `fakeFileStore.ts`
     - Edit: one `TransactWriteItems` of an `Update` on the old item (`removedInGeneration = publishedGeneration + 1`, conditional on it having none), a `Put` of the new item (new `fileId`, same type, `addedInGeneration = publishedGeneration + 1`), and a `ConditionCheck` on the Disk_Item (owner, deleting not set, `publishedGeneration = :expected`). `activeItemCount` unchanged and no item-limit check
     - Remove: one transaction setting `removedInGeneration` (conditional on none) and decrementing `activeItemCount`, plus `totalWorkingSize` for a photo, on the Disk_Item (deleting not set, generation matches). No File_Item or S3 object is deleted. Removing a pending photo goes through cancel, not here
     - _Requirements: 5.5, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 12.6, 12.7, 12.8, 12.12_
 
-  - [~] 10.2 Add `createFileHandler`, `editFileHandler` and `removeFileHandler` to `src/modules/files.ts` and register routes
+  - [x] 10.2 Add `createFileHandler`, `editFileHandler` and `removeFileHandler` to `src/modules/files.ts` and register routes
     - `POST /disks/{diskId}/files` (note or link by body `type`, 201 with `{ file }`), `PUT /disks/{diskId}/files/{fileId}` (200 with the new `fileId`; 404 if the old id is already removed), `DELETE /disks/{diskId}/files/{fileId}` (200 `{ fileId }`; 404 if already removed; `STALE_WRITE` on a generation mismatch)
     - Bodies are validated with `fileValidation.ts` and treated as plain text
     - _Requirements: 9.1, 9.3, 9.7, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.8, 12.10, 12.11, 12.12, 19.1, 19.3_
@@ -176,8 +176,8 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Examples: edit at exactly 100 items succeeds; an edit with the old `fileId` after an edit returns 404; remove sets `removedInGeneration` without deleting the item or S3 object; remove of an already-removed item returns 404; recipients' generation filter (test helper only) still sees the old item until Save
     - _Requirements: 9.1, 9.2, 9.3, 12.6, 12.7, 16.4_
 
-- [ ] 11. Counter invariants (core)
-  - [~] 11.1 Write the randomized counter invariant tests (core, not optional)
+- [x] 11. Counter invariants (core)
+  - [x] 11.1 Write the randomized counter invariant tests (core, not optional)
     - `fast-check`, at least 100 runs, tagged with the design property. Generate sequences of reserve, claim, finalize, cancel, failed-verification release, remove, create and edit note and link, remove note and link against the fakes, with random sizes, types and generations
     - **Property 1: Counters always equal their defining sets** (checked after every operation, not just at the end; `activeItemCount` never above 100, `totalWorkingSize` never above the Capacity_Limit, nothing negative)
     - **Property 2: A failed condition changes nothing** (a snapshot before and after every rejected operation is identical)
@@ -185,7 +185,7 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - **Validates: Requirements 2.15, 5.1, 5.2, 5.3, 5.11, 6.11, 6.12, 7.1, 7.8, 16.2, 16.4, 21.3, 21.4**
     - _Requirements: 2.15, 5.1, 5.2, 5.3, 5.11, 16.2, 16.4, 21.3, 21.4_
 
-  - [~] 11.2 Write the concurrency invariant tests (core, not optional)
+  - [x] 11.2 Write the concurrency invariant tests (core, not optional)
     - Using `Promise.all` against the fakes (with the fake yielding between its read and write steps so interleavings occur): many simultaneous reservations near 100 items and near 50 MB; a confirm racing a cancel; repeated simultaneous confirms; a note edit racing a remove. After each run assert the three counter invariants and that the limits were not exceeded
     - _Requirements: 2.15, 2.16, 4.21, 21.3, 21.4_
 
@@ -194,18 +194,18 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Do not start DynamoDB Local from the task; skip with a clear message when it is not reachable
     - _Requirements: 2.8, 2.9, 4.2, 4.8, 6.3, 12.6, 16.1, 21.4_
 
-- [ ] 12. Resumable disk delete with sweep
-  - [~] 12.1 Add the delete helpers to `fileStore.ts` and `fakeFileStore.ts`
+- [x] 12. Resumable disk delete with sweep
+  - [x] 12.1 Add the delete helpers to `fileStore.ts` and `fakeFileStore.ts`
     - `startDiskDeletion` (conditional `UpdateItem` `SET deleting = true`, condition `attribute_exists(PK) AND GSI1PK = :hash`, succeeds whether or not already set), `listAllFileItemsForDelete` (consistent-read `Query`, follows `LastEvaluatedKey`), `deleteFileItems` (`BatchWriteItem` chunks of 25, retries `UnprocessedItems` with backoff), `finishDiskDeletion` (deletes the Disk_Item only; never the Identity_Item)
     - _Requirements: 10.1, 10.4, 10.5, 10.11, 10.16_
 
-  - [~] 12.2 Rewrite `deleteDisk` as the resumable sweep in `lib/disksRepository.ts` and `modules/disks.ts`
+  - [x] 12.2 Rewrite `deleteDisk` as the resumable sweep in `lib/disksRepository.ts` and `modules/disks.ts`
     - Order per invocation: set the marker (404 if not owned or missing); drain check (any Lease_Live item returns 409 `OPERATION_IN_PROGRESS` with `Retry-After` and leaves everything in place); sweep S3 (every `s3Key` plus a listing of `uploads/committed/<diskId>/` and `uploads/pending/<diskId>/`, exact prefixes with the trailing slash, `deleteObjects` in batches with the `failedKeys` check); delete the File_Items; final listing of `committed/<diskId>/`, deleting anything found and never deleting the Disk_Item unless the listing is empty; delete the Disk_Item last
     - Check `DELETE_TIME_BUDGET_MS` before each page of work; when used up, return the retryable 409 with a short `Retry-After`. Any step failure returns 500 `INTERNAL_ERROR` and leaves the marker and remaining data in place. A completed delete still returns 200 `{ diskId }`, a repeat after completion still returns 404
     - Update the existing Phase 2 delete tests for the new response and the S3 sweep
     - _Requirements: 10.1, 10.2, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 10.16, 10.17, 10.18, 16.12_
 
-  - [~] 12.3 Write the core delete tests (core, not optional)
+  - [x] 12.3 Write the core delete tests (core, not optional)
     - Marker is set first and file operations on a deleting disk return 404; every pending and committed key and every object under the disk's two prefixes is removed, including an orphan no File_Item references; another disk's objects survive; the Identity_Item survives; a failure at each step leaves the marker and remaining data in place and a repeated DELETE completes; the Disk_Item is not deleted while the final committed listing returns keys
     - _Requirements: 10.1, 10.2, 10.4, 10.7, 10.12, 10.14, 10.16, 16.6, 16.15_
 
@@ -213,8 +213,8 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Controlled step ordering against the fakes: delete before claim (claim returns 404); claim before delete (delete returns `OPERATION_IN_PROGRESS` while the lease is live, finalize is still allowed, then delete completes with no object left); crash after copy with no finalize (lease expires, delete removes the copied object); lease expiring inside the safety margin. Mechanics: more than one page of DynamoDB results and S3 listings, `DeleteObjects` per-key errors, `BatchWriteItem` unprocessed items, the time budget returning the retryable response
     - _Requirements: 4.22, 10.5, 10.8, 10.10, 10.11, 10.12, 16.13, 16.15_
 
-- [ ] 13. One-test-per-route deleting matrix
-  - [~] 13.1 Write the deleting-matrix test (core, not optional)
+- [x] 13. One-test-per-route deleting matrix
+  - [x] 13.1 Write the deleting-matrix test (core, not optional)
     - One named test per row of the design's matrix, against the fakes and through the router: rename, restyle, draft edit, Save, upload request, confirm claim, retry, cancel, remove, note create, link create, note edit, link edit each return 404 `NOT_FOUND` on a disk with `deleting = true` and leave all state unchanged; DELETE resumes (not 404); a finalize for a lease claimed before the marker was set still proceeds
     - _Requirements: 10.2, 10.4, 20.1, 20.2, 20.3, 20.4, 4.9_
 
@@ -223,7 +223,7 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - **Validates: Requirements 20.1, 20.2, 20.3**
     - _Requirements: 20.1, 20.2, 20.3_
 
-- [~] 14. Checkpoint — backend complete, then commit
+- [-] 14. Checkpoint — backend complete, then commit
   - Run `npx vitest --run` and `npx tsc --noEmit` in `backend/`, and `sam build`; confirm `template.yaml` changed only by the two endpoint parameters and variables
   - Ensure all tests pass, ask the user if questions arise
   - Before committing, check nothing sensitive is staged (same procedure as task 6: stage by name, `git diff --cached --name-only`, search the staged diff for `X-Amz-Signature`, `Bearer `, `MINIO_ROOT`, and confirm `backend/env.json` is not staged). Ask the user to confirm before running `git commit`

@@ -4,7 +4,18 @@ import { authenticate } from "../lib/auth";
 import type { AuthResult } from "../lib/auth";
 import { getDisksRepository } from "../lib/disksRepository";
 import type { DisksRepository, DiskRecord } from "../lib/disksRepository";
-import { badRequest, conflict, created, notFound, ok, unauthorized } from "../lib/response";
+import { DELETE_TIME_BUDGET_MS, LEASE_SAFETY_MS } from "../lib/fileConstants";
+import {
+  badRequest,
+  conflict,
+  conflictWithRetry,
+  created,
+  notFound,
+  ok,
+  serverError,
+  unauthorized,
+} from "../lib/response";
+import { currentFileStore, currentObjectStore } from "../lib/storeProviders";
 import { generateManagementToken, hashToken } from "../lib/tokens";
 import { parseRequestBody, validateDiskMetadata, validateExpectedGeneration } from "../lib/validation";
 import type { ValidationResult } from "../lib/validation";
@@ -170,7 +181,9 @@ export async function getDiskHandler(
   if (!isValidDiskId(diskId)) return notFound();
 
   const record = await repo.getDiskById(diskId);
-  if (!record || record.GSI1PK !== `MGMT#${auth.tokenHash}`) return notFound();
+  if (!record || record.GSI1PK !== `MGMT#${auth.tokenHash}` || record.deleting === true) {
+    return notFound();
+  }
 
   return ok(toPublicDisk(record));
 }
@@ -235,8 +248,87 @@ export async function deleteDiskHandler(
   const diskId = params.diskId ?? "";
   if (!isValidDiskId(diskId)) return notFound();
 
-  const deleted = await repo.deleteDisk(diskId, auth.tokenHash);
-  if (!deleted) return notFound();
+  return sweepDeleteDisk(diskId, auth.tokenHash);
+}
 
+// --- Resumable disk delete -------------------------------------------------
+
+const DELETE_BATCH_KEYS = 1000;
+const FILE_ITEM_BATCH = 25;
+const BUDGET_RETRY_AFTER_SECONDS = 2;
+
+function deleteInProgress(retryAfterSeconds: number): APIGatewayProxyResult {
+  return conflictWithRetry(
+    "Disk deletion is still in progress; try again shortly",
+    "OPERATION_IN_PROGRESS",
+    retryAfterSeconds,
+  );
+}
+
+/**
+ * Deletes every S3 object and File_Item of a disk, then the Disk_Item last. Each invocation
+ * is safe to repeat: failures return before the Disk_Item is removed and leave the
+ * Deleting_Marker set. Never waits for a lease; a live lease returns a retryable 409.
+ * Logs nothing here (no keys, tokens or URLs); store errors propagate to the app's 500.
+ */
+async function sweepDeleteDisk(diskId: string, tokenHash: string): Promise<APIGatewayProxyResult> {
+  const files = currentFileStore();
+  const objects = currentObjectStore();
+  const startedAt = Date.now();
+  const budgetLeft = (): boolean => Date.now() - startedAt < DELETE_TIME_BUDGET_MS;
+
+  /** Deletes keys in batches of 1000. Returns "failed", "budget" or "done". */
+  const deleteKeys = async (keys: string[]): Promise<"failed" | "budget" | "done"> => {
+    for (let i = 0; i < keys.length; i += DELETE_BATCH_KEYS) {
+      if (!budgetLeft()) return "budget";
+      const { failedKeys } = await objects.deleteObjects(keys.slice(i, i + DELETE_BATCH_KEYS));
+      if (failedKeys.length > 0) return "failed";
+    }
+    return "done";
+  };
+
+  // 1. Deleting_Marker (idempotent). Missing or not owned: same 404 as always.
+  if (!(await files.startDiskDeletion(diskId, tokenHash))) return notFound();
+
+  // 2. Drain check: consistent read; any live lease means come back later.
+  const items = await files.listAllFileItemsForDelete(diskId);
+  const now = Date.now();
+  let longestWaitMs = 0;
+  for (const item of items) {
+    if (item.confirmLeaseUntil !== undefined && item.confirmLeaseUntil + LEASE_SAFETY_MS > now) {
+      longestWaitMs = Math.max(longestWaitMs, item.confirmLeaseUntil + LEASE_SAFETY_MS - now);
+    }
+  }
+  if (longestWaitMs > 0) return deleteInProgress(Math.max(1, Math.ceil(longestWaitMs / 1000)));
+
+  // 3. Sweep S3: referenced keys plus everything under both exact prefixes.
+  if (!budgetLeft()) return deleteInProgress(BUDGET_RETRY_AFTER_SECONDS);
+  const keys = new Set<string>();
+  for (const item of items) if (item.s3Key) keys.add(item.s3Key);
+  for (const key of await objects.listByPrefix(`uploads/committed/${diskId}/`)) keys.add(key);
+  for (const key of await objects.listByPrefix(`uploads/pending/${diskId}/`)) keys.add(key);
+  const sweep = await deleteKeys([...keys]);
+  if (sweep === "failed") return serverError();
+  if (sweep === "budget") return deleteInProgress(BUDGET_RETRY_AFTER_SECONDS);
+
+  // 4. File_Items, 25 at a time.
+  const fileIds = items.map((item) => item.fileId);
+  for (let i = 0; i < fileIds.length; i += FILE_ITEM_BATCH) {
+    if (!budgetLeft()) return deleteInProgress(BUDGET_RETRY_AFTER_SECONDS);
+    await files.deleteFileItems(diskId, fileIds.slice(i, i + FILE_ITEM_BATCH));
+  }
+
+  // 5. Final committed-prefix listing must be empty before the Disk_Item goes.
+  for (;;) {
+    if (!budgetLeft()) return deleteInProgress(BUDGET_RETRY_AFTER_SECONDS);
+    const leftover = await objects.listByPrefix(`uploads/committed/${diskId}/`);
+    if (leftover.length === 0) break;
+    const result = await deleteKeys(leftover);
+    if (result === "failed") return serverError();
+    if (result === "budget") return deleteInProgress(BUDGET_RETRY_AFTER_SECONDS);
+  }
+
+  // 6. Disk_Item last; the Identity_Item is never touched.
+  await files.finishDiskDeletion(diskId, tokenHash);
   return ok({ diskId });
 }

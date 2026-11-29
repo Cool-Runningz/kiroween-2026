@@ -266,6 +266,11 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795994194670
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994218338
       }
     ],
     "7.1 Create `src/lib/fileValidation.ts` and the `FileStore` types in `src/lib/fileStore.ts`": [
@@ -273,6 +278,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369784
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994222122
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994289866
       }
     ],
     "7.2 Implement the DynamoDB item-adding transaction and reads in `fileStore.ts`": [
@@ -280,6 +295,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369823
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994292448
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994378293
       }
     ],
     "7.3 Create the in-memory fake in `src/test/fakeFileStore.ts`": [
@@ -287,6 +312,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369857
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994392509
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994446037
       }
     ],
     "8.1 Create `src/modules/files.ts` with the request, retry and list handlers and register the routes": [
@@ -294,6 +329,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369890
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994450656
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994600714
       }
     ],
     "8.2 Write handler tests for request, retry and list": [
@@ -301,6 +346,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369923
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994832737
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994874332
       }
     ],
     "9.1 Implement claim, finalize, release and cancel in `fileStore.ts` and `fakeFileStore.ts`": [
@@ -308,6 +363,26 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369957
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994450708
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994600610
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994617677
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994692765
       }
     ],
     "9.2 Add `confirmUploadHandler` and `cancelUploadHandler` to `src/modules/files.ts` and register routes": [
@@ -315,6 +390,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993369989
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994707045
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994816182
       }
     ],
     "10.1 Implement `editNoteOrLink` and `removeFile` in `fileStore.ts` and `fakeFileStore.ts`": [
@@ -322,6 +407,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370031
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994707696
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994816397
       }
     ],
     "10.2 Add `createFileHandler`, `editFileHandler` and `removeFileHandler` to `src/modules/files.ts` and register routes": [
@@ -329,6 +424,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370064
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994878522
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994968372
       }
     ],
     "11.1 Write the randomized counter invariant tests (core, not optional)": [
@@ -336,6 +441,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370099
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994974499
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995111657
       }
     ],
     "11.2 Write the concurrency invariant tests (core, not optional)": [
@@ -343,6 +458,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370132
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994974545
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995112268
       }
     ],
     "12.1 Add the delete helpers to `fileStore.ts` and `fakeFileStore.ts`": [
@@ -350,6 +475,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370166
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994878581
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994968315
       }
     ],
     "12.2 Rewrite `deleteDisk` as the resumable sweep in `lib/disksRepository.ts` and `modules/disks.ts`": [
@@ -357,6 +492,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370198
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994974596
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995113003
       }
     ],
     "12.3 Write the core delete tests (core, not optional)": [
@@ -364,6 +509,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370234
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995125926
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995309482
       }
     ],
     "13.1 Write the deleting-matrix test (core, not optional)": [
@@ -371,6 +526,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370268
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995321699
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995417417
       }
     ],
     "14. Checkpoint — backend complete, then commit": [
@@ -378,6 +543,11 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370310
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995771709
       }
     ],
     "15.1 Create `frontend/src/api/files.ts` and expose `Retry-After`": [
@@ -469,6 +639,55 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795994165985
+      }
+    ],
+    "7. FileStore foundation, validation and the item-adding transaction": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994446083
+      }
+    ],
+    "9. Confirmation (lease), cancellation and release": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994816281
+      }
+    ],
+    "8. Photo upload request, retry, listing and previews": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994874371
+      }
+    ],
+    "10. Notes, links and removal": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795994968429
+      }
+    ],
+    "11. Counter invariants (core)": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995112304
+      }
+    ],
+    "12. Resumable disk delete with sweep": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995309579
+      }
+    ],
+    "13. One-test-per-route deleting matrix": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995417455
       }
     ]
   }
