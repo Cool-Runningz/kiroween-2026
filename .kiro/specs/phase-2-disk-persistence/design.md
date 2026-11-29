@@ -66,18 +66,22 @@ export interface Route {
   handler: (event: APIGatewayProxyEvent, params: Record<string, string>) => Promise<APIGatewayProxyResult>;
 }
 
-/** Splits a template into segments, matches a concrete path segment-by-segment,
- *  and returns the extracted {name} values, or null if the path doesn't match. */
+/** Strips at most one leading and one trailing slash from the path, splits on "/",
+ *  and matches segment-by-segment. Any empty segment left in the path (from "//")
+ *  means no match. Returns the extracted {name} values, or null if the path doesn't match.
+ *  Templates are written without doubled slashes. */
 export function matchRoute(template: string, path: string): Record<string, string> | null;
 
 export function findRoute(routes: Route[], method: string, path: string):
   { route: Route; params: Record<string, string> } | null;
 ```
 
-**How the matcher works:** split both the template and the incoming path on `/`, drop empty segments from leading/trailing slashes, and compare the two segment lists:
+**How the matcher works:** strip at most one leading slash and at most one trailing slash from the incoming path, then split it on `/` (the template is split the same way; templates are written without doubled slashes). Compare the two segment lists:
 
+- Any remaining empty segment in the path (from `//` inside the path) → no match. So `/disks//123` does not match `/disks/{diskId}`, and `/disks/123//save` does not match `/disks/{diskId}/save`; both fall through to the normal `404 NOT_FOUND` (Requirement 1.8). A single leading or trailing slash is tolerated, so `/disks/123/` matches `/disks/{diskId}` (Requirement 1.9).
+- The root path `/` becomes the empty segment list after stripping, so it still works as before.
 - Different segment counts → no match (this is Requirement 1.4 — extra segments must not match).
-- A template segment starting with `{` and ending with `}` → always matches, and its value (which must be non-empty — an empty segment from `//` in the path does not count) is captured under the name between the braces.
+- A template segment starting with `{` and ending with `}` → always matches, and its value, which must be non-empty, is captured under the name between the braces.
 - Any other template segment → must be byte-identical to the path segment.
 
 `app.ts` keeps one flat `routes` array (same shape as Phase 1, with `template` replacing `path`) and calls `findRoute` once per request. `GET /health` becomes a route with no `{}` segments, so it keeps working unchanged (Requirement 1.6).
@@ -545,6 +549,8 @@ sequenceDiagram
 
 The raw token leaves the server exactly once, in this response body, and is never logged (Requirement 13.1) or written to DynamoDB (Requirement 3.5) — only `tokenHash` is persisted (in the `OWNER#` key and in `GSI1PK`). A follow-up request with that token authenticates immediately via the consistent `GetItem` on `OWNER#<tokenHash>`, regardless of how far `GSI1` has caught up. Creating a further disk with the token skips the transaction and does a single `PutItem` of the Disk_Item.
 
+**No idempotency on first create (Requirements 5.13, 5.14, 21.8).** Every `POST /disks` without an `Authorization` header is treated as a brand-new first create. If a client repeats it after a lost response or timeout, the backend writes a separate Identity_Item, issues a new token, and creates a separate disk. The earlier identity and disk stay unreachable by the new token. A client that still holds the original token should send it in the `Authorization` header when retrying, so the new disk joins the original identity. Idempotency keys and request deduplication are out of scope for the MVP.
+
 ---
 
 ## Logging Rules
@@ -640,9 +646,9 @@ These properties test the pure decision logic in `modules/disks.ts`, `lib/tokens
 
 ### Property 1: Route matcher agrees with segment-by-segment comparison
 
-For any route template and any request path, `matchRoute(template, path)` returns a non-null result if and only if the path has the same number of segments as the template and every non-`{}` template segment is identical to the corresponding path segment; when non-null, each `{name}` segment's captured value equals the corresponding non-empty path segment.
+For any route template and any request path, after stripping at most one leading and one trailing slash, `matchRoute(template, path)` returns a non-null result if and only if the path contains no empty segment, has the same number of segments as the template, and every non-`{}` template segment is identical to the corresponding path segment; when non-null, each `{name}` segment's captured value equals the corresponding non-empty path segment. Paths with an internal empty segment (from `//`) never match any route.
 
-**Validates: Requirements 1.1, 1.2, 1.4**
+**Validates: Requirements 1.1, 1.2, 1.4, 1.8, 1.9**
 
 ### Property 2: Token format and uniqueness
 
@@ -762,12 +768,13 @@ Several prework candidates were folded into the properties above rather than kep
 
 **Unit tests** (no DynamoDB Local, Docker, or AWS credentials — run via `npm test` / `vitest --run` in `backend/`):
 
-- `lib/router.ts`: template/path matching, including extra-segment rejection and empty-segment rejection, as concrete examples alongside Property 1.
+- `lib/router.ts`: template/path matching, including extra-segment rejection and empty-segment rejection, as concrete examples alongside Property 1. Examples include: `/disks//123` does not match `/disks/{diskId}`; `/disks/123//save` does not match `/disks/{diskId}/save`; `/disks/123/` (single trailing slash) matches `/disks/{diskId}`; and `/` still matches as the empty segment list.
 - `lib/tokens.ts`: format/hash example cases alongside Properties 2–3.
 - `lib/validation.ts`: boundary examples (exactly 50 chars, exactly 1 color, empty `creatorLabel`) alongside Property 11.
 - `lib/auth.ts`: case-insensitive header example, the "same 401 for every failure" cases alongside Property 5, and the Identity_Item cases (valid token with zero disks authenticates; token with no Identity_Item gets 401) alongside Property 13.
 - `modules/disks.ts`: each handler tested against a hand-written in-memory fake `DisksRepository` — one fake, shared across tests, that stores Disk_Items (with `draft` and published fields) and Identity_Items in `Map`s and implements the same conditional semantics (ownership check, generation check, draft-to-published copy on Save, identity-based auth) as the real DynamoDB calls, so handler tests exercise real decision logic without AWS. The fake's `listDisksByTokenHash` can be told to return an empty list to prove auth and ownership never depend on it.
 - First create versus create-with-token: first create writes both an Identity_Item and a Disk_Item and returns `managementToken` with `no-store`; create-with-token writes only a Disk_Item; a bad `Authorization` header on create returns 401 and writes nothing.
+- No idempotency on first create: two token-less `POST /disks` calls with identical bodies yield two different Identity_Items, two different tokens, and two different disks; the first token cannot see the second disk (Requirements 5.13, 21.8).
 - The Save "which 409 code" fallback read (GetItem after a failed conditional UpdateItem) gets one explicit unit test per branch, since Property 8 can cover the logic once mocked but the fallback-read code path is worth a named example.
 - Frontend: `frontend/src/api/disks.ts` — at least one test confirming the `Authorization: Bearer` header is attached when a token is passed, and that a non-2xx mock response throws `ApiError` with the right `status`/`code` (Requirement 19.15).
 
@@ -812,6 +819,7 @@ These are named so later phases know where to extend, not designed in this docum
 ## Known Limitations (carried into README / Phase 2 documentation)
 
 - Losing the create response (network failure, closed tab) before saving the `managementToken` leaves the disk orphaned but still occupying a slot in its Management_Identity — unmanageable until Phase 4 mitigates this (Requirement 21.1).
+- There is no idempotency for first create: a repeated `POST /disks` without a token (the retry variant of the lost-response limitation above) creates a separate Identity_Item, a new token, and a separate disk. The earlier identity and disk remain unreachable by the new token. A client that still holds the original token should send it. Idempotency keys and deduplication are out of scope for the MVP (Requirements 5.13, 5.14, 21.8).
 - Identity_Items persist after every disk of a Management_Identity is deleted, so the token stays valid (and `GET /disks` returns an empty list). The storage cost is a few bytes per identity and is accepted (Requirement 21.2).
 - Anyone holding a management token fully controls every disk in its identity; there is no secondary factor or recovery mechanism, and losing the token means losing access (Requirement 21.3).
 - The 50-disk cap applies per Management_Identity, not per caller — nothing stops a caller from creating unlimited identities. It is also approximate (see next item). Rate limiting is explicitly out of scope for Phase 2 (Requirement 21.4).

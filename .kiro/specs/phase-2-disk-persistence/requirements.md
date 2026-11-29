@@ -64,6 +64,8 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 5. WHEN a request matches no route, THE Router SHALL return the existing `404` response with code `NOT_FOUND`.
 6. THE Router SHALL continue to route `GET /health` exactly as in Phase 1.
 7. WHEN a route handler throws an unexpected error, THE Lambda_Handler SHALL log a message that excludes the event, request headers, and request body, and return `500` with code `INTERNAL_ERROR`.
+8. IF a request path contains an empty segment between two slashes, such as `/disks//123` or `/disks/123//save`, THEN THE Router SHALL NOT match the request to any route, including a route with a `{diskId}` variable, and SHALL return the `404` response with code `NOT_FOUND`.
+9. THE Router SHALL tolerate a single leading slash and a single trailing slash on a request path, so `/disks/123/` matches the same route as `/disks/123`.
 
 ---
 
@@ -131,6 +133,8 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 10. IF the Management_Identity already has 50 disks according to a `GSI1` query, THEN THE Disks_Module SHALL return `409` with code `DISK_LIMIT_REACHED` and SHALL NOT create a disk.
 11. THE Disks_Module SHALL treat the 50-disk count as approximate, because `GSI1` reads are eventually consistent and concurrent creates can briefly exceed the limit.
 12. IF the request body fails validation (Requirement 11), THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR` and SHALL NOT create a disk, an Identity_Item, or a Management_Token.
+13. WHEN a `POST /disks` request has no `Authorization` header, THE Disks_Module SHALL treat the request as a new first create, including when the client is repeating an earlier first-create request after a lost response or a timeout, and SHALL create a separate Identity_Item, a new Management_Token, and a separate Disk_Item. The Backend SHALL NOT provide idempotency keys or request deduplication in Phase 2.
+14. WHERE a client still holds the original Management_Token, THE client SHOULD send it in the `Authorization` header when repeating a create request, so that the new Disk_Item joins the original Management_Identity (criterion 3).
 
 ---
 
@@ -383,3 +387,4 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 5. THE README or the design document SHALL record that `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent, so a just-created disk may be briefly absent from a list, and that DynamoDB Local does not reproduce this behavior.
 6. THE README or the design document SHALL record that metadata edits (Requirement 8) apply only to the Draft until Save, that Save copies the Draft into the Published_Fields, and that Phase 5 recipient views are expected to read the Published_Fields and treat a disk with no `savedAt` as not yet shared.
 7. THE README or the design document SHALL record that Phase 1 deployment tasks remain on hold and that Phase 2 has not been deployed to AWS.
+8. THE README or the design document SHALL record that Phase 2 has no idempotency for first create: a repeated `POST /disks` without a token creates a separate Identity_Item, a new Management_Token, and a separate disk, the earlier identity and disk remain unreachable by the new token, a client that still holds the original token should send it, and idempotency keys and deduplication are out of scope for the MVP. This is the retry variant of the lost-response limitation in criterion 1 and SHALL cross-reference that criterion instead of repeating it.
