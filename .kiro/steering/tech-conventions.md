@@ -24,6 +24,11 @@ inclusion: always
 - `GSI1PK`: `MGMT#<managementTokenHash>` — enables "list creator's disks" via management token
 - `GSI2PK`: `SHARE#<sharingTokenHash>` — enables "get disk by sharing token"
 - Attributes: `diskId`, `name`, `creatorLabel`, `colors`, `labelStyle`, `publishedGeneration` (integer, starts at 0), `pendingUploadCount` (integer, default 0), `savedAt`, `sharingEnabled`, `totalWorkingSize`, `totalPublishedSize`, `createdAt`
+- `name`, `creatorLabel`, `colors`, `labelStyle` are the **published** values (what recipients see). `draft` is a map holding the same four fields as the **working** values the creator edits. Edits write only `draft`; Save copies `draft` into the published fields.
+
+**Identity item** — one per management identity, keyed directly in the main table so authentication is a strongly consistent `GetItem` (GSI reads are eventually consistent):
+- `PK`: `OWNER#<managementTokenHash>`, `SK`: `METADATA`
+- Attributes: `createdAt` only. No GSI keys. Written together with a creator's first disk in one `TransactWriteItems`.
 
 **File item** — one per file/note/link, stored separately (never embedded in disk item):
 - `PK`: `DISK#<diskId>`, `SK`: `FILE#<fileId>`
@@ -43,7 +48,7 @@ inclusion: always
 **On Save:** single conditional `UpdateItem` on the disk item — no file items are updated.
 
 Condition: `publishedGeneration = :expected AND pendingUploadCount = 0`
-Effect: `publishedGeneration += 1`, `savedAt = now`
+Effect: `publishedGeneration += 1`, `savedAt = now`, and the `draft` fields are copied into the published fields (`name`, `creatorLabel`, `colors`, `labelStyle`) in the same update.
 
 If the condition fails, Save returns 409:
 - `publishedGeneration != :expected` → stale client; creator must reload

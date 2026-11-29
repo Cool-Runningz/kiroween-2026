@@ -2,16 +2,16 @@
 
 ## Introduction
 
-Phase 2 of Floppygram adds disk persistence and guest management access to the backend. A guest can create virtual floppy disks, list them, read one, edit its metadata, Save it (publish a new generation), and delete it. No account is needed. Access is controlled by a private management token that the backend generates on the creator's first disk creation, returns once, and stores only as a hash.
+Phase 2 of Floppygram adds disk persistence and guest management access to the backend. A guest can create virtual floppy disks, list them, read one, edit its metadata, Save it (publish a new generation), and delete it. No account is needed. Access is controlled by a private management token that the backend generates on the creator's first disk creation, returns once, and stores only as a hash. Token validity is recorded in a small identity record written in the same transaction as the first disk, so authentication does not depend on an eventually consistent index. Disk metadata edits are staged in a working copy (`draft`) and become the published values only on Save.
 
 Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS credentials, no AWS CLI). Deployment remains on hold. The frontend gets typed API client functions and one plain, dev-only test page so the `Authorization` header and CORS preflight can be checked in a real browser.
 
 ### Scope boundaries
 
-- **In scope:** create, list, get, update (rename/restyle), Save, and delete of disk items; management token generation, hashing, and verification; path-parameter routing; input validation; typed frontend API functions; a dev-only test page.
+- **In scope:** create, list, get, update (rename/restyle of the working copy), Save (publishes the working copy), and delete of disk items; the Identity_Item; management token generation, hashing, and verification; path-parameter routing; input validation; typed frontend API functions; a dev-only test page.
 - **Phase 3 (not built here):** file items (photo, note, link), uploads, S3, upload confirmation, capacity enforcement. Phase 2 disks have no file items. The fields `pendingUploadCount`, `totalWorkingSize`, `totalPublishedSize`, and `sharingEnabled` are initialised per the data model and not otherwise operated on. Delete in Phase 2 removes the disk item only; Phase 3 extends delete to sweep file items and S3 objects.
 - **Phase 4 (not built here):** retro desktop UI, My Disks grid, search, sort, and the bookmarkable management link. In Phase 4 that link is expected to carry the token in the URL fragment (`#`), which browsers never send to servers.
-- **Phase 5 (not built here):** sharing links, `GSI2PK`, recipient access, and revocation. Phase 2 creates disk items without `GSI2PK`.
+- **Phase 5 (not built here):** sharing links, `GSI2PK`, recipient access, and revocation. Phase 2 creates disk items without `GSI2PK`. Recipient views are expected to read the top-level published fields and to treat a disk with no `savedAt` as not yet shared; this is a boundary note, not designed here.
 - **Deferred features** listed in `product-context.md` remain deferred.
 
 ## Glossary
@@ -26,16 +26,22 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 - **Validation_Utils**: The `src/lib/validation.ts` module that validates request input.
 - **Disk_Options**: The single module (in `Backend`) that defines the allowed disk colors and label styles.
 - **Disk_Store**: The `src/lib/` module that performs all DynamoDB reads and writes for disk items. AWS SDK calls stay inside `lib/`.
-- **Disk_Item**: The DynamoDB item with `PK = DISK#<diskId>` and `SK = METADATA`, as defined in `tech-conventions.md`.
+- **Disk_Item**: The DynamoDB item with `PK = DISK#<diskId>` and `SK = METADATA`, as defined in `tech-conventions.md`, extended in Phase 2 with a `draft` map.
+- **Published_Fields**: The top-level `name`, `creatorLabel`, `colors`, and `labelStyle` attributes of a Disk_Item. They hold the values from the most recent Save (or the initial values before the first Save). A future Phase 5 recipient reads these.
+- **Draft**: The `draft` map attribute of a Disk_Item, holding the working values of `name`, `creatorLabel`, `colors`, and `labelStyle`. Update writes only the Draft; Save copies the Draft into the Published_Fields.
+- **Working_Values**: The values stored in the Draft. Creator-facing responses present these values.
 - **Management_Token**: A random secret (32 random bytes, base64url-encoded) that lets its holder manage a creator's disks. Anyone holding it controls those disks.
 - **Token_Hash**: The SHA-256 hash (hex) of a `Management_Token`. Only the hash is stored, so a database leak does not reveal usable tokens.
-- **Management_Identity**: The set of disks whose `GSI1PK` equals `MGMT#<Token_Hash>`. There is no separate owner item.
+- **Identity_Item**: A DynamoDB item in the main table with `PK = OWNER#<Token_Hash>` and `SK = METADATA`. Its only attributes besides the keys are `createdAt`. It has no `GSI1PK` or `GSI2PK` and no counters. Its existence proves a Management_Token is valid.
+- **Management_Identity**: The Identity_Item for a Token_Hash together with the set of disks whose `GSI1PK` equals `MGMT#<Token_Hash>`.
+- **Eventual_Consistency**: A property of GSI reads: a query on a GSI may briefly omit an item that was just written. GSI reads cannot be made strongly consistent.
+- **Consistent_Read**: A DynamoDB `GetItem` with `ConsistentRead` set to true, which reflects all earlier successful writes. Available on the main table only.
 - **GSI1**: A global secondary index (a second lookup path on the table) keyed on `GSI1PK`. Used to find all disks for one `Token_Hash`.
 - **Conditional_Write**: A DynamoDB write that only applies if a stated condition is true at write time. If the condition is false, DynamoDB rejects the write and nothing changes.
 - **Generation**: The integer `publishedGeneration` on a `Disk_Item`. It starts at 0 and increases by 1 on each successful Save.
-- **Save**: The explicit publish action: one `Conditional_Write` that increases `Generation` and sets `savedAt`.
+- **Save**: The explicit publish action: one `Conditional_Write` that copies the Draft into the Published_Fields, increases `Generation`, and sets `savedAt`.
 - **Creator**: A caller who presents a valid `Management_Token`.
-- **Public_Disk**: The JSON representation of a disk returned to clients. It contains `diskId`, `name`, `creatorLabel`, `colors`, `labelStyle`, `publishedGeneration`, `pendingUploadCount`, `savedAt`, `sharingEnabled`, `totalWorkingSize`, `totalPublishedSize`, and `createdAt`. It never contains `PK`, `SK`, `GSI1PK`, `GSI2PK`, or any token value.
+- **Public_Disk**: The JSON representation of a disk returned to creators. It contains `diskId`, `name`, `creatorLabel`, `colors`, `labelStyle`, `publishedGeneration`, `pendingUploadCount`, `savedAt`, `sharingEnabled`, `totalWorkingSize`, `totalPublishedSize`, and `createdAt`. The `name`, `creatorLabel`, `colors`, and `labelStyle` fields carry the Working_Values (from the Draft); the Published_Fields and the `draft` map itself are not exposed in Phase 2 responses. It never contains `PK`, `SK`, `GSI1PK`, `GSI2PK`, or any token value.
 - **API_Client**: The frontend module(s) under `frontend/src/api/` that call the Backend.
 - **Dev_Test_Page**: The single plain, unstyled, development-only React page that exercises the disk endpoints.
 - **DynamoDB_Local**: The local DynamoDB emulator (Docker, port 8000), in-memory.
@@ -85,7 +91,7 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 2. WHEN Token_Utils hashes a Management_Token, THE Token_Utils SHALL return the lowercase hex SHA-256 digest of the token string.
 3. THE Token_Utils SHALL produce the same Token_Hash every time it hashes the same Management_Token.
 4. THE Token_Utils SHALL expose a function that reports whether a string has the format of a Management_Token (43 base64url characters).
-5. THE Disk_Store SHALL store only `MGMT#<Token_Hash>` in `GSI1PK` and SHALL NOT store the raw Management_Token in any attribute.
+5. THE Disk_Store SHALL store the Token_Hash only in `GSI1PK` (as `MGMT#<Token_Hash>`) and in the Identity_Item key (`OWNER#<Token_Hash>`), and SHALL NOT store the raw Management_Token in any attribute or key.
 
 ---
 
@@ -99,9 +105,11 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 2. THE Backend SHALL look up the `Authorization` header name case-insensitively.
 3. THE Backend SHALL NOT accept a Management_Token from the URL path, query string, or request body.
 4. WHEN a request to an endpoint other than create-disk has no `Authorization` header, a header that is not `Bearer <token>`, or a token that does not have the Management_Token format, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
-5. WHEN a request presents a well-formed Management_Token whose Token_Hash matches no `GSI1PK` in `GSI1`, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
-6. WHEN a request presents a well-formed Management_Token whose Token_Hash matches at least one Disk_Item, THE Backend SHALL treat the caller as a Creator.
-7. THE Backend SHALL return the same `401` body for every authentication failure, so the response does not reveal which check failed.
+5. WHEN a request presents a well-formed Management_Token, THE Backend SHALL compute the Token_Hash and perform a `GetItem` with Consistent_Read on the Identity_Item with `PK = OWNER#<Token_Hash>` and `SK = METADATA`.
+6. WHEN the Identity_Item exists, THE Backend SHALL treat the caller as a Creator, regardless of how many disks the Management_Identity currently has.
+7. IF the Identity_Item does not exist, THEN THE Backend SHALL return `401` with code `UNAUTHORIZED`.
+8. THE Backend SHALL NOT use a query on `GSI1` to authenticate a request.
+9. THE Backend SHALL return the same `401` body for every authentication failure, so the response does not reveal which check failed.
 
 ---
 
@@ -111,15 +119,18 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 #### Acceptance Criteria
 
-1. WHEN a `POST /disks` request has a valid body and no `Authorization` header, THE Disks_Module SHALL generate a new Management_Token, store the disk with `GSI1PK = MGMT#<Token_Hash>`, and return `201` with the Public_Disk and the raw `managementToken` in the body.
-2. WHEN a `POST /disks` request has a valid body and a valid Management_Token, THE Disks_Module SHALL store the disk with the `GSI1PK` derived from that token, and return `201` with the Public_Disk and no `managementToken` field.
-3. IF a `POST /disks` request has an `Authorization` header that fails Requirement 4 criteria 4 or 5, THEN THE Disks_Module SHALL return `401` with code `UNAUTHORIZED` and SHALL NOT create a disk or a new Management_Token.
-4. THE Disks_Module SHALL return a raw Management_Token only in a `201` create response that created a new Management_Identity, and SHALL NOT return it from any other endpoint.
-5. WHEN a create response contains a Management_Token, THE Response_Builder SHALL include the header `Cache-Control: no-store`.
-6. WHEN a disk is created, THE Disks_Module SHALL generate `diskId` as a UUID v4 on the server and set `publishedGeneration = 0`, `pendingUploadCount = 0`, `totalWorkingSize = 0`, `totalPublishedSize = 0`, `sharingEnabled = false`, and `createdAt` to the current ISO 8601 time, with `savedAt` absent and `GSI2PK` absent.
-7. THE Disks_Module SHALL ignore request body fields other than `name`, `creatorLabel`, `colors`, and `labelStyle`, so a client cannot set `diskId`, `publishedGeneration`, or any key attribute.
-8. IF the Management_Identity already has 50 disks, THEN THE Disks_Module SHALL return `409` with code `DISK_LIMIT_REACHED` and SHALL NOT create a disk.
-9. IF the request body fails validation (Requirement 11), THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR` and SHALL NOT create a disk or a Management_Token.
+1. WHEN a `POST /disks` request has a valid body and no `Authorization` header, THE Disks_Module SHALL generate a new Management_Token, write the Identity_Item and the Disk_Item together in one `TransactWriteItems` call so that both are written or neither is, and return `201` with the Public_Disk and the raw `managementToken` in the body.
+2. THE Disk_Store SHALL make the Identity_Item write in that transaction conditional on `attribute_not_exists(PK)`, and SHALL write the Disk_Item with `GSI1PK = MGMT#<Token_Hash>`.
+3. WHEN a `POST /disks` request has a valid body and a valid Management_Token (authenticated per Requirement 4), THE Disks_Module SHALL write only the Disk_Item, with the `GSI1PK` derived from that token, and return `201` with the Public_Disk and no `managementToken` field.
+4. IF a `POST /disks` request has an `Authorization` header that fails Requirement 4 criteria 4 or 7, THEN THE Disks_Module SHALL return `401` with code `UNAUTHORIZED` and SHALL NOT create a disk, an Identity_Item, or a new Management_Token.
+5. THE Disks_Module SHALL return a raw Management_Token only in a `201` create response that created a new Management_Identity, and SHALL NOT return it from any other endpoint.
+6. WHEN a create response contains a Management_Token, THE Response_Builder SHALL include the header `Cache-Control: no-store`.
+7. WHEN a disk is created, THE Disks_Module SHALL generate `diskId` as a UUID v4 on the server and set `publishedGeneration = 0`, `pendingUploadCount = 0`, `totalWorkingSize = 0`, `totalPublishedSize = 0`, `sharingEnabled = false`, and `createdAt` to the current ISO 8601 time, with `savedAt` absent and `GSI2PK` absent.
+8. WHEN a disk is created, THE Disks_Module SHALL set the Published_Fields and the Draft to the same validated initial values, so the `draft` map always exists.
+9. THE Disks_Module SHALL ignore request body fields other than `name`, `creatorLabel`, `colors`, and `labelStyle`, so a client cannot set `diskId`, `publishedGeneration`, or any key attribute.
+10. IF the Management_Identity already has 50 disks according to a `GSI1` query, THEN THE Disks_Module SHALL return `409` with code `DISK_LIMIT_REACHED` and SHALL NOT create a disk.
+11. THE Disks_Module SHALL treat the 50-disk count as approximate, because `GSI1` reads are eventually consistent and concurrent creates can briefly exceed the limit.
+12. IF the request body fails validation (Requirement 11), THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR` and SHALL NOT create a disk, an Identity_Item, or a Management_Token.
 
 ---
 
@@ -129,10 +140,11 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 #### Acceptance Criteria
 
-1. WHEN a Creator sends `GET /disks`, THE Disks_Module SHALL query `GSI1` for `MGMT#<Token_Hash>` and return `200` with a `disks` array of Public_Disk objects.
+1. WHEN a Creator sends `GET /disks`, THE Disks_Module SHALL query `GSI1` for `MGMT#<Token_Hash>` and return `200` with a `disks` array of Public_Disk objects presenting the Working_Values.
 2. THE Disks_Module SHALL return only disks whose `GSI1PK` matches the caller's Token_Hash.
 3. THE Disks_Module SHALL NOT filter, search, or sort the list; search and sort are Phase 4 client concerns.
 4. WHEN a request to `GET /disks` fails authentication, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
+5. THE Backend SHALL accept that, because `GSI1` reads are eventually consistent, a just-created disk may be absent from the list for a short time, and the Backend SHALL NOT treat this as an error. The create response already gives the client the new Public_Disk.
 
 ---
 
@@ -142,7 +154,7 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 #### Acceptance Criteria
 
-1. WHEN a Creator sends `GET /disks/{diskId}` for a disk in the Creator's Management_Identity, THE Disks_Module SHALL return `200` with the Public_Disk.
+1. WHEN a Creator sends `GET /disks/{diskId}` for a disk in the Creator's Management_Identity, THE Disks_Module SHALL return `200` with the Public_Disk presenting the Working_Values.
 2. IF `diskId` does not exist, is not a valid UUID, or belongs to a different Management_Identity, THEN THE Disks_Module SHALL return `404` with code `NOT_FOUND` and an identical response body in all three cases.
 3. WHEN a request to `GET /disks/{diskId}` fails authentication, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
 
@@ -150,12 +162,12 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 ### Requirement 8: Update Disk Metadata
 
-**User Story:** As a creator, I want to rename a disk and change its appearance, so that I can personalise it before publishing.
+**User Story:** As a creator, I want to rename a disk and change its appearance as a working copy, so that I can personalise it and publish the change only when I choose to Save.
 
 #### Acceptance Criteria
 
-1. WHEN a Creator sends `PUT /disks/{diskId}` with a valid body containing `name`, `creatorLabel`, `colors`, and `labelStyle`, THE Disks_Module SHALL replace those four attributes on the Disk_Item and return `200` with the updated Public_Disk.
-2. WHEN a disk is updated, THE Disks_Module SHALL leave `publishedGeneration`, `savedAt`, `pendingUploadCount`, `totalWorkingSize`, `totalPublishedSize`, `sharingEnabled`, `createdAt`, and all key attributes unchanged.
+1. WHEN a Creator sends `PUT /disks/{diskId}` with a valid body containing `name`, `creatorLabel`, `colors`, and `labelStyle`, THE Disks_Module SHALL replace all four fields of the Draft on the Disk_Item and return `200` with the updated Public_Disk presenting the Working_Values.
+2. WHEN a disk is updated, THE Disks_Module SHALL leave the Published_Fields, `publishedGeneration`, `savedAt`, `pendingUploadCount`, `totalWorkingSize`, `totalPublishedSize`, `sharingEnabled`, `createdAt`, and all key attributes unchanged.
 3. THE Disks_Module SHALL apply the update as a Conditional_Write that requires the Disk_Item to exist with `GSI1PK` equal to the caller's `MGMT#<Token_Hash>`.
 4. IF `diskId` does not exist, is not a valid UUID, or belongs to a different Management_Identity, THEN THE Disks_Module SHALL return `404` with code `NOT_FOUND`.
 5. IF the request body fails validation (Requirement 11), THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR` and leave the Disk_Item unchanged.
@@ -170,14 +182,15 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 #### Acceptance Criteria
 
 1. WHEN a Creator sends `POST /disks/{diskId}/save` with a body containing integer `expectedGeneration` ≥ 0, THE Disks_Module SHALL perform one Conditional_Write on the Disk_Item with the condition `publishedGeneration = :expected AND pendingUploadCount = 0 AND GSI1PK = MGMT#<Token_Hash>`.
-2. WHEN the Save condition is true, THE Disks_Module SHALL increase `publishedGeneration` by 1, set `savedAt` to the current ISO 8601 time, and return `200` with the updated Public_Disk.
+2. WHEN the Save condition is true, THE Disks_Module SHALL, in that same single write, copy `draft.name`, `draft.creatorLabel`, `draft.colors`, and `draft.labelStyle` into the Published_Fields, increase `publishedGeneration` by 1, set `savedAt` to the current ISO 8601 time, and return `200` with the updated Public_Disk.
 3. THE Disks_Module SHALL NOT read or update any file item during Save.
-4. IF the Save condition fails because `publishedGeneration` differs from `expectedGeneration`, THEN THE Disks_Module SHALL return `409` with code `STALE_WRITE` and leave the Disk_Item unchanged.
-5. IF the Save condition fails because `pendingUploadCount` is not 0, THEN THE Disks_Module SHALL return `409` with code `UPLOADS_IN_FLIGHT` and leave the Disk_Item unchanged.
-6. IF `diskId` does not exist, is not a valid UUID, or belongs to a different Management_Identity, THEN THE Disks_Module SHALL return `404` with code `NOT_FOUND`.
-7. IF the request body is missing `expectedGeneration` or it is not a non-negative integer, THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR`.
-8. WHEN a request to `POST /disks/{diskId}/save` fails authentication, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
-9. WHEN Save succeeds on a disk that has no changes since the previous Save, THE Disks_Module SHALL still increase `publishedGeneration`, because unsaved-change detection is a client concern.
+4. WHEN Save succeeds, THE Public_Disk Working_Values SHALL equal the Published_Fields now stored on the Disk_Item.
+5. IF the Save condition fails because `publishedGeneration` differs from `expectedGeneration`, THEN THE Disks_Module SHALL return `409` with code `STALE_WRITE` and leave the Disk_Item unchanged.
+6. IF the Save condition fails because `pendingUploadCount` is not 0, THEN THE Disks_Module SHALL return `409` with code `UPLOADS_IN_FLIGHT` and leave the Disk_Item unchanged.
+7. IF `diskId` does not exist, is not a valid UUID, or belongs to a different Management_Identity, THEN THE Disks_Module SHALL return `404` with code `NOT_FOUND`.
+8. IF the request body is missing `expectedGeneration` or it is not a non-negative integer, THEN THE Disks_Module SHALL return `400` with code `VALIDATION_ERROR`.
+9. WHEN a request to `POST /disks/{diskId}/save` fails authentication, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
+10. WHEN Save succeeds on a disk that has no changes since the previous Save, THE Disks_Module SHALL still increase `publishedGeneration`, because unsaved-change detection is a client concern.
 
 ---
 
@@ -188,7 +201,7 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 #### Acceptance Criteria
 
 1. WHEN a Creator sends `DELETE /disks/{diskId}` for a disk in the Creator's Management_Identity, THE Disks_Module SHALL delete the Disk_Item with a Conditional_Write that requires `GSI1PK` to equal the caller's `MGMT#<Token_Hash>`, and return `200` with the deleted `diskId`.
-2. THE Disks_Module SHALL delete only the Disk_Item in Phase 2, because Phase 2 disks have no file items and no S3 objects.
+2. THE Disks_Module SHALL delete only the Disk_Item in Phase 2, because Phase 2 disks have no file items and no S3 objects, and SHALL NOT delete the Identity_Item, so the Management_Token remains valid after the last disk is deleted.
 3. IF `diskId` does not exist, is not a valid UUID, or belongs to a different Management_Identity, THEN THE Disks_Module SHALL return `404` with code `NOT_FOUND`, so repeating a successful delete returns `404`.
 4. WHEN a request to `DELETE /disks/{diskId}` fails authentication, THE Backend SHALL return `401` with code `UNAUTHORIZED`.
 5. THE Disks_Module SHALL keep the delete logic in one place so Phase 3 can extend it to remove file items and S3 objects.
@@ -233,7 +246,7 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 1. THE Backend SHALL NOT write the raw API Gateway event, request headers, request body, or any Management_Token to logs.
 2. THE Backend SHALL NOT include a Management_Token, `GSI1PK`, or Token_Hash in any response body other than the single `managementToken` field allowed by Requirement 5.
-3. THE Backend SHALL NOT include `PK`, `SK`, `GSI1PK`, or `GSI2PK` in any Public_Disk.
+3. THE Backend SHALL NOT include `PK`, `SK`, `GSI1PK`, `GSI2PK`, or the `draft` map in any Public_Disk.
 4. IF the Disk_Store receives a DynamoDB error, THEN THE Backend SHALL log the error name and a short context message and SHALL return a generic `500` response without the error message text.
 
 ---
@@ -246,7 +259,7 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 
 1. THE Disk_Store SHALL be the only module that issues DynamoDB commands for disk items, and SHALL obtain its client from the existing `getDocumentClient`.
 2. THE Disks_Module SHALL depend on the Disk_Store through functions that can be replaced with test doubles, so Disks_Module logic can be tested without DynamoDB.
-3. THE Phase 2 implementation SHALL NOT change the DynamoDB table schema, add GSIs, or add AWS resources to `template.yaml`, except for any change required by Requirement 15.
+3. THE Phase 2 implementation SHALL NOT change the DynamoDB table schema, add GSIs, or add AWS resources to `template.yaml`, except for any change required by Requirement 15. The Identity_Item and the `draft` attribute use the existing table and key schema.
 4. THE Phase 2 implementation SHALL NOT add a new Lambda function, an authorizer, or a new npm dependency in the Backend unless the design phase documents a need.
 5. THE Phase 2 implementation SHALL NOT read from or write to S3.
 
@@ -321,16 +334,20 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 #### Acceptance Criteria
 
 1. THE Backend SHALL include unit tests for: Router path-template matching, Token_Utils, Validation_Utils, and Disks_Module handlers using a replaced Disk_Store.
-2. THE unit tests SHALL run without DynamoDB_Local, Docker, or AWS credentials.
+2. THE unit tests SHALL run without DynamoDB_Local, Docker, or AWS credentials, using a replaced Disk_Store that models the Identity_Item, the Draft, and the Published_Fields.
 3. FOR ALL generated Management_Tokens, hashing then comparing SHALL satisfy: the Token_Hash is deterministic, differs from the raw token, and does not contain the raw token as a substring.
 4. FOR ALL generated Management_Tokens in a sample of at least 1,000, THE Token_Utils SHALL produce no duplicates and every token SHALL satisfy the Management_Token format check.
 5. FOR ALL sequences of successful Save operations on one disk, `publishedGeneration` SHALL increase by exactly 1 per Save and SHALL never decrease.
 6. FOR ALL Save requests where `expectedGeneration` differs from the stored `publishedGeneration`, THE Disks_Module SHALL return `409` with code `STALE_WRITE` and the stored disk SHALL remain unchanged.
-7. FOR ALL valid disk metadata, creating a disk then getting it with the same token SHALL return a Public_Disk with the same `name`, `creatorLabel`, `colors`, and `labelStyle` as submitted, after trimming (round-trip).
+7. FOR ALL valid disk metadata, creating a disk then getting it with the same token SHALL return a Public_Disk with the same `name`, `creatorLabel`, `colors`, and `labelStyle` as submitted, after trimming (round-trip), and the stored Published_Fields and Draft SHALL both equal those values.
 8. FOR ALL Public_Disk objects returned by any endpoint, the serialised response SHALL NOT contain the keys `PK`, `SK`, `GSI1PK`, or `GSI2PK`.
 9. FOR ALL invalid inputs generated outside the limits of Requirement 11, THE Validation_Utils SHALL reject the input with a `VALIDATION_ERROR` result.
-10. WHERE a property-testing library is not already installed, THE tests MAY express properties as loops over generated inputs and SHALL NOT add a dependency unless the design phase documents the need.
-11. THE frontend API_Client SHALL have at least one test that checks the `Authorization: Bearer` header is set and that a non-`2xx` response throws `ApiError`.
+10. FOR ALL valid disk metadata updates, THE Disks_Module SHALL change only the Draft: the stored Published_Fields, `publishedGeneration`, and `savedAt` SHALL be unchanged after Update.
+11. FOR ALL disk states with a Draft that differs from the Published_Fields, a successful Save SHALL leave the Published_Fields equal to the Draft that existed before Save, and the Public_Disk returned afterward SHALL equal the Published_Fields.
+12. FOR ALL sequences of Update and Save operations, the Published_Fields SHALL equal the Draft values captured at the most recent successful Save (or the initial values if none), and SHALL never reflect an Update made after that Save.
+13. FOR ALL requests authenticated with a Token_Hash that has an Identity_Item, THE Backend SHALL treat the caller as a Creator even when the Management_Identity has zero disks; FOR ALL Token_Hashes with no Identity_Item, THE Backend SHALL return `401`.
+14. WHERE a property-testing library is not already installed, THE tests MAY express properties as loops over generated inputs and SHALL NOT add a dependency unless the design phase documents the need.
+15. THE frontend API_Client SHALL have at least one test that checks the `Authorization: Bearer` header is set and that a non-`2xx` response throws `ApiError`.
 
 ---
 
@@ -341,12 +358,12 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 #### Acceptance Criteria
 
 1. WHEN the local stack (DynamoDB_Local with the table created, SAM_Local, Vite dev server) is running, THE journey SHALL verify with `curl` that `POST /disks` without a token returns `201` with a `managementToken`.
-2. THE journey SHALL verify that `GET /disks` with that token returns the created disk, and that `GET /disks` with no token and with a wrong well-formed token each return `401`.
+2. THE journey SHALL verify that `GET /disks` with that token returns the created disk (allowing for a brief delay because the list is eventually consistent), and that `GET /disks` with no token and with a wrong well-formed token each return `401`.
 3. THE journey SHALL verify that a second `POST /disks` with the token returns `201` without a `managementToken`, and that `GET /disks` then returns both disks.
 4. THE journey SHALL verify that `GET /disks/{diskId}` with a second, separate Management_Token returns `404`, and that the body is identical to that for a nonexistent `diskId`.
-5. THE journey SHALL verify that `PUT /disks/{diskId}` changes `name` without changing `publishedGeneration`.
+5. THE journey SHALL verify that `PUT /disks/{diskId}` changes the returned `name` without changing `publishedGeneration`, and that the Published_Fields are unchanged until Save (checked in unit tests, because Phase 2 responses do not expose them).
 6. THE journey SHALL verify that `POST /disks/{diskId}/save` with `expectedGeneration: 0` returns `200` with `publishedGeneration = 1`, and that repeating it with `expectedGeneration: 0` returns `409` with code `STALE_WRITE`.
-7. THE journey SHALL verify that `DELETE /disks/{diskId}` returns `200`, and that a repeat of the same request returns `404`.
+7. THE journey SHALL verify that `DELETE /disks/{diskId}` returns `200`, that a repeat of the same request returns `404`, and that after the last disk of a Management_Identity is deleted, `GET /disks` with the same token returns `200` with an empty `disks` array.
 8. THE journey SHALL verify that an `OPTIONS` preflight request with `Access-Control-Request-Headers: authorization,content-type` against SAM_Local returns the CORS headers from Requirement 15.
 9. THE journey SHALL be repeated through the Dev_Test_Page in a browser, with no CORS errors in the console.
 10. THE journey SHALL verify that the SAM_Local console output and Lambda logs for the journey do not contain the Management_Token.
@@ -360,8 +377,9 @@ Phase 2 is validated entirely locally (SAM Local + DynamoDB Local, no AWS creden
 #### Acceptance Criteria
 
 1. THE README or the design document SHALL record that if the create response that returns a Management_Token is lost (network failure, closed tab), the disk exists but is unmanageable by that creator, and that the Phase 4 UI is expected to mitigate this.
-2. THE README or the design document SHALL record that deleting every disk in a Management_Identity ends that identity, because no separate owner item exists and the token then returns `401`.
+2. THE README or the design document SHALL record that Identity_Items persist after all disks of a Management_Identity are deleted, that the token stays valid, and that the storage cost is tiny and accepted.
 3. THE README or the design document SHALL record that any holder of a Management_Token can control all disks in its Management_Identity, and that losing the token means losing access.
-4. THE README or the design document SHALL record that the 50-disk limit per Management_Identity does not limit how many Management_Identities a caller can create, and that rate limiting is outside Phase 2.
-5. THE README or the design document SHALL record that metadata edits (Requirement 8) apply to the Disk_Item immediately and that Phase 5 decides whether recipients see unsaved metadata changes.
-6. THE README or the design document SHALL record that Phase 1 deployment tasks remain on hold and that Phase 2 has not been deployed to AWS.
+4. THE README or the design document SHALL record that the 50-disk limit per Management_Identity is approximate, does not limit how many Management_Identities a caller can create, and that rate limiting is outside Phase 2.
+5. THE README or the design document SHALL record that `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent, so a just-created disk may be briefly absent from a list, and that DynamoDB Local does not reproduce this behavior.
+6. THE README or the design document SHALL record that metadata edits (Requirement 8) apply only to the Draft until Save, that Save copies the Draft into the Published_Fields, and that Phase 5 recipient views are expected to read the Published_Fields and treat a disk with no `savedAt` as not yet shared.
+7. THE README or the design document SHALL record that Phase 1 deployment tasks remain on hold and that Phase 2 has not been deployed to AWS.

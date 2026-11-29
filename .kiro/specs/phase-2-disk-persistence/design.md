@@ -9,12 +9,14 @@ Three things make this phase more than "add some Lambda routes":
 1. **Path parameters don't exist yet.** API Gateway's `/{proxy+}` resource gives the Lambda the raw path as a string, not parsed parameters. `/disks/{diskId}` needs a small matcher that the router runs itself.
 2. **Nobody has an account, but access still has to be exclusive.** A "management token" (a long random secret) stands in for a login. The backend never stores the raw token — only its hash — so a database leak can't be turned into working credentials.
 3. **Save has to be safe against stale tabs.** Save is one conditional database write with a condition baked in: "only apply this if the generation I expect is still the generation you have." If a second tab saved first, the condition fails and the first tab gets a clear `409` instead of silently overwriting newer work.
+4. **A token must be recognised the instant it is issued.** Checking a token by querying an index can briefly miss a just-written item. So the first create also writes a tiny *Identity_Item* (`OWNER#<hash>`) in the same transaction as the disk, and authentication is a strongly consistent lookup of that one item. No index is involved in deciding who you are.
+5. **Edits are a working copy until Save.** Each disk keeps its published values at the top level and a `draft` map of working values. Update writes only the draft; Save copies the draft over the published values in the same single conditional write that bumps the generation.
 
-This document explains the routing change, the token scheme, the exact DynamoDB calls (with plain-language explanations of each concept as it comes up, since AWS and DynamoDB are new ground here), validation, error codes, logging rules, CORS verification, the frontend client and dev test page, and the local test/validation plan.
+This document explains the routing change, the token and identity scheme, the exact DynamoDB calls (with plain-language explanations of each concept as it comes up, since AWS and DynamoDB are new ground here), the draft/published split, validation, error codes, logging rules, CORS verification, the frontend client and dev test page, and the local test/validation plan.
 
 ### Why a repository interface
 
-`Disks_Module` (the route handlers) will not call DynamoDB directly. Instead it calls a small set of functions — `createDisk`, `getDiskById`, `listDisksByTokenHash`, `updateDiskMetadata`, `saveDisk`, `deleteDisk` — defined by an interface and implemented in `lib/disksRepository.ts`. The handlers depend only on that interface.
+`Disks_Module` (the route handlers) will not call DynamoDB directly. Instead it calls a small set of functions — `identityExists`, `createDiskWithNewIdentity`, `createDisk`, `getDiskById`, `listDisksByTokenHash`, `countDisksForTokenHash`, `updateDiskDraft`, `saveDisk`, `deleteDisk` — defined by an interface and implemented in `lib/disksRepository.ts`. The handlers depend only on that interface.
 
 This matters for testing: unit tests can hand the handler a fake in-memory implementation of the interface and assert on status codes and response bodies without Docker, DynamoDB Local, or network calls. It also matters for Phase 3+: if the storage pattern needs to change (e.g., batched file-item sweeps on delete), only `lib/disksRepository.ts` changes — the handler logic and its tests stay put.
 
@@ -44,7 +46,7 @@ graph TD
     AuthLib --> TokensLib
     DisksModule --> Repo
     AuthLib --> Repo
-    Repo -->|"DocumentClient"| DDBLocal
+    Repo -->|"DocumentClient\nauth: ConsistentRead GetItem OWNER#hash\ncreate: TransactWriteItems\nlist/count: GSI1 query (eventually consistent)"| DDBLocal
 ```
 
 **Layering rule carried over from Phase 1:** only `lib/` modules import AWS SDK packages. `modules/disks.ts` imports from `lib/` only. This is what makes the handler unit-testable — see "Why a repository interface" above.
@@ -132,26 +134,25 @@ Handlers accept the repository as an injectable dependency (module-level default
 
 ### `src/lib/auth.ts` (new) — Authorization header parsing + verification
 
-**Plain-language concept — what "authenticating" means here:** there's no username/password and no session. The client just holds a long random string (the management token) and sends it on every request. The backend's only job is: (a) pull that string out of the `Authorization` header, (b) hash it, (c) check whether any disk's `GSI1PK` equals `MGMT#<hash>`. If yes, the caller is treated as whoever owns those disks.
+**Plain-language concept — what "authenticating" means here:** there's no username/password and no session. The client just holds a long random string (the management token) and sends it on every request. The backend's only job is: (a) pull that string out of the `Authorization` header, (b) hash it, (c) do a strongly consistent `GetItem` for the Identity_Item `PK = OWNER#<hash>`, `SK = METADATA`. If that item exists, the token is valid and the caller is treated as the owner of every disk whose `GSI1PK` is `MGMT#<hash>`. Authentication never queries `GSI1`, and it does not matter whether the owner has any disks yet (or any left).
 
 ```typescript
-export interface AuthResult {
-  ok: true;
-  tokenHash: string;
-} | {
-  ok: false;
-};
+export type AuthResult =
+  | { ok: true; tokenHash: string }
+  | { ok: false };
 
 /** Reads the Authorization header case-insensitively, requires the "Bearer <token>" form,
- *  requires the token to pass isValidTokenFormat, hashes it, and confirms the hash owns
- *  at least one disk via the repository. Returns ok:false for every failure mode, with
- *  no distinction in the return type between "missing header" and "unknown token" —
- *  by construction, callers can't leak which check failed. */
+ *  requires the token to pass isValidTokenFormat, hashes it, and confirms the Identity_Item
+ *  exists via repo.identityExists (a ConsistentRead GetItem on OWNER#<hash>).
+ *  Returns ok:false for every failure mode, with no distinction in the return type between
+ *  "missing header" and "unknown token" — by construction, callers can't leak which check failed. */
 export async function authenticate(
   event: APIGatewayProxyEvent,
   repo: DisksRepository
 ): Promise<AuthResult>;
 ```
+
+See "Consistency and the Identity_Item" below for why this lookup is a `GetItem` on the main table rather than a `GSI1` query.
 
 **Case-insensitive header lookup:** `event.headers` keys can arrive as `Authorization`, `authorization`, or any other casing depending on the client and API Gateway's normalization. The implementation finds the key by comparing `key.toLowerCase() === "authorization"` rather than indexing `event.headers.Authorization` directly (Requirement 4.2).
 
@@ -234,11 +235,19 @@ export function validateExpectedGeneration(body: unknown): ValidationResult<numb
 
 ```typescript
 export interface DisksRepository {
+  /** Strongly consistent GetItem on OWNER#<hash>. Used by authenticate(). Never touches GSI1. */
+  identityExists(tokenHash: string): Promise<boolean>;
+  /** First create: one TransactWriteItems writing the Identity_Item and the Disk_Item together. */
+  createDiskWithNewIdentity(input: CreateDiskInput): Promise<DiskRecord>;
+  /** Create with an existing token: writes only the Disk_Item. */
   createDisk(input: CreateDiskInput): Promise<DiskRecord>;
+  /** GSI1 query — eventually consistent, so the count is approximate. */
   countDisksForTokenHash(tokenHash: string): Promise<number>;
+  /** GSI1 query — eventually consistent, so a just-created disk may be briefly absent. */
   listDisksByTokenHash(tokenHash: string): Promise<DiskRecord[]>;
   getDiskById(diskId: string): Promise<DiskRecord | null>;
-  updateDiskMetadata(diskId: string, tokenHash: string, metadata: DiskMetadataInput): Promise<DiskRecord | null>;
+  /** Writes only the draft map. Returns null when the ownership condition fails. */
+  updateDiskDraft(diskId: string, tokenHash: string, draft: DiskMetadataInput): Promise<DiskRecord | null>;
   saveDisk(diskId: string, tokenHash: string, expectedGeneration: number):
     Promise<{ outcome: "saved"; disk: DiskRecord } | { outcome: "stale" } | { outcome: "uploads-in-flight" } | { outcome: "not-found" }>;
   deleteDisk(diskId: string, tokenHash: string): Promise<boolean>;
@@ -247,13 +256,28 @@ export interface DisksRepository {
 export function getDisksRepository(): DisksRepository; // DynamoDB-backed singleton, same caching pattern as getDocumentClient()
 ```
 
-`DiskRecord` is the full DynamoDB item shape (including `PK`, `SK`, `GSI1PK`). Mapping a `DiskRecord` down to the public, key-free `Public_Disk` shape happens in `modules/disks.ts`, not in the repository — so the repository stays a thin, swappable data-access layer and the "never leak keys" rule (Requirement 13.3) lives in exactly one place, right next to where responses are built.
+`DiskRecord` is the full DynamoDB item shape (including `PK`, `SK`, `GSI1PK`, the top-level published fields, and the `draft` map). Mapping a `DiskRecord` down to the public, key-free `Public_Disk` shape happens in `modules/disks.ts`, not in the repository. That mapper copies `name`, `creatorLabel`, `colors`, and `labelStyle` **from `draft`** into the Public_Disk, and never emits `draft` itself or the top-level published duplicates. The repository stays a thin, swappable data-access layer and the "never leak keys / never leak the draft map" rule (Requirement 13.3) lives in exactly one place, right next to where responses are built.
 
 ---
 
 ## Data Models
 
-The Disk item shape is unchanged from `tech-conventions.md` and the Phase 1 design — Phase 2 is the first phase to actually write and read it. Restating the relevant parts here for traceability to the DynamoDB operations below:
+The Disk item shape follows `tech-conventions.md` and the Phase 1 design, extended in Phase 2 with a `draft` map. A second, tiny item type (the Identity_Item) is new. Neither needs a table or index change (Requirement 14.3): both use the existing `PK`/`SK` key schema.
+
+### Identity_Item
+
+```typescript
+interface IdentityItem {
+  PK: `OWNER#${string}`;       // OWNER#<tokenHash>
+  SK: "METADATA";
+  createdAt: string;            // ISO 8601
+  // No GSI1PK, no GSI2PK, no counters. Its existence is the whole message: "this token is valid."
+}
+```
+
+It is written once, in the same transaction as the creator's first disk, and is never updated or deleted in Phase 2 (deleting every disk leaves it in place, so the token stays valid).
+
+### Disk item
 
 ```typescript
 interface DiskItem {
@@ -263,10 +287,16 @@ interface DiskItem {
   // GSI2PK intentionally absent in Phase 2 (sharing is Phase 5)
 
   diskId: string;               // UUID v4, server-generated
+
+  // Published values: what the last Save (or creation) put here. A Phase 5 recipient reads these.
   name: string;
   creatorLabel: string;
   colors: string[];
   labelStyle: string;
+
+  // Working copy: what the creator is editing. Always present from creation (see "Why draft must always exist").
+  draft: { name: string; creatorLabel: string; colors: string[]; labelStyle: string };
+
   publishedGeneration: number;  // starts at 0
   pendingUploadCount: number;   // starts at 0; Phase 3 increments/decrements it
   savedAt?: string;             // absent until first Save
@@ -277,7 +307,7 @@ interface DiskItem {
 }
 ```
 
-`Public_Disk` (the JSON shape returned to clients) is this same object minus `PK`, `SK`, `GSI1PK`, and `GSI2PK`:
+`Public_Disk` (the JSON shape returned to creators) is built by `modules/disks.ts` from a `DiskRecord`: `name`, `creatorLabel`, `colors`, and `labelStyle` are taken **from `draft`** (the working values), every other listed field is copied as-is, and `PK`, `SK`, `GSI1PK`, `GSI2PK`, the `draft` map, and the top-level published duplicates are never emitted:
 
 ```typescript
 interface PublicDisk {
@@ -302,6 +332,24 @@ interface CreateDiskResponse extends PublicDisk {
 
 ---
 
+## Consistency and the Identity_Item
+
+**Plain-language concept — eventual vs. strong consistency.** DynamoDB keeps copies of your data on several servers. A *strongly consistent* read asks the authoritative copy and always reflects every write that already succeeded. An *eventually consistent* read may be served from a copy that has not caught up yet, so for a short moment (usually well under a second) it can return older data, including "that item does not exist."
+
+**Why a GSI can't be read strongly consistently.** A global secondary index is a separate, automatically maintained copy of the data, updated *after* the main-table write completes. Because it is updated afterwards, DynamoDB offers only eventually consistent reads on a GSI. There is no `ConsistentRead` option for a GSI query. `GetItem` on the main table does support `ConsistentRead: true`.
+
+**What that means for authentication.** If we authenticated by querying `GSI1` ("does any disk have `GSI1PK = MGMT#<hash>`?"), a creator who just received their token could get a spurious `401` for an instant, because the index hadn't caught up. It would also reject a valid token whose owner had deleted every disk. Instead, the Identity_Item makes validity a fact about one main-table item (`OWNER#<hash>`), checked with a `ConsistentRead` `GetItem`. Right after create returns, that item is guaranteed to be visible (Requirement 4.5–4.8).
+
+**Why a transaction on first create.** The first create must write two things: the Identity_Item and the Disk_Item. If they were two separate writes and the second failed, we would have either a valid token with no disk (harmless but confusing) or a disk whose token is not recognised (an unmanageable disk). `TransactWriteItems` makes both writes succeed or both fail, atomically, so neither half-state can exist. The transaction carries `attribute_not_exists(PK)` on both Puts so neither item can overwrite an existing one.
+
+**What stays eventually consistent.** `GET /disks` and the 50-disk count still query `GSI1`, so both are approximate: a disk created a moment ago may be missing from the list, and concurrent creates can briefly push the count past 50. This is acceptable because the create response already hands the client the new Public_Disk, so the client does not need the list to learn about it.
+
+**What DynamoDB Local will not show you.** DynamoDB Local updates its indexes immediately, so it never reproduces the lag. The "just-created disk missing from the list" behaviour can therefore only appear on real AWS. The design is safe either way, because nothing correctness-critical (authentication, ownership, Save) depends on a GSI read. Local tests of list behaviour should not assert that the lag happens, and the curl journey allows for it without requiring it.
+
+**IAM check.** `TransactWriteItems` has no IAM action of its own. It is authorised by the per-item permissions of the operations inside it (`dynamodb:PutItem` here). The Lambda's existing `DynamoDBCrudPolicy` in `template.yaml` already grants `PutItem`, `GetItem`, `UpdateItem`, `DeleteItem`, and `Query` (including on the table's indexes), so no `template.yaml` change is needed (Requirement 14.3). SAM Local and DynamoDB Local do not enforce IAM at all.
+
+---
+
 ## DynamoDB Access Patterns
 
 **Plain-language concepts used throughout this section:**
@@ -311,18 +359,45 @@ interface CreateDiskResponse extends PublicDisk {
 - **ConditionExpression** — an extra clause attached to a write ("only do this write if X is currently true"). DynamoDB checks the condition and the write atomically on its own servers; there's no window where two requests could both pass the check and then both write. If the condition is false, DynamoDB rejects the write with a `ConditionalCheckFailedException` and nothing changes. This is what makes Save race-safe without any application-level locking.
 - **attribute_not_exists(PK)** — a condition meaning "no item currently has this key." Used on create so two concurrent creates can never silently overwrite each other (they'd need the same UUID, which is astronomically unlikely, but the condition is cheap insurance).
 
-### Create Disk — `PutItem`
+### Authenticate — strongly consistent `GetItem` on the Identity_Item
+
+```
+GetItem
+  TableName: FloppygramTable
+  Key: { PK: "OWNER#<hash>", SK: "METADATA" }
+  ConsistentRead: true
+```
+
+Item present → valid token. Item absent → `401`. This is the only thing authentication does against the database (Requirement 4.5–4.8).
+
+### Create Disk — first create: `TransactWriteItems`
+
+```
+TransactWriteItems
+  1. Put  Item: { PK: "OWNER#<hash>", SK: "METADATA", createdAt }
+          ConditionExpression: attribute_not_exists(PK)
+  2. Put  Item: { PK: "DISK#<uuid>", SK: "METADATA", GSI1PK: "MGMT#<hash>", diskId,
+                  name, creatorLabel, colors, labelStyle,                       // published values
+                  draft: { name, creatorLabel, colors, labelStyle },            // same values
+                  publishedGeneration: 0, pendingUploadCount: 0, sharingEnabled: false,
+                  totalWorkingSize: 0, totalPublishedSize: 0, createdAt }       // no savedAt, no GSI2PK
+          ConditionExpression: attribute_not_exists(PK)
+```
+
+When no `Authorization` header is present, a new token is generated (`generateManagementToken`) and hashed. Both Puts succeed together or neither is applied. The raw token is returned once in the response (with `Cache-Control: no-store`) and is never written anywhere (Requirement 5.1–5.2, 5.6). On a cancelled transaction the handler returns a generic `500` (a collision on a 256-bit random token or a fresh UUID is not a realistic user-facing case).
+
+### Create Disk — with an existing token: `PutItem`
 
 ```
 PutItem
   TableName: FloppygramTable
-  Item: { PK: "DISK#<uuid>", SK: "METADATA", GSI1PK: "MGMT#<hash>", diskId, name, creatorLabel,
-          colors, labelStyle, publishedGeneration: 0, pendingUploadCount: 0, sharingEnabled: false,
-          totalWorkingSize: 0, totalPublishedSize: 0, createdAt }
+  Item: (same Disk_Item as above, GSI1PK derived from the presented token)
   ConditionExpression: attribute_not_exists(PK)
 ```
 
-If no `Authorization` header is present, a new token is generated first (`generateManagementToken`), hashed, and used as `GSI1PK`; the raw token is returned once in the response and never written anywhere (Requirement 5.1). If a valid token is presented, its existing hash is reused as `GSI1PK` (Requirement 5.2). The 50-disk cap is checked beforehand with `countDisksForTokenHash` (see List, below) — not as a DynamoDB condition, since DynamoDB can't express "count of a GSI query < 50" as a single-item condition; this is a check-then-write rather than a strict atomic guarantee, which is fine at hackathon scale (Requirement 21.4 already documents that rate limiting and determined abuse are out of scope).
+The caller is authenticated first (Authenticate above); only the Disk_Item is written and no `managementToken` is returned (Requirement 5.3). If an `Authorization` header is present but fails authentication, the handler returns `401` and writes nothing (Requirement 5.4). The published values and `draft` are set to the same validated values (Requirement 5.8), so `draft` always exists.
+
+The 50-disk cap is checked beforehand with `countDisksForTokenHash` (see List, below), not as a DynamoDB condition: DynamoDB can't express "count of a GSI query < 50" as a single-item condition. Because the count reads `GSI1`, it is eventually consistent and approximate, so concurrent creates can briefly exceed 50 (Requirement 5.10–5.11). A brand-new identity skips the check (it has no disks).
 
 ### List Disks — `Query` on `GSI1`
 
@@ -334,7 +409,7 @@ Query
   ExpressionAttributeValues: { ":hash": "MGMT#<hash>" }
 ```
 
-Returns every disk item whose `GSI1PK` matches — exactly the set of disks in the caller's Management_Identity (Requirement 6.1–6.2). No `FilterExpression`, no client-side search/sort (Requirement 6.3 — that's Phase 4's job). `countDisksForTokenHash` runs this same query and reads `Count`/length rather than items, to decide the 50-disk check without transferring full item bodies.
+Returns every disk item whose `GSI1PK` matches — exactly the set of disks in the caller's Management_Identity (Requirement 6.1–6.2). This is an eventually consistent read (a GSI cannot do otherwise), so a just-created disk may be missing for a moment; that is not an error, and the create response already gave the client that disk (Requirement 6.5). Each returned record is mapped to a Public_Disk using its `draft` values. No `FilterExpression`, no client-side search/sort (Requirement 6.3 — that's Phase 4's job). `countDisksForTokenHash` runs this same query and reads `Count`/length rather than items, to decide the 50-disk check without transferring full item bodies.
 
 ### Get Disk — `GetItem`
 
@@ -344,40 +419,51 @@ GetItem
   Key: { PK: "DISK#<diskId>", SK: "METADATA" }
 ```
 
-If the item doesn't exist, or exists but its `GSI1PK` doesn't equal the caller's `MGMT#<hash>`, the handler returns `404 NOT_FOUND` in both cases with an identical body (Requirement 7.2, Requirement 12.2). This is why the ownership check happens in `modules/disks.ts` after a successful `GetItem`, rather than being folded into the DynamoDB call: there is no "conditional GetItem" in DynamoDB, so the check is: fetch, then compare `GSI1PK` in code, then decide 200 vs. 404.
+The `GetItem` uses `ConsistentRead: true` so a read right after a PUT or Save always sees it (it is a main-table read, so this is allowed). If the item doesn't exist, or exists but its `GSI1PK` doesn't equal the caller's `MGMT#<hash>`, the handler returns `404 NOT_FOUND` in both cases with an identical body (Requirement 7.2, Requirement 12.2). This is why the ownership check happens in `modules/disks.ts` after a successful `GetItem`, rather than being folded into the DynamoDB call: there is no "conditional GetItem" in DynamoDB, so the check is: fetch, then compare `GSI1PK` in code, then decide 200 vs. 404.
 
 **Why 404 and not 403 for "this disk isn't yours":** a `403 Forbidden` would tell an attacker "this `diskId` exists, you're just not allowed to see it" — confirming the ID is real. Returning the same `404` for "doesn't exist" and "exists but isn't yours" means guessing IDs reveals nothing either way (Requirement 12.2–12.3).
 
-### Update Disk Metadata — conditional `UpdateItem`
+### Update Disk Metadata (PUT) — conditional `UpdateItem` on the draft only
 
 ```
 UpdateItem
   TableName: FloppygramTable
   Key: { PK: "DISK#<diskId>", SK: "METADATA" }
-  UpdateExpression: SET #name = :name, creatorLabel = :label, colors = :colors, labelStyle = :style
+  UpdateExpression: SET draft = :draft
   ConditionExpression: attribute_exists(PK) AND GSI1PK = :hash
-  ExpressionAttributeNames: { "#name": "name" }   // "name" is not reserved, but kept consistent/defensive
-  ExpressionAttributeValues: { ":name": ..., ":label": ..., ":colors": ..., ":style": ..., ":hash": "MGMT#<hash>" }
+  ExpressionAttributeValues: { ":draft": { name, creatorLabel, colors, labelStyle }, ":hash": "MGMT#<hash>" }
   ReturnValues: ALL_NEW
 ```
 
-The condition does two jobs in one round trip: `attribute_exists(PK)` catches "no such disk," and `GSI1PK = :hash` catches "exists but belongs to someone else." Both failures surface as the same `ConditionalCheckFailedException`, which the handler maps to the same `404 NOT_FOUND` either way (Requirement 8.3–8.4, Requirement 12.1). Because the `UpdateExpression` only names four attributes, every other attribute (`publishedGeneration`, `savedAt`, counts, `createdAt`, all keys) is physically untouched by this write (Requirement 8.2).
+The whole `draft` map is replaced in one assignment, so all four working fields change together. The condition does two jobs in one round trip: `attribute_exists(PK)` catches "no such disk," and `GSI1PK = :hash` catches "exists but belongs to someone else." Both failures surface as the same `ConditionalCheckFailedException`, which the handler maps to the same `404 NOT_FOUND` either way (Requirement 8.3–8.4, Requirement 12.1). Because the `UpdateExpression` names only `draft`, every other attribute (the top-level published fields, `publishedGeneration`, `savedAt`, counts, `createdAt`, all keys) is physically untouched by this write (Requirement 8.1–8.2). Recipients' view of the disk therefore cannot change until Save.
 
-### Save Disk — conditional `UpdateItem`
+### Save Disk — conditional `UpdateItem` that publishes the draft
 
 ```
 UpdateItem
   TableName: FloppygramTable
   Key: { PK: "DISK#<diskId>", SK: "METADATA" }
-  UpdateExpression: SET publishedGeneration = publishedGeneration + :one, savedAt = :now
+  UpdateExpression: SET #name = draft.#name,
+                        creatorLabel = draft.creatorLabel,
+                        colors = draft.colors,
+                        labelStyle = draft.labelStyle,
+                        publishedGeneration = publishedGeneration + :one,
+                        savedAt = :now
   ConditionExpression: attribute_exists(PK) AND GSI1PK = :hash
                         AND publishedGeneration = :expected AND pendingUploadCount = :zero
+  ExpressionAttributeNames: { "#name": "name" }   // `name` is a DynamoDB reserved word, so it must be aliased
   ExpressionAttributeValues: { ":one": 1, ":now": "<iso8601>", ":hash": "MGMT#<hash>",
                                 ":expected": <client's expectedGeneration>, ":zero": 0 }
   ReturnValues: ALL_NEW
 ```
 
-One write, one round trip, and the condition encodes the entire business rule from `tech-conventions.md`: generation must match what the client last saw, and no uploads can be in flight. `UpdateItem` does not report which clause of a compound `ConditionExpression` failed — DynamoDB only says "the condition failed" — so to return the correct `409` code (`STALE_WRITE` vs. `UPLOADS_IN_FLIGHT`, Requirement 9.4–9.5) the handler does a plain `GetItem` immediately after a condition failure, compares the fetched `publishedGeneration` and `pendingUploadCount` against what was expected, and picks the error code from that. This costs one extra read only on the failure path; the common (success) path is still a single write.
+One write, one round trip, and the condition is unchanged from `tech-conventions.md`: generation must match what the client last saw, and no uploads can be in flight. No file item is read or written (Requirement 9.3).
+
+**Plain-language concept — assigning one attribute from another.** DynamoDB lets a `SET` clause take its right-hand side from another attribute of the same item (the same way `publishedGeneration = publishedGeneration + :one` reads the current value). `SET colors = draft.colors` therefore copies the draft's value into the top-level attribute on the server, inside the same atomic write that checks the condition and bumps the generation. There is no separate "read the draft, then write it" step that a second tab could slip between. `name` is a reserved word in DynamoDB expressions, so it is written through the alias `#name` (also needed for `draft.#name`); the other three names are not reserved and are used directly. Values are always passed as expression attribute values, never concatenated into the expression (Requirement 11.8).
+
+**Why `draft` must always exist.** If the item had no `draft`, `draft.name` would refer to a missing attribute and DynamoDB rejects the whole `UpdateItem` with a validation error (it does not silently skip the copy). Create therefore always writes `draft` alongside the published fields (Requirement 5.8), and Update only ever replaces the whole map, so a Save can never hit a disk without one.
+
+**After Save,** the top-level fields equal the draft as it was at that instant, so the returned Public_Disk (built from `draft`) equals the Published_Fields (Requirement 9.2, 9.4). Save with no pending edits still bumps the generation (Requirement 9.10). `UpdateItem` does not report which clause of a compound `ConditionExpression` failed — DynamoDB only says "the condition failed" — so to return the correct `409` code (`STALE_WRITE` vs. `UPLOADS_IN_FLIGHT`, Requirement 9.4–9.5) the handler does a plain `GetItem` immediately after a condition failure, compares the fetched `publishedGeneration` and `pendingUploadCount` against what was expected, and picks the error code from that. This costs one extra read only on the failure path; the common (success) path is still a single write.
 
 ```mermaid
 sequenceDiagram
@@ -392,7 +478,7 @@ sequenceDiagram
         L-->>C: 200 Public_Disk
     else condition false (another tab already saved to generation 4)
         D-->>L: ConditionalCheckFailedException
-        L->>D: GetItem (read current state)
+        L->>D: GetItem (ConsistentRead, read current state)
         D-->>L: generation=4, pendingUploadCount=0
         L-->>C: 409 STALE_WRITE
     end
@@ -407,7 +493,7 @@ DeleteItem
   ConditionExpression: attribute_exists(PK) AND GSI1PK = :hash
 ```
 
-Same ownership condition as update/save. A repeat delete of an already-deleted disk fails `attribute_exists(PK)` and returns `404` — identical to deleting a `diskId` that never existed (Requirement 10.3). Phase 2 deletes only this one item; Phase 3 is expected to add a `Query` for `PK = DISK#<diskId>` (to find file items) and S3 `DeleteObjects` calls around this same `DeleteItem`, in this same function (Requirement 10.5, see "Boundaries" below).
+Same ownership condition as update/save. A repeat delete of an already-deleted disk fails `attribute_exists(PK)` and returns `404` — identical to deleting a `diskId` that never existed (Requirement 10.3). Delete never touches the Identity_Item, so the token stays valid and `GET /disks` returns `200` with an empty list after the last disk is gone (Requirement 10.2). Phase 2 deletes only this one item; Phase 3 is expected to add a `Query` for `PK = DISK#<diskId>` (to find file items) and S3 `DeleteObjects` calls around this same `DeleteItem`, in this same function (Requirement 10.5, see "Boundaries" below).
 
 ### Error-code → DynamoDB-outcome mapping
 
@@ -419,8 +505,8 @@ Same ownership condition as update/save. A repeat delete of an already-deleted d
 | Save: `pendingUploadCount` condition failed | 409 | `UPLOADS_IN_FLIGHT` |
 | 50-disk count reached | 409 | `DISK_LIMIT_REACHED` |
 | Body/field validation failed | 400 | `VALIDATION_ERROR` |
-| No/malformed/unknown token | 401 | `UNAUTHORIZED` |
-| Any unexpected DynamoDB error | 500 | `INTERNAL_ERROR` |
+| No/malformed token, or Identity_Item not found (consistent `GetItem`) | 401 | `UNAUTHORIZED` |
+| Any unexpected DynamoDB error (including a cancelled first-create transaction) | 500 | `INTERNAL_ERROR` |
 
 ---
 
@@ -452,12 +538,12 @@ sequenceDiagram
     T-->>L: rawToken (43 chars)
     L->>T: hashToken(rawToken)
     T-->>L: tokenHash
-    L->>D: PutItem (GSI1PK = MGMT#tokenHash, condition attribute_not_exists(PK))
-    D-->>L: success
+    L->>D: TransactWriteItems [Put OWNER#tokenHash, Put DISK#id (GSI1PK = MGMT#tokenHash, draft = published)], both attribute_not_exists(PK)
+    D-->>L: success (both written, or neither)
     L-->>C: 201 { ...PublicDisk, managementToken: rawToken }, Cache-Control: no-store
 ```
 
-The raw token leaves the server exactly once, in this response body, and is never logged (Requirement 13.1) or written to DynamoDB (Requirement 3.5) — only `tokenHash` is persisted.
+The raw token leaves the server exactly once, in this response body, and is never logged (Requirement 13.1) or written to DynamoDB (Requirement 3.5) — only `tokenHash` is persisted (in the `OWNER#` key and in `GSI1PK`). A follow-up request with that token authenticates immediately via the consistent `GetItem` on `OWNER#<tokenHash>`, regardless of how far `GSI1` has caught up. Creating a further disk with the token skips the transaction and does a single `PutItem` of the Disk_Item.
 
 ---
 
@@ -578,47 +664,65 @@ For any header map containing a `Bearer <token>` value under any casing of the k
 
 ### Property 5: Every authentication failure produces an identical, generic 401
 
-For any combination of a missing `Authorization` header, a header not shaped as `Bearer <token>`, a token that fails the format check, or a well-formed token whose hash owns no disk, calling an authenticated endpoint returns status 401 with the same `{ error, code: "UNAUTHORIZED" }` body in every case.
+For any combination of a missing `Authorization` header, a header not shaped as `Bearer <token>`, a token that fails the format check, or a well-formed token with no Identity_Item, calling an authenticated endpoint returns status 401 with the same `{ error, code: "UNAUTHORIZED" }` body in every case.
 
-**Validates: Requirements 4.4, 4.5, 4.7**
+**Validates: Requirements 4.4, 4.7, 4.9**
 
 ### Property 6: Created disks have server-controlled defaults and ignore extra fields
 
-For any valid metadata input, optionally combined with extra request-body fields (including attempts to set `diskId`, `publishedGeneration`, `pendingUploadCount`, or any key attribute), creating a disk always yields a disk with a server-generated UUID `diskId`, `publishedGeneration = 0`, `pendingUploadCount = 0`, `totalWorkingSize = 0`, `totalPublishedSize = 0`, `sharingEnabled = false`, a `createdAt` timestamp, no `savedAt`, and `name`/`creatorLabel`/`colors`/`labelStyle` equal to the validated (trimmed) input — never to any extra field supplied by the client.
+For any valid metadata input, optionally combined with extra request-body fields (including attempts to set `diskId`, `publishedGeneration`, `pendingUploadCount`, or any key attribute), creating a disk always yields a disk with a server-generated UUID `diskId`, `publishedGeneration = 0`, `pendingUploadCount = 0`, `totalWorkingSize = 0`, `totalPublishedSize = 0`, `sharingEnabled = false`, a `createdAt` timestamp, no `savedAt`, and both the stored top-level published fields and the stored `draft` equal to the validated (trimmed) `name`/`creatorLabel`/`colors`/`labelStyle` input — never to any extra field supplied by the client.
 
-**Validates: Requirements 5.6, 5.7**
+**Validates: Requirements 5.7, 5.8, 5.9, 19.7**
 
-### Property 7: Update replaces exactly four fields and nothing else
+### Property 7: Update changes only the draft
 
-For any existing disk state and any valid metadata update, after the update the disk's `name`, `creatorLabel`, `colors`, and `labelStyle` equal the submitted (trimmed) values, and every other attribute (`publishedGeneration`, `savedAt`, `pendingUploadCount`, `totalWorkingSize`, `totalPublishedSize`, `sharingEnabled`, `createdAt`, and all key attributes) is unchanged from before the update.
+For any existing disk state and any valid metadata update, after the update the stored `draft` equals the submitted (trimmed) values, the returned Public_Disk's `name`/`creatorLabel`/`colors`/`labelStyle` equal the draft, and every other attribute — the top-level published `name`/`creatorLabel`/`colors`/`labelStyle`, `publishedGeneration`, `savedAt`, `pendingUploadCount`, `totalWorkingSize`, `totalPublishedSize`, `sharingEnabled`, `createdAt`, and all key attributes — is unchanged from before the update.
 
-**Validates: Requirements 8.1, 8.2**
+**Validates: Requirements 8.1, 8.2, 19.10**
 
 ### Property 8: Save succeeds exactly when generation and upload count agree, and is otherwise a no-op
 
-For any disk state (current `publishedGeneration`, current `pendingUploadCount`) and any requested `expectedGeneration`: if `expectedGeneration` equals the current `publishedGeneration` and `pendingUploadCount` is 0, Save returns 200 with `publishedGeneration` increased by exactly 1 and a fresh `savedAt`; otherwise Save returns 409 with `STALE_WRITE` when the generation mismatches or `UPLOADS_IN_FLIGHT` when uploads are pending, and in both 409 cases the stored disk is byte-for-byte unchanged.
+For any disk state (current `publishedGeneration`, current `pendingUploadCount`) and any requested `expectedGeneration`: if `expectedGeneration` equals the current `publishedGeneration` and `pendingUploadCount` is 0, Save returns 200 with `publishedGeneration` increased by exactly 1 and a fresh `savedAt`; otherwise Save returns 409 with `STALE_WRITE` when the generation mismatches or `UPLOADS_IN_FLIGHT` when uploads are pending, and in both 409 cases the stored disk (published fields, draft, generation, `savedAt`) is byte-for-byte unchanged. Over any sequence of successful Saves, `publishedGeneration` increases by exactly 1 per Save and never decreases.
 
-**Validates: Requirements 9.1, 9.2, 9.4, 9.5, 9.9, 19.5, 19.6**
+**Validates: Requirements 9.1, 9.2, 9.5, 9.6, 9.10, 19.5, 19.6**
 
-### Property 9: Validation accepts exactly the inputs within the documented bounds
+### Property 9: Save publishes the draft
+
+For any disk whose draft differs from its published fields, and any Save with a matching `expectedGeneration` and zero pending uploads, after Save the stored top-level `name`/`creatorLabel`/`colors`/`labelStyle` equal the draft values that existed immediately before Save, the draft is unchanged, and the Public_Disk returned equals those published values.
+
+**Validates: Requirements 9.2, 9.4, 19.11**
+
+### Property 10: Published fields reflect only the most recent Save
+
+For any sequence of Update and Save operations on one disk, the stored published fields always equal the draft captured at the most recent successful Save (or the initial values if there has been none), and never reflect an Update made after that Save. A Save rejected with 409 does not change what counts as "most recent Save".
+
+**Validates: Requirements 8.2, 9.2, 19.12**
+
+### Property 11: Validation accepts exactly the inputs within the documented bounds
 
 For any generated `name`/`creatorLabel` string and any generated `colors` array / `labelStyle` string, `validateDiskMetadata` accepts the input if and only if: `name` trims to 1–50 characters, `creatorLabel` trims to 0–50 characters, `colors` is an array of 1–4 strings each drawn from `ALLOWED_COLORS`, and `labelStyle` is a string drawn from `ALLOWED_LABEL_STYLES`; on acceptance, the stored `name`/`creatorLabel` equal the trimmed input.
 
 **Validates: Requirements 11.2, 11.3, 11.4, 11.5, 19.9**
 
-### Property 10: Cross-tenant requests never succeed and never reveal existence
+### Property 12: Cross-tenant requests never succeed and never reveal existence
 
 For any two distinct management token hashes A and B, and any disk owned by B, a request authenticated as A to get, update, Save, or delete that disk returns 404 with `NOT_FOUND`, leaves the disk's stored state unchanged, and is indistinguishable in status and body from the same request against a `diskId` that does not exist at all.
 
-**Validates: Requirements 7.2, 8.4, 9.6, 10.3, 12.1, 12.2, 12.4**
+**Validates: Requirements 7.2, 8.4, 9.7, 10.3, 12.1, 12.2, 12.4**
 
-### Property 11: Public responses never contain internal keys, and the token field appears only once
+### Property 13: Authentication depends only on the Identity_Item
 
-For any sequence of create/list/get/update/save operations performed through the handlers, no response body — serialized to JSON — contains the keys `PK`, `SK`, `GSI1PK`, or `GSI2PK`; the key `managementToken` appears in a response body if and only if that response is a create response that established a brand-new management identity.
+For any token hash, authentication succeeds if and only if an Identity_Item exists for it, regardless of how many disks that hash owns: a hash with an Identity_Item and zero disks (including after every disk was deleted) authenticates and `GET /disks` returns 200 with an empty `disks` array, and a hash with no Identity_Item gets 401. The outcome is the same when the fake repository's list/count (the GSI1 stand-in) returns an empty result.
 
-**Validates: Requirements 5.4, 13.2, 13.3, 19.8**
+**Validates: Requirements 4.5, 4.6, 4.7, 4.8, 10.2, 19.13**
 
-### Property 12: Create-then-get round trip preserves submitted metadata
+### Property 14: Public responses never contain internal keys or the draft map, and the token field appears only once
+
+For any sequence of create/list/get/update/save operations performed through the handlers, no response body — serialized to JSON — contains the keys `PK`, `SK`, `GSI1PK`, `GSI2PK`, or `draft`; the key `managementToken` appears in a response body if and only if that response is a create response that established a brand-new management identity (and then only with `Cache-Control: no-store`).
+
+**Validates: Requirements 5.3, 5.5, 5.6, 13.2, 13.3, 19.8**
+
+### Property 15: Create-then-get round trip preserves submitted metadata
 
 For any valid disk metadata, creating a disk and then getting it by ID with the same management token returns a `PublicDisk` whose `name`, `creatorLabel`, `colors`, and `labelStyle` equal the originally submitted values after trimming.
 
@@ -628,9 +732,10 @@ For any valid disk metadata, creating a disk and then getting it by ID with the 
 
 Several prework candidates were folded into the properties above rather than kept separate:
 
-- The "ownership check fails → 404" half of Requirements 7.2, 8.4, 9.6, and 10.3 is one property (Property 10) applied across all four endpoints, instead of four near-identical properties — the underlying check (`GSI1PK` comparison → `404`) is the same code path in every handler.
-- "Save decrements/holds generation correctly" and "Save picks the right 409 code" were combined into one property (Property 8) with a single state machine (`expectedGeneration` vs. current generation and pending-upload count), since both outcomes come from evaluating the same condition.
-- "No key leakage" and "token appears only on first-create" were combined into one property (Property 11) because both are instances of "the response serializer only emits an allowed field set," checked against the same generated response set.
+- The "ownership check fails → 404" half of Requirements 7.2, 8.4, 9.7, and 10.3 is one property (Property 12) applied across all four endpoints, instead of four near-identical properties — the underlying check (`GSI1PK` comparison → `404`) is the same code path in every handler.
+- "Save increments generation exactly once" and "Save picks the right 409 code" were combined into one property (Property 8) with a single state machine (`expectedGeneration` vs. current generation and pending-upload count), since both outcomes come from evaluating the same condition.
+- "Working values equal published values after Save" (Requirement 9.4) is folded into Property 9 rather than kept separate; Property 10 is kept distinct because it quantifies over whole Update/Save sequences, which Property 9's single-Save statement does not cover. Property 7 (Update touches only the draft) is the other half of that pair.
+- "No key leakage," "no draft leakage," and "token appears only on first-create" were combined into one property (Property 14) because all are instances of "the response serializer only emits an allowed field set," checked against the same generated response set.
 - Requirement 19.3's determinism/non-reversibility claims and Requirement 3.2/3.3 were merged into Property 3 — they are the same hashing function examined from the requirements doc and the testing doc.
 
 ---
@@ -640,11 +745,12 @@ Several prework candidates were folded into the properties above rather than kep
 | Scenario | Status | `code` | Notes |
 |---|---|---|---|
 | Unmatched route | 404 | `NOT_FOUND` | Unchanged from Phase 1 |
-| Missing/malformed/unknown token | 401 | `UNAUTHORIZED` | Identical body for every failure mode (Property 5) |
+| Missing/malformed token, or no Identity_Item for its hash | 401 | `UNAUTHORIZED` | Identical body for every failure mode (Properties 5, 13). Also returned by create when an `Authorization` header is present but invalid; nothing is written |
 | Disk missing or owned by another identity | 404 | `NOT_FOUND` | Never 403 (see "Get Disk" rationale above) |
 | Request body missing/invalid JSON/not an object/>16KB | 400 | `VALIDATION_ERROR` | Checked before field-level validation |
 | A specific field fails validation | 400 | `VALIDATION_ERROR` | Message names the field, never echoes the value |
-| 50-disk cap reached on create | 409 | `DISK_LIMIT_REACHED` | Checked via `countDisksForTokenHash` before `PutItem` |
+| 50-disk cap reached on create | 409 | `DISK_LIMIT_REACHED` | Checked via `countDisksForTokenHash` (GSI1, approximate) before `PutItem`; not checked for a brand-new identity |
+| First-create transaction cancelled | 500 | `INTERNAL_ERROR` | Neither the Identity_Item nor the Disk_Item is written; no token is returned |
 | Save: generation mismatch | 409 | `STALE_WRITE` | Disk unchanged |
 | Save: uploads pending | 409 | `UPLOADS_IN_FLIGHT` | Disk unchanged |
 | Unexpected DynamoDB/SDK error | 500 | `INTERNAL_ERROR` | Original error text never reaches the client or logs |
@@ -658,13 +764,14 @@ Several prework candidates were folded into the properties above rather than kep
 
 - `lib/router.ts`: template/path matching, including extra-segment rejection and empty-segment rejection, as concrete examples alongside Property 1.
 - `lib/tokens.ts`: format/hash example cases alongside Properties 2–3.
-- `lib/validation.ts`: boundary examples (exactly 50 chars, exactly 1 color, empty `creatorLabel`) alongside Property 9.
-- `lib/auth.ts`: case-insensitive header example, the "same 401 for every failure" cases alongside Property 5.
-- `modules/disks.ts`: each handler tested against a hand-written in-memory fake `DisksRepository` — one fake, shared across tests, that stores items in a `Map` and implements the same conditional semantics (ownership check, generation check) as the real DynamoDB calls, so handler tests exercise real decision logic without AWS.
+- `lib/validation.ts`: boundary examples (exactly 50 chars, exactly 1 color, empty `creatorLabel`) alongside Property 11.
+- `lib/auth.ts`: case-insensitive header example, the "same 401 for every failure" cases alongside Property 5, and the Identity_Item cases (valid token with zero disks authenticates; token with no Identity_Item gets 401) alongside Property 13.
+- `modules/disks.ts`: each handler tested against a hand-written in-memory fake `DisksRepository` — one fake, shared across tests, that stores Disk_Items (with `draft` and published fields) and Identity_Items in `Map`s and implements the same conditional semantics (ownership check, generation check, draft-to-published copy on Save, identity-based auth) as the real DynamoDB calls, so handler tests exercise real decision logic without AWS. The fake's `listDisksByTokenHash` can be told to return an empty list to prove auth and ownership never depend on it.
+- First create versus create-with-token: first create writes both an Identity_Item and a Disk_Item and returns `managementToken` with `no-store`; create-with-token writes only a Disk_Item; a bad `Authorization` header on create returns 401 and writes nothing.
 - The Save "which 409 code" fallback read (GetItem after a failed conditional UpdateItem) gets one explicit unit test per branch, since Property 8 can cover the logic once mocked but the fallback-read code path is worth a named example.
-- Frontend: `frontend/src/api/disks.ts` — at least one test confirming the `Authorization: Bearer` header is attached when a token is passed, and that a non-2xx mock response throws `ApiError` with the right `status`/`code` (Requirement 19.11).
+- Frontend: `frontend/src/api/disks.ts` — at least one test confirming the `Authorization: Bearer` header is attached when a token is passed, and that a non-2xx mock response throws `ApiError` with the right `status`/`code` (Requirement 19.15).
 
-**Property tests**: implemented with [`fast-check`](https://fast-check.dev/) (the de facto standard property-based testing library for TypeScript/JavaScript; MIT-licensed, zero runtime dependencies, integrates directly with Vitest). This is a new dev dependency in `backend/package.json` — justified because Requirement 19.3–19.9 explicitly ask for property-style coverage over generated inputs, and hand-rolled "loop over generated inputs" code (the fallback Requirement 19.10 allows) would end up re-implementing shrinking and reporting that `fast-check` already provides well. Each property test:
+**Property tests**: implemented with [`fast-check`](https://fast-check.dev/) (the de facto standard property-based testing library for TypeScript/JavaScript; MIT-licensed, zero runtime dependencies, integrates directly with Vitest). This is a new dev dependency in `backend/package.json` — justified because Requirement 19.3–19.13 explicitly ask for property-style coverage over generated inputs, and hand-rolled "loop over generated inputs" code (the fallback Requirement 19.14 allows) would end up re-implementing shrinking and reporting that `fast-check` already provides well. Each property test:
 
 - Runs a minimum of 100 iterations (`fc.assert(fc.property(...), { numRuns: 100 })` or higher where the input space is large, e.g. token generation).
 - Is tagged with a comment referencing its design property, e.g.:
@@ -677,7 +784,7 @@ Several prework candidates were folded into the properties above rather than kep
 **Integration-style checks** (require DynamoDB Local + SAM Local; run manually per the local journey below, not part of `npm test`):
 
 - CORS/preflight verification steps listed above.
-- The scripted `curl` journey (Requirement 20) covering: create without token → 201 with token; list/get with no token and wrong token → 401; second create with token → 201 without token; list → both disks; get with a different token → 404 identical to nonexistent; update → name changes, generation doesn't; save at generation 0 → 200 generation 1; repeat save at generation 0 → 409 `STALE_WRITE`; delete → 200; repeat delete → 404; preflight → correct CORS headers; grep SAM Local console output for the issued token (expect no match).
+- The scripted `curl` journey (Requirement 20) covering: create without token → 201 with token; list/get with no token and wrong token → 401; second create with token → 201 without token; list → both disks; get with a different token → 404 identical to nonexistent; update → returned `name` changes, `publishedGeneration` doesn't (published-versus-draft separation is checked in unit tests, since Phase 2 responses don't expose the published fields); save at generation 0 → 200 generation 1; repeat save at generation 0 → 409 `STALE_WRITE`; delete → 200; repeat delete → 404; after the last disk is deleted, `GET /disks` with the same token → 200 with an empty `disks` array (Identity_Item still valid); preflight → correct CORS headers; grep SAM Local console output for the issued token (expect no match). Because the list is eventually consistent on real AWS, the journey retries `GET /disks` briefly rather than failing on the first read; DynamoDB Local will not need the retry.
 - The same journey repeated by hand through the Dev Test Page in a browser, watching the console for CORS errors (Requirement 20.9).
 
 ---
@@ -686,7 +793,9 @@ Several prework candidates were folded into the properties above rather than kep
 
 No change to the Phase 1 local setup — Phase 2 reuses the same `env.json` variables (`DYNAMODB_ENDPOINT`, `TABLE_NAME`, `BUCKET_NAME`, `ALLOWED_ORIGIN`), the same `scripts/create-local-table.mjs`, and the same `sam local start-api` / DynamoDB Local / `npm run dev` commands documented in the Phase 1 design and `README.md`. No AWS credentials or AWS CLI are required (Requirement 18.1–18.3).
 
-Because DynamoDB Local runs `-inMemory`, every restart wipes the table — any previously issued management tokens stop working immediately, since their only record (a disk's `GSI1PK`) is gone. The README will state this plainly next to the DynamoDB Local start command (Requirement 18.4–18.5).
+Because DynamoDB Local runs `-inMemory`, every restart wipes the table — including the Identity_Items — so any previously issued management tokens stop working immediately and get `401`. The README will state this plainly next to the DynamoDB Local start command (Requirement 18.4–18.5).
+
+DynamoDB Local updates `GSI1` immediately, so it cannot demonstrate the eventual-consistency lag described above. Local checks therefore verify that authentication and ownership do not depend on `GSI1` (by design and by unit tests that fake an empty list), and treat "a just-created disk is missing from the list" as an AWS-only behaviour that is documented rather than tested. The existing `scripts/create-local-table.mjs` table already supports everything Phase 2 needs (`PK`/`SK` main keys plus `GSI1`); the Identity_Item and `draft` attribute need no schema change (Requirement 18.2).
 
 ---
 
@@ -696,15 +805,16 @@ These are named so later phases know where to extend, not designed in this docum
 
 - **Phase 3** — file items (photo/note/link), S3 uploads, upload confirmation sequence, capacity enforcement (`totalWorkingSize`/`totalPublishedSize` maintenance). Phase 2's `deleteDisk` is written as a single function specifically so Phase 3 can extend it with a file-item query and S3 `DeleteObjects` call in one place (see "Delete Disk" above).
 - **Phase 4** — retro desktop UI, My Disks grid with search/sort, and the bookmarkable management link (expected to carry the token in a URL fragment, never sent to the server). The Dev Test Page is explicitly not this UI.
-- **Phase 5** — sharing links, `GSI2PK`, recipient-facing read access, and revocation. Phase 2 never writes `GSI2PK`.
+- **Phase 5** — sharing links, `GSI2PK`, recipient-facing read access, and revocation. Phase 2 never writes `GSI2PK`. Boundary note only (not designed here): recipients are expected to read the top-level published fields, never `draft`, and a disk with no `savedAt` has never been saved, so it is treated as not yet shared.
 
 ---
 
 ## Known Limitations (carried into README / Phase 2 documentation)
 
 - Losing the create response (network failure, closed tab) before saving the `managementToken` leaves the disk orphaned but still occupying a slot in its Management_Identity — unmanageable until Phase 4 mitigates this (Requirement 21.1).
-- Deleting every disk in a Management_Identity silently ends that identity; there is no separate owner record, so the token simply stops matching anything and later requests get `401` (Requirement 21.2).
-- Anyone holding a management token fully controls every disk in its identity; there is no secondary factor or recovery mechanism (Requirement 21.3).
-- The 50-disk cap applies per Management_Identity, not per caller — nothing stops a caller from creating unlimited identities. Rate limiting is explicitly out of scope for Phase 2 (Requirement 21.4).
-- Metadata edits (Requirement 8) apply to the Disk_Item immediately, ahead of Save; whether recipients ever see unsaved metadata is a Phase 5 decision, since recipients don't exist as a concept until sharing ships (Requirement 21.5).
-- Phase 2 is validated locally only; deployment stays on hold from Phase 1 (Requirement 21.6).
+- Identity_Items persist after every disk of a Management_Identity is deleted, so the token stays valid (and `GET /disks` returns an empty list). The storage cost is a few bytes per identity and is accepted (Requirement 21.2).
+- Anyone holding a management token fully controls every disk in its identity; there is no secondary factor or recovery mechanism, and losing the token means losing access (Requirement 21.3).
+- The 50-disk cap applies per Management_Identity, not per caller — nothing stops a caller from creating unlimited identities. It is also approximate (see next item). Rate limiting is explicitly out of scope for Phase 2 (Requirement 21.4).
+- `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent, so a just-created disk may be briefly absent from a list and concurrent creates may briefly exceed 50. DynamoDB Local updates indexes immediately and does not reproduce this (Requirement 21.5).
+- Metadata edits (Requirement 8) apply only to the `draft` until Save; Save copies the draft into the top-level published fields. Phase 5 recipient views are expected to read the published fields and to treat a disk with no `savedAt` as not yet shared (Requirement 21.6).
+- Phase 1 deployment tasks remain on hold and Phase 2 has not been deployed to AWS; it is validated locally only (Requirement 21.7).
