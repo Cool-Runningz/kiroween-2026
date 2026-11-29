@@ -123,7 +123,8 @@ Add disk persistence and guest management access to the backend, validated local
 
   - [x] 8.4 Register disk routes in `src/app.ts`
     - Add `POST /disks`, `GET /disks`, `GET /disks/{diskId}`, `PUT /disks/{diskId}`, `POST /disks/{diskId}/save`, `DELETE /disks/{diskId}` alongside `GET /health`
-    - Run `npx tsc --noEmit` and `sam build` in `backend/` to confirm compilation; no `template.yaml` changes
+    - Run `npx tsc --noEmit` and `sam build` in `backend/` to confirm compilation
+    - `template.yaml` gets one change only: a `DynamoDbEndpoint` parameter (default `""`) that sets `DYNAMODB_ENDPOINT` in the function's environment. SAM Local ignores `env.json` values for undeclared variables, so this is the only infrastructure change needed for the Lambda to reach DynamoDB Local. Deployed stacks leave it empty.
     - _Requirements: 1.1, 1.2, 1.6, 14.3, 14.4_
 
   - [x] 8.5 Write handler tests for create, list, get, and update
@@ -211,14 +212,14 @@ Add disk persistence and guest management access to the backend, validated local
   - Ensure all tests pass, ask the user if questions arise.
 
 - [x] 15. Final checkpoint — Phase 2 complete
-  - Run `npx vitest --run` in `backend/` and in `frontend/`, and `tsc --noEmit` in both; confirm `template.yaml` is unchanged and no AWS calls or credentials were needed.
+  - Run `npx vitest --run` in `backend/` and in `frontend/`, and `tsc --noEmit` in both; confirm `template.yaml` has no changes beyond the `DynamoDbEndpoint` parameter from task 8.4 and no AWS calls or credentials were needed.
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
 - No tasks are marked optional, matching Phase 1: tests are core validation. Property tests use `fast-check` (added in task 1.1) and run at least 100 iterations each, tagged with a comment naming the design property.
 - Each task references specific requirements for traceability. The design document holds the exact DynamoDB expressions and signatures; implement what it specifies with no extra scope.
-- Phase 1 deployment tasks (9, 10, 11 there) remain on hold. This plan has no AWS credentials, AWS CLI, deployment, or `template.yaml` tasks.
+- Phase 1 deployment tasks (9, 10, 11 there) remain on hold. This plan has no AWS credentials, AWS CLI, or deployment tasks. The only `template.yaml` change is the `DynamoDbEndpoint` parameter in task 8.4.
 - Tasks 13 and 14 need the user to run Docker, DynamoDB Local, the table script, `sam local start-api`, and the Vite dev server themselves. No task starts a long-running server.
 - The user's build journal hook may record progress as tasks complete; no task edits `docs/build-journal.md`.
 - Out of scope: file items, S3, uploads, sharing, `GSI2PK`, the retro UI, and the My Disks grid (Phases 3 to 5).

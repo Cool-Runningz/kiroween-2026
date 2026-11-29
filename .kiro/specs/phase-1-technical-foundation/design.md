@@ -116,14 +116,20 @@ Globals:
         TABLE_NAME: !Ref FloppygramTable
         BUCKET_NAME: !Ref FloppygramBucket
         ALLOWED_ORIGIN: !Ref AllowedOrigin
-        # DYNAMODB_ENDPOINT omitted here; set in samconfig.toml for local only
+        DYNAMODB_ENDPOINT: !Ref DynamoDbEndpoint   # Empty when deployed; overridden by env.json for SAM Local
 
 Parameters:
   AllowedOrigin:
     Type: String
     Default: http://localhost:5173   # Local development default; override with the Vercel domain at deploy time
     Description: Origin allowed in CORS responses (API Gateway and Lambda) — local development default; override with the Vercel domain at deploy time
+  DynamoDbEndpoint:
+    Type: String
+    Default: ""
+    Description: DynamoDB endpoint override for local development only. Leave empty when deployed.
 ```
+
+**Why `DYNAMODB_ENDPOINT` is declared in the template:** `sam local start-api --env-vars env.json` only overrides environment variables the template already declares, and silently ignores any others. The variable is therefore declared here from the `DynamoDbEndpoint` parameter, whose default is an empty string. Deployed stacks leave it empty, and `db.ts` treats an empty value as unset, so the Lambda uses the standard regional DynamoDB endpoint. SAM Local sets it to `http://host.docker.internal:8000` through `env.json`. This was found and added during Phase 2, when the first database call from SAM Local failed.
 
 `arm64` is chosen for cost efficiency (20% cheaper than x86 at the same memory). Node.js 24 is the current LTS runtime.
 
@@ -452,7 +458,7 @@ export function getDocumentClient(): DynamoDBDocumentClient {
 }
 ```
 
-`DYNAMODB_ENDPOINT` is set to `http://host.docker.internal:8000` in `env.json` (passed via `--env-vars`) for SAM local runs, since the Lambda container resolves the host machine via `host.docker.internal`. When deployed to AWS, the variable is absent and the client uses the standard regional endpoint. The module-level singleton avoids re-initializing the client on every warm invocation.
+`DYNAMODB_ENDPOINT` is set to `http://host.docker.internal:8000` in `env.json` (passed via `--env-vars`) for SAM local runs, since the Lambda container resolves the host machine via `host.docker.internal`. When deployed to AWS, the variable is an empty string (the `DynamoDbEndpoint` parameter default), `db.ts` treats it as unset, and the client uses the standard regional endpoint. The variable must stay declared in `template.yaml`, or SAM Local ignores the `env.json` value. The module-level singleton avoids re-initializing the client on every warm invocation.
 
 ---
 
