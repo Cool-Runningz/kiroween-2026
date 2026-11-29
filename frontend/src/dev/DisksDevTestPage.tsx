@@ -46,6 +46,13 @@ export default function DisksDevTestPage() {
 
   const input = (): DiskMetadataInput => ({ name, creatorLabel, colors, labelStyle });
 
+  // Clear first, then set on the next tick, so a repeated identical message
+  // (for example two "Listed 0 disks") is still announced.
+  function announce(message: string) {
+    setAnnouncement("");
+    window.setTimeout(() => setAnnouncement(message), 50);
+  }
+
   function toggleColor(color: string) {
     setColors((current) =>
       current.includes(color) ? current.filter((c) => c !== color) : [...current, color],
@@ -68,14 +75,14 @@ export default function DisksDevTestPage() {
           ? { ...result, managementToken: "[stored in token field]" }
           : result;
       setOutput(`Status: ${successStatus}\n${JSON.stringify(shown, null, 2)}`);
-      setAnnouncement(`${summarize(result)} — ${successStatus}`);
+      announce(`${summarize(result)} — ${successStatus}`);
     } catch (error) {
       if (error instanceof ApiError) {
         setOutput(`Status: ${error.status}\nCode: ${error.code}\nMessage: ${error.message}`);
-        setAnnouncement(`${label} failed: ${error.code} — ${error.status}`);
+        announce(`${label} failed: ${error.code} — ${error.status}`);
       } else {
         setOutput("Request failed before a response was received (network or CORS error).");
-        setAnnouncement(`${label} failed: network error`);
+        announce(`${label} failed: network error`);
       }
     }
   }
@@ -226,7 +233,11 @@ export default function DisksDevTestPage() {
       </fieldset>
 
       <h3 id="dev-output-heading">Latest response</h3>
-      <pre aria-labelledby="dev-output-heading">{output}</pre>
+      {/* A named, focusable region so screen readers announce its name and
+          keyboard users can scroll long responses. */}
+      <div role="region" aria-labelledby="dev-output-heading" tabIndex={0}>
+        <pre>{output}</pre>
+      </div>
 
       <div aria-live="polite" role="status">
         {announcement}
