@@ -489,7 +489,7 @@ The experience should make the recipient feel like they received something perso
 
 ## Addendum: Decisions made after the brief
 
-Settled in Phase 0 and Phase 1. Details live in `.kiro/steering/` and `.kiro/specs/phase-1-technical-foundation/`.
+Settled in Phases 0–2. Details live in `.kiro/steering/`, `.kiro/specs/phase-1-technical-foundation/`, and `.kiro/specs/phase-2-disk-persistence/`.
 
 - **Name:** Floppygram replaces the working name Diskette.
 - **File size limit:** 10 MB per file, with the existing 50 MB per-disk limit, both enforced on the backend.
@@ -498,4 +498,9 @@ Settled in Phase 0 and Phase 1. Details live in `.kiro/steering/` and `.kiro/spe
 - **S3 cleanup:** uploads land in `uploads/pending/` and move to `uploads/committed/` on confirmation; a 7-day lifecycle rule applies to `uploads/pending/` only. No cleanup Lambda.
 - **Concurrency:** one creator session edits a disk at a time. Conditional writes guard against stale updates; full concurrent-edit handling is out of scope.
 - **Phase 1 status:** complete for local development. Deployment (tasks 9.1–11) is on hold until an AWS account exists.
-- **Open for Phase 2:** when the management token is created. The recommendation was on the first disk save, not when the user clicks Start. Not yet decided.
+- **Management token creation:** created on the first disk save, not when the user clicks Start. The first `POST /disks` with no token returns the raw token once; only its hash is stored. Later creates that send the token join the same identity.
+- **Management token transport:** sent in the `Authorization: Bearer` request header, never in a URL path or query string. Phase 4 is expected to carry it in the bookmarkable link's URL fragment (`#`).
+- **Token check:** a small identity item (`OWNER#<tokenHash>`) is written with the first disk and read with a strongly consistent read, so a new token works immediately.
+- **Draft vs published metadata:** edits to name, creator label, colors and label style are stored as a draft; Save publishes them, so recipients only ever see the last saved version.
+- **Phase 2 frontend scope:** typed API client functions plus a dev-only test page. No My Disks view.
+- **Phase 2 status:** complete for local development (SAM Local and DynamoDB Local). Not deployed.
