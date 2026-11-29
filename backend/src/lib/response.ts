@@ -1,0 +1,37 @@
+import type { APIGatewayProxyResult } from "aws-lambda";
+
+const CORS_HEADERS = {
+  // ALLOWED_ORIGIN must be set explicitly in all deployed environments (see template.yaml Globals).
+  // "*" is a development-only fallback for local convenience and must never reach a deployed stack.
+  "Access-Control-Allow-Origin": process.env.ALLOWED_ORIGIN ?? "*",
+  "Access-Control-Allow-Headers": "Content-Type,Authorization",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+};
+
+function json(statusCode: number, body: unknown): APIGatewayProxyResult {
+  return {
+    statusCode,
+    headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+    body: JSON.stringify(body),
+  };
+}
+
+export function ok(body: unknown): APIGatewayProxyResult {
+  return json(200, body);
+}
+
+export function notFound(message = "Not found"): APIGatewayProxyResult {
+  return json(404, { error: message, code: "NOT_FOUND" });
+}
+
+export function badRequest(message: string, code: string): APIGatewayProxyResult {
+  return json(400, { error: message, code });
+}
+
+export function conflict(message: string, code: string): APIGatewayProxyResult {
+  return json(409, { error: message, code });
+}
+
+export function serverError(message = "Internal server error"): APIGatewayProxyResult {
+  return json(500, { error: message, code: "INTERNAL_ERROR" });
+}
