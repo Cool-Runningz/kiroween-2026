@@ -1,0 +1,294 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create backend project files and configuration": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926082426
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926202160
+      }
+    ],
+    "2.1 Create frontend project files": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926082984
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926202534
+      }
+    ],
+    "1. Scaffold backend SAM project structure": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926202278
+      }
+    ],
+    "2. Scaffold frontend Vite + React project": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926202584
+      }
+    ],
+    "3.1 Create SAM template with parameters and globals": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926205931
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926229907
+      }
+    ],
+    "3.2 Define DynamoDB table resource": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926229965
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926256106
+      }
+    ],
+    "3.3 Define S3 bucket resource": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795926256648
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929006444
+      }
+    ],
+    "3.4 Define API Gateway resource": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929007048
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929093021
+      }
+    ],
+    "3.5 Define Lambda function resource": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929093503
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929143764
+      }
+    ],
+    "3.6 Create samconfig.toml and env.json.example": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929143895
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929167128
+      }
+    ],
+    "3. Define AWS infrastructure in template.yaml": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929167174
+      }
+    ],
+    "4.1 Implement `src/lib/response.ts`": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929169786
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929224441
+      }
+    ],
+    "4.2 Implement `src/lib/db.ts` and `src/lib/s3.ts`": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929170602
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929224836
+      }
+    ],
+    "4.3 Implement `src/modules/health.ts`": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929171185
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929225505
+      }
+    ],
+    "4.4 Implement `src/app.ts` router and handler": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929227521
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929294509
+      }
+    ],
+    "5.1 Implement `src/api/client.ts`": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929306227
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929343077
+      }
+    ],
+    "6.1 Write unit tests for router, health handler, and response builder": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929306277
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929346158
+      }
+    ],
+    "6.2 Write unit tests for client factories": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929306320
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929348467
+      }
+    ],
+    "7.1 Create `backend/scripts/create-local-table.sh`": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929306668
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929343781
+      }
+    ],
+    "7. Create local development helper script": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929343818
+      },
+      {
+        "executionId": "49f3db15-e01f-4fde-8cea-5f7452392b22",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795931267905
+      }
+    ],
+    "6. Backend unit tests": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929348505
+      }
+    ],
+    "5.2 Implement `src/components/HealthCheck.tsx` and wire into App": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929348546
+      },
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929384036
+      }
+    ],
+    "5. Implement frontend API client and HealthCheck": [
+      {
+        "executionId": "1202e82b-e708-4c2a-839b-fd4730533c88",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929384075
+      }
+    ],
+    "4.5 Verify backend compiles": [
+      {
+        "executionId": "1cb9b7f7-e295-460e-896d-aa431e4a4709",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929787223
+      }
+    ],
+    "4. Implement backend libraries and routing": [
+      {
+        "executionId": "1cb9b7f7-e295-460e-896d-aa431e4a4709",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929787343
+      }
+    ],
+    "8. Checkpoint — local stack validation": [
+      {
+        "executionId": "1cb9b7f7-e295-460e-896d-aa431e4a4709",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795929813541
+      },
+      {
+        "executionId": "6da7d366-22f0-4fb2-83ce-61b1164bfb44",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795930567419
+      }
+    ],
+    "7.1 Create `backend/scripts/create-local-table.mjs`": [
+      {
+        "executionId": "49f3db15-e01f-4fde-8cea-5f7452392b22",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795931167843
+      },
+      {
+        "executionId": "49f3db15-e01f-4fde-8cea-5f7452392b22",
+        "chatSessionId": "sess_3f3f2efe-81f4-4cfc-bfd1-8678ed34a15b",
+        "timestamp": 1795931267847
+      }
+    ]
+  }
+}
