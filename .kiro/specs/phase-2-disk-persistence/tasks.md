@@ -200,7 +200,7 @@ Add disk persistence and guest management access to the backend, validated local
     - Record the known limitations from Requirement 21: lost create response, no first-create idempotency (cross-reference the lost-response item), persistent Identity_Items, token holder controls all disks in the identity, approximate 50-disk limit with no rate limiting, eventually consistent `GET /disks` that DynamoDB Local does not reproduce, draft versus published behavior and the Phase 5 note, and that Phase 1 deployment tasks remain on hold and Phase 2 is not deployed
     - _Requirements: 18.4, 18.5, 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7, 21.8_
 
-- [~] 13. Checkpoint — local stack journey and CORS (user-run)
+- [x] 13. Checkpoint — local stack journey and CORS (user-run)
   - The user starts the long-running pieces in their own terminals (Docker with DynamoDB Local, the table script, `sam local start-api`); tasks must not start these servers.
   - Run `scripts/phase2-journey.sh` (passing the SAM Local log file if captured) and `scripts/check-cors.sh` and confirm every step passes.
   - Ensure all tests pass, ask the user if questions arise.

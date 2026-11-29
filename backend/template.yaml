@@ -8,6 +8,10 @@ Parameters:
     Default: http://localhost:5173
     Description: Origin allowed in CORS responses (API Gateway and Lambda) - local development default; override with the Vercel domain at deploy time
 
+  DynamoDbEndpoint:
+    Type: String
+    Default: ""
+    Description: DynamoDB endpoint override for local development only. Leave empty when deployed.
 Globals:
   Function:
     Runtime: nodejs24.x
@@ -17,7 +21,8 @@ Globals:
         TABLE_NAME: !Ref FloppygramTable
         BUCKET_NAME: !Ref FloppygramBucket
         ALLOWED_ORIGIN: !Ref AllowedOrigin
-        # DYNAMODB_ENDPOINT omitted here; set in env.json for local only
+        # Declared so `sam local --env-vars env.json` can override it (SAM ignores undeclared names). Empty when deployed.
+        DYNAMODB_ENDPOINT: !Ref DynamoDbEndpoint
 
 Resources:
   FloppygramTable:

@@ -4,6 +4,39 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 2: First real run against DynamoDB Local
+
+**Covers:** phase-2-disk-persistence, task 13 (checkpoint)
+
+**What was built:**
+- `backend/template.yaml` gained a `DynamoDbEndpoint` parameter, default `""`, wired to `DYNAMODB_ENDPOINT` in the function's environment.
+- The curl journey passed all 24 steps against SAM local and DynamoDB Local, including the check that no issued token appears in the SAM log. The CORS script passed all 41 checks.
+
+**Concepts explained:**
+- **How `sam local` uses `env.json`:** SAM only overrides environment variables that `template.yaml` already declares. A name that appears only in `env.json` is silently dropped. It works like an allowlist: the template says which variables exist, and `env.json` can only change their values.
+- **SDK credentials locally:** Inside the Lambda container, SAM supplies its own placeholder AWS credentials, so adding fake keys to `env.json` changed nothing. See "Phase 1: Local DynamoDB table via the AWS SDK, and design synced to the template" for why the SDK wants credentials at all.
+- **An empty-string default as "off":** The new parameter is empty when deployed. `db.ts` only sets a custom endpoint when the value is non-empty, so a real deploy still uses AWS's normal DynamoDB endpoint.
+
+**Decisions:**
+- **Change `template.yaml`** even though task 8.4 said not to. It was the only way to get the endpoint into the local Lambda. This is flagged for your approval.
+
+**Challenges:**
+- **Every create returned 500 with `UnrecognizedClientException`.** The first guess was missing credentials, and placeholder keys were added to `env.json`. That did not help and was reverted. Root cause: `DYNAMODB_ENDPOINT` existed only as a comment in the template. SAM dropped it, and the Lambda tried to reach real AWS DynamoDB with fake keys. Phase 1 never hit this because `/health` does not use the database.
+- **The CORS concern did not materialize.** SAM local answered the `Authorization` preflight correctly on the first run.
+
+**Takeaways:**
+- If an `env.json` value seems ignored by `sam local`, check that `template.yaml` declares the variable.
+- Unit tests against a fake can all pass while the real wiring is broken. Run the journey script before calling a backend feature done.
+
+**Who did what:**
+- **You did:** checked for running ports and processes first, and restarted SAM local twice so the fixes took effect.
+- **Kiro implemented:** the diagnosis, the template parameter, and the script runs. Understanding not confirmed.
+- **Check yourself:**
+  1. Why did adding `DYNAMODB_ENDPOINT` to `env.json` alone have no effect?
+  2. Why does leaving the parameter empty in a deploy keep the Lambda pointed at real DynamoDB?
+
+---
+
 ## 2026-11-29 - Phase 2: Disk handlers, routes, and local journey scripts
 
 **Covers:** phase-2-disk-persistence, tasks 8.1-8.6, 9, 10.1, 10.2, 12.1
