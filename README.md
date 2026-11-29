@@ -11,6 +11,7 @@ Everything Kiro uses lives in [`.kiro/`](.kiro/), which is committed with the co
 Each phase gets its own focused spec instead of one large spec for the whole project.
 
 - **Phase 1, Technical Foundation** ([`.kiro/specs/phase-1-technical-foundation/`](.kiro/specs/phase-1-technical-foundation/)) used the design-first workflow. Most architecture decisions were settled during planning, so the [design](.kiro/specs/phase-1-technical-foundation/design.md) came first, the [requirements](.kiro/specs/phase-1-technical-foundation/requirements.md) were derived from it, and the [task plan](.kiro/specs/phase-1-technical-foundation/tasks.md) followed. Each document went through review rounds before the next one started. The task plan maps every task to the requirements it satisfies.
+- **Phase 2, Disk Persistence** ([`.kiro/specs/phase-2-disk-persistence/`](.kiro/specs/phase-2-disk-persistence/)) used the requirements-first workflow. Three open decisions were settled with the developer before the [requirements](.kiro/specs/phase-2-disk-persistence/requirements.md) were written: the management token is created on the first disk save, it travels in the `Authorization` header, and the frontend is limited to API client functions plus a dev-only test page.
 
 ### Steering
 
