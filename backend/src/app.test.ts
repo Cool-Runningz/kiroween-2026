@@ -46,10 +46,16 @@ describe("handler routing", () => {
     expect(typeof body.version).toBe("string");
   });
 
+  it("tolerates a single trailing slash: GET /health/ returns 200", async () => {
+    const res = await handler(makeEvent("GET", "/health/"));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).status).toBe("ok");
+  });
+
   it.each([
     ["GET", "/unknown"],
     ["POST", "/health"],
-    ["GET", "/health/"],
+    ["GET", "/health//"],
     ["DELETE", "/"],
   ])("returns 404 NOT_FOUND for %s %s", async (method, path) => {
     const res = await handler(makeEvent(method, path));
@@ -77,6 +83,23 @@ describe("handler routing", () => {
       const body = JSON.parse(res.body);
       expect(body.code).toBe("INTERNAL_ERROR");
       expect(res.body).not.toContain("secret database failure");
+    });
+
+    it("logs only the error name, never the event, headers, body, or message", async () => {
+      const event = makeEvent("GET", "/health");
+      event.headers = { Authorization: "Bearer super-secret-token" };
+      event.body = '{"secret":"body-value"}';
+      await handler(event);
+      const logged = JSON.stringify(vi.mocked(console.error).mock.calls);
+      expect(logged).toContain("Error");
+      for (const leak of [
+        "super-secret-token",
+        "body-value",
+        "secret database failure",
+        "Authorization",
+      ]) {
+        expect(logged).not.toContain(leak);
+      }
     });
   });
 });

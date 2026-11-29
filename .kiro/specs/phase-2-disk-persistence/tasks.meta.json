@@ -1,0 +1,587 @@
+{
+  "pbtResults": {
+    "4.2 Write tests for token utilities": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978474839
+    },
+    "5.2 Write tests for validation": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978487202
+    },
+    "2.2 Write tests for the router": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978492627
+    },
+    "7.2 Write tests for authentication": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978650682
+    },
+    "8.6 Write handler tests for save and delete": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978825459
+    },
+    "8.5 Write handler tests for create, list, get, and update": {
+      "status": "passed",
+      "lastRunTimestamp": 1795978831427
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `fast-check` and create `src/lib/diskOptions.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276473
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978281170
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978333168
+      }
+    ],
+    "2.1 Create `src/lib/router.ts` and refactor `src/app.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276530
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978362974
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978406124
+      }
+    ],
+    "2.2 Write tests for the router": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276644
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978450031
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978512748
+      }
+    ],
+    "3.1 Extend `src/lib/response.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276694
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978363045
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978404344
+      }
+    ],
+    "3.2 Write unit tests for the new response helpers": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276747
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978450126
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978516251
+      }
+    ],
+    "4.1 Implement `src/lib/tokens.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276816
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978363110
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978403546
+      }
+    ],
+    "4.2 Write tests for token utilities": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276866
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978450200
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978515434
+      }
+    ],
+    "5.1 Implement `src/lib/validation.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276921
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978363556
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978405397
+      }
+    ],
+    "5.2 Write tests for validation": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978276962
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978450275
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978513898
+      }
+    ],
+    "6.1 Define repository types and interface in `src/lib/disksRepository.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277017
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978364091
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978403060
+      }
+    ],
+    "6.2 Implement the DynamoDB repository": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277065
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978450804
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978514632
+      }
+    ],
+    "6.3 Implement the in-memory fake repository for tests": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277114
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978532858
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978598696
+      }
+    ],
+    "7.1 Implement `src/lib/auth.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277160
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978533617
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978598903
+      }
+    ],
+    "7.2 Write tests for authentication": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277217
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978615152
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978658111
+      }
+    ],
+    "8.1 Create `src/modules/disks.ts` with shared helpers, create, and list": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277268
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978615750
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978658744
+      }
+    ],
+    "8.2 Add get and update handlers to `src/modules/disks.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277318
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978662405
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978690577
+      }
+    ],
+    "8.3 Add save and delete handlers to `src/modules/disks.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277368
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978693227
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978718696
+      }
+    ],
+    "8.4 Register disk routes in `src/app.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277423
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978720769
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978764494
+      }
+    ],
+    "8.5 Write handler tests for create, list, get, and update": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277469
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978770421
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980974254
+      }
+    ],
+    "8.6 Write handler tests for save and delete": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277518
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978770497
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980974395
+      }
+    ],
+    "9. Checkpoint — backend unit tests": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277570
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980979684
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980998935
+      }
+    ],
+    "10.1 Create the local journey script `backend/scripts/phase2-journey.sh`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277628
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978770817
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980974963
+      }
+    ],
+    "10.2 Create the CORS preflight script `backend/scripts/check-cors.sh`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277699
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978771648
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980975803
+      }
+    ],
+    "11.1 Generalize `frontend/src/api/client.ts` and add `frontend/src/api/disks.ts`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277748
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978415781
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978443533
+      }
+    ],
+    "11.2 Add frontend test setup and API client tests": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277798
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978534407
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978599658
+      }
+    ],
+    "11.3 Create the dev-only test page and mount it": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277843
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978535118
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978600401
+      }
+    ],
+    "12.1 Document the Phase 2 local workflow and known limitations in `README.md`": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277898
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978772335
+      },
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980976531
+      }
+    ],
+    "13. Checkpoint — local stack journey and CORS (user-run)": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277943
+      }
+    ],
+    "14. Checkpoint — browser journey through the dev test page (user-run)": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978277991
+      }
+    ],
+    "15. Final checkpoint — Phase 2 complete": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978278037
+      }
+    ],
+    "1. Add test dependency and curated disk options": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978333282
+      }
+    ],
+    "2. Implement path-parameter routing": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978512829
+      }
+    ],
+    "5. Implement input validation": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978513958
+      }
+    ],
+    "4. Implement management tokens": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978515508
+      }
+    ],
+    "3. Add response helpers": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978516298
+      }
+    ],
+    "6. Implement the repository, DynamoDB-backed and in-memory": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978598827
+      }
+    ],
+    "11. Frontend typed API client and dev test page": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978600451
+      }
+    ],
+    "7. Implement authentication": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795978658238
+      }
+    ],
+    "8. Implement disk handlers and wire routes": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980974454
+      }
+    ],
+    "10. Local end-to-end journey and CORS scripts": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980975856
+      }
+    ],
+    "12. Update README for local Phase 2 validation": [
+      {
+        "executionId": "111ba7ad-1b45-47b9-b363-eae499226fbe",
+        "chatSessionId": "sess_81f09b8a-300b-4fd1-96c7-b2d8eeaeafeb",
+        "timestamp": 1795980976585
+      }
+    ]
+  }
+}

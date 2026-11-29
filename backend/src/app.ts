@@ -1,37 +1,42 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { healthHandler } from "./modules/health";
+import {
+  createDiskHandler,
+  listDisksHandler,
+  getDiskHandler,
+  updateDiskHandler,
+  saveDiskHandler,
+  deleteDiskHandler,
+} from "./modules/disks";
 import { notFound, serverError } from "./lib/response";
-
-type RouteHandler = (
-  event: APIGatewayProxyEvent
-) => Promise<APIGatewayProxyResult>;
-
-interface Route {
-  method: string;
-  path: string;
-  handler: RouteHandler;
-}
+import { Route, findRoute } from "./lib/router";
 
 const routes: Route[] = [
-  { method: "GET", path: "/health", handler: healthHandler },
-  // Phase 2+: add routes here
+  { method: "GET", template: "/health", handler: healthHandler },
+  { method: "POST", template: "/disks", handler: createDiskHandler },
+  { method: "GET", template: "/disks", handler: listDisksHandler },
+  { method: "GET", template: "/disks/{diskId}", handler: getDiskHandler },
+  { method: "PUT", template: "/disks/{diskId}", handler: updateDiskHandler },
+  { method: "POST", template: "/disks/{diskId}/save", handler: saveDiskHandler },
+  { method: "DELETE", template: "/disks/{diskId}", handler: deleteDiskHandler },
 ];
 
 export const handler = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResult> => {
-  const { httpMethod, path } = event;
+  const match = findRoute(routes, event.httpMethod, event.path);
 
-  const route = routes.find((r) => r.method === httpMethod && r.path === path);
-
-  if (!route) {
+  if (!match) {
     return notFound();
   }
 
   try {
-    return await route.handler(event);
+    return await match.route.handler(event, match.params);
   } catch (err) {
-    console.error("Unhandled error in handler:", err);
+    console.error(
+      "Unhandled error in handler:",
+      (err as Error)?.name ?? "UnknownError"
+    );
     return serverError();
   }
 };

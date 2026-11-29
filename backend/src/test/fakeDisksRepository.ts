@@ -1,0 +1,184 @@
+/**
+ * In-memory fake DisksRepository for tests. Mirrors the conditional semantics of
+ * the DynamoDB implementation: ownership by GSI1PK, generation and
+ * pendingUploadCount guards on Save, draft-to-published copy, and identity-based
+ * authentication. Values are cloned on the way in and out, as DynamoDB would.
+ */
+
+import type {
+  CreateDiskInput,
+  DiskDraft,
+  DiskRecord,
+  DisksRepository,
+  SaveDiskResult,
+} from "../lib/disksRepository";
+
+export interface IdentityRecord {
+  PK: string; // OWNER#<tokenHash>
+  SK: "METADATA";
+  createdAt: string;
+}
+
+export interface FakeDisksRepository extends DisksRepository {
+  /** Force listDisksByTokenHash to return this list (e.g. [] to stand in for an empty GSI1). null restores normal behaviour. */
+  forceList(disks: DiskRecord[] | null): void;
+  /** Force countDisksForTokenHash to return this number. null restores normal behaviour. */
+  forceCount(count: number | null): void;
+  /** Set pendingUploadCount directly on a stored disk. Throws if the disk does not exist. */
+  setPendingUploadCount(diskId: string, count: number): void;
+  /** Inspect stored state (cloned copies). */
+  getStoredDisk(diskId: string): DiskRecord | undefined;
+  getAllDisks(): DiskRecord[];
+  getAllIdentities(): IdentityRecord[];
+  hasIdentity(tokenHash: string): boolean;
+  /** Remove all stored state and forced overrides. */
+  reset(): void;
+}
+
+const clone = <T>(value: T): T => structuredClone(value);
+
+function buildDiskItem(input: CreateDiskInput): DiskRecord {
+  return {
+    PK: `DISK#${input.diskId}`,
+    SK: "METADATA",
+    GSI1PK: `MGMT#${input.tokenHash}`,
+    diskId: input.diskId,
+    name: input.name,
+    creatorLabel: input.creatorLabel,
+    colors: [...input.colors],
+    labelStyle: input.labelStyle,
+    draft: {
+      name: input.name,
+      creatorLabel: input.creatorLabel,
+      colors: [...input.colors],
+      labelStyle: input.labelStyle,
+    },
+    publishedGeneration: 0,
+    pendingUploadCount: 0,
+    sharingEnabled: false,
+    totalWorkingSize: 0,
+    totalPublishedSize: 0,
+    createdAt: input.createdAt,
+  };
+}
+
+export function createFakeDisksRepository(): FakeDisksRepository {
+  const disks = new Map<string, DiskRecord>(); // keyed by PK
+  const identities = new Map<string, IdentityRecord>(); // keyed by PK
+  let forcedList: DiskRecord[] | null = null;
+  let forcedCount: number | null = null;
+
+  const diskKey = (diskId: string) => `DISK#${diskId}`;
+  const ownerKey = (tokenHash: string) => `OWNER#${tokenHash}`;
+  const mgmt = (tokenHash: string) => `MGMT#${tokenHash}`;
+
+  const owned = (tokenHash: string) =>
+    [...disks.values()].filter((d) => d.GSI1PK === mgmt(tokenHash));
+
+  return {
+    async identityExists(tokenHash) {
+      return identities.has(ownerKey(tokenHash));
+    },
+
+    async createDiskWithNewIdentity(input) {
+      const item = buildDiskItem(input);
+      // Both puts are conditional on attribute_not_exists(PK); the transaction is all or nothing.
+      if (identities.has(ownerKey(input.tokenHash)) || disks.has(item.PK)) {
+        throw new Error("Repository operation failed");
+      }
+      identities.set(ownerKey(input.tokenHash), {
+        PK: ownerKey(input.tokenHash),
+        SK: "METADATA",
+        createdAt: input.createdAt,
+      });
+      disks.set(item.PK, item);
+      return clone(item);
+    },
+
+    async createDisk(input) {
+      const item = buildDiskItem(input);
+      if (disks.has(item.PK)) throw new Error("Repository operation failed");
+      disks.set(item.PK, item);
+      return clone(item);
+    },
+
+    async countDisksForTokenHash(tokenHash) {
+      if (forcedCount !== null) return forcedCount;
+      return owned(tokenHash).length;
+    },
+
+    async listDisksByTokenHash(tokenHash) {
+      if (forcedList !== null) return clone(forcedList);
+      return clone(owned(tokenHash));
+    },
+
+    async getDiskById(diskId) {
+      const disk = disks.get(diskKey(diskId));
+      return disk ? clone(disk) : null;
+    },
+
+    async updateDiskDraft(diskId, tokenHash, draft: DiskDraft) {
+      const disk = disks.get(diskKey(diskId));
+      if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return null;
+      disk.draft = {
+        name: draft.name,
+        creatorLabel: draft.creatorLabel,
+        colors: [...draft.colors],
+        labelStyle: draft.labelStyle,
+      };
+      return clone(disk);
+    },
+
+    async saveDisk(diskId, tokenHash, expectedGeneration): Promise<SaveDiskResult> {
+      const disk = disks.get(diskKey(diskId));
+      if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return { outcome: "not-found" };
+      if (disk.publishedGeneration !== expectedGeneration) return { outcome: "stale" };
+      if (disk.pendingUploadCount !== 0) return { outcome: "uploads-in-flight" };
+      disk.name = disk.draft.name;
+      disk.creatorLabel = disk.draft.creatorLabel;
+      disk.colors = [...disk.draft.colors];
+      disk.labelStyle = disk.draft.labelStyle;
+      disk.publishedGeneration += 1;
+      disk.savedAt = new Date().toISOString();
+      return { outcome: "saved", disk: clone(disk) };
+    },
+
+    async deleteDisk(diskId, tokenHash) {
+      const disk = disks.get(diskKey(diskId));
+      if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return false;
+      disks.delete(diskKey(diskId)); // never touches the identity
+      return true;
+    },
+
+    forceList(list) {
+      forcedList = list === null ? null : clone(list);
+    },
+    forceCount(count) {
+      forcedCount = count;
+    },
+    setPendingUploadCount(diskId, count) {
+      const disk = disks.get(diskKey(diskId));
+      if (!disk) throw new Error(`No such disk: ${diskId}`);
+      disk.pendingUploadCount = count;
+    },
+    getStoredDisk(diskId) {
+      const disk = disks.get(diskKey(diskId));
+      return disk ? clone(disk) : undefined;
+    },
+    getAllDisks() {
+      return clone([...disks.values()]);
+    },
+    getAllIdentities() {
+      return clone([...identities.values()]);
+    },
+    hasIdentity(tokenHash) {
+      return identities.has(ownerKey(tokenHash));
+    },
+    reset() {
+      disks.clear();
+      identities.clear();
+      forcedList = null;
+      forcedCount = null;
+    },
+  };
+}

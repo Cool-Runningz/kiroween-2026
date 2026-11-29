@@ -4,6 +4,149 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 2: Disk handlers, routes, and local journey scripts
+
+**Covers:** phase-2-disk-persistence, tasks 8.1-8.6, 9, 10.1, 10.2, 12.1
+
+**What was built:**
+- `modules/disks.ts` has six handlers (create, list, get, update, save, delete). `app.ts` registers them as `POST /disks`, `GET /disks`, `GET`/`PUT`/`DELETE /disks/{diskId}` and `POST /disks/{diskId}/save`.
+- Handler tests run against the in-memory fake, including property tests for the save, ownership and draft rules. Checkpoint 9 passed: 95 of 95 backend tests and 6 of 6 frontend tests, with `tsc` clean in both.
+- `backend/scripts/phase2-journey.sh` (a curl walk through the whole API) and `check-cors.sh` (preflight checks). Neither has been run yet.
+- README sections for the Phase 2 local workflow and known limitations.
+
+**Concepts explained:**
+- **Ownership check without leaking existence:** `GET /disks/{id}` returns the same 404 body for a missing disk and for someone else's disk. A 403 would confirm the ID is real.
+- **Why the journey script retries list calls:** Every `GET /disks` assertion retries up to 10 times, half a second apart. The list reads from a GSI, so on real AWS a new disk can appear a moment late. See "Phase 2: Spec approved, test library and disk options added".
+- **Bundling check (`sam build`):** It compiles the Lambda with esbuild exactly as a deploy would, with no AWS account. A passing build means the new imports resolve and the bundle compiles.
+- **What the fake cannot prove:** Unit tests pass against a copy of the rules, not against DynamoDB. The conditional writes and the first-create transaction are only exercised by the journey script.
+
+**Decisions:**
+- **Auth runs before body validation** on create-with-token, so a bad token plus a bad body gives 401. The spec did not fix the order, so this was a call made during implementation.
+- **A bad `diskId` returns 404 before body validation** on update and save.
+
+**Challenges:**
+- **`sam build` was skipped at first.** The task text asks for it, but the agent read your "no AWS CLI" rule as covering SAM too. SAM CLI was already installed in Phase 1 and builds without credentials, so the step was re-run alone and passed. Cause: an over-broad reading of the constraint.
+
+**Takeaways:**
+- Run the whole backend suite: `cd backend && npx vitest --run`
+- The next step is yours. Checkpoint 13 runs the journey against DynamoDB Local and SAM local.
+
+**Who did what:**
+- **You did:** set the no-AWS-credentials rule and asked for retries at every list assertion.
+- **Kiro implemented:** the handlers, routes, tests, scripts and README sections. Understanding not confirmed.
+- **Check yourself:**
+  1. Why can a passing handler test still miss a bug in the Save condition?
+  2. What does the journey's retry loop protect against that DynamoDB Local never shows?
+
+---
+
+## 2026-11-29 - Phase 2: In-memory fake database, auth check, and the dev test page
+
+**Covers:** phase-2-disk-persistence, tasks 6.3, 7.1, 11.2, 11.3 (completes top-level tasks 6 and 11)
+
+**What was built:**
+- `backend/src/test/fakeDisksRepository.ts`: a fake database held in `Map`s. It applies the same ownership, generation and draft-to-published rules as the DynamoDB repository.
+- `lib/auth.ts`: reads the `Authorization` header with a case-insensitive name lookup, hashes the token, and checks the identity record. Every failure returns the same `{ ok: false }`.
+- Frontend: vitest set up with API client tests, and `DisksDevTestPage.tsx`, shown only in dev builds.
+
+**Concepts explained:**
+- **Test fake vs mock:** A mock records calls and checks them. A fake is a small working copy of the real thing. Handler tests run real decision logic against the fake with no Docker or AWS. The fake has `forceList()` to simulate an index that has not caught up yet. See "Phase 2: Spec approved, test library and disk options added" for why that lag matters.
+- **Why every auth failure looks the same:** A missing header, a wrong scheme, a malformed token and an unknown token all return `{ ok: false }`. The caller cannot tell which check failed, so responses give an attacker nothing to probe.
+- **Tokens in a browser page:** The dev page keeps the token in `useState` only. Nothing goes to `localStorage`, cookies or the URL, and the raw token is replaced in the displayed output so it does not show twice.
+
+**Decisions:**
+- **`Bearer` is case-sensitive.** Requirement 4.2 only makes the header name case-insensitive, so the auth code reads it that way. This is a reading of the spec, not something you chose.
+- **Dev page copies the color and label lists** from `diskOptions.ts` instead of importing backend code. They must be updated by hand if the backend list changes.
+
+**Challenges:**
+- None hit in these tasks. `fsevents` showed the same npm install-script warning in the frontend as in the backend. Its effect is not confirmed.
+
+**Takeaways:**
+- Run the frontend tests with `npm test` in `frontend/`.
+- The fake repository has to match the real one. Handler tests only prove the logic, and the later curl journey is what checks the DynamoDB code.
+
+**Who did what:**
+- **You did:** chose the frontend scope (API client plus a dev-only page) that these tasks implement.
+- **Kiro implemented:** the fake repository, auth module, frontend tests and dev page. Understanding not confirmed.
+- **Check yourself:**
+  1. What can a handler test not tell you that the curl journey against DynamoDB Local can?
+  2. Why does auth return the same failure for a malformed token and an unknown one?
+
+---
+
+## 2026-11-29 - Phase 2: Router, tokens, validation, and the DynamoDB repository
+
+**Covers:** phase-2-disk-persistence, tasks 2, 3, 4, 5, 6.1, 6.2, 11.1
+
+**What was built:**
+- `lib/router.ts`: a path matcher that fills in `{diskId}`-style parameters and rejects empty segments such as `/disks//123`.
+- `lib/tokens.ts` (token generation and SHA-256 hashing), `lib/validation.ts` (body and field checks), and two new response helpers, `unauthorized` and `created`. Each has tests, including `fast-check` property tests.
+- `lib/disksRepository.ts`: the repository interface, plus the DynamoDB implementation. It has not run against DynamoDB yet.
+- Frontend: `request()` in `api/client.ts` and typed disk functions in `api/disks.ts`.
+
+**Concepts explained:**
+- **Path parameters:** API Gateway forwards `/{proxy+}` as one raw string, so the Lambda has to split it itself. The matcher compares the template and the path segment by segment, like a tiny version of React Router's `:id` matching.
+- **Token hashing:** The raw token is 32 random bytes encoded as 43 URL-safe characters. Only its SHA-256 hash is stored. A hash is a one-way fingerprint. Given the hash, nobody can work backwards to the token, so a leaked database does not hand out working tokens. Because the token is random and long, no salt is needed, unlike a human-chosen password.
+- **Repository interface:** One TypeScript interface lists every database operation the handlers need. Handlers depend on the interface, and tests will use an in-memory fake. This is the same idea as mocking `fetch` in a frontend test, but at the data layer.
+- **Property-based testing:** `fast-check` generates hundreds of random inputs and checks that a rule holds for all of them. For example, any path with an internal empty segment never matches a route.
+
+**Decisions:**
+- **Trailing slash allowed, internal empty segments rejected** (your request). `/disks/123/` matches and `/disks/123//save` does not.
+- **Error logs keep only the error name.** The handler never logs the event, headers, or token.
+
+**Challenges:**
+- **An old test failed after the router change.** Phase 1's test expected `GET /health/` to return 404. The new router follows Requirement 1.9, which tolerates one trailing slash, so it returns 200. The test was updated to match, and an empty-segment 404 case replaced it.
+- **A property check was too strict.** "The hash does not contain the input" fails for very short inputs, because a hex digest can legitimately contain a string like `a`. The check was limited to 43-character tokens.
+
+**Takeaways:**
+- When a rule changes, an old test that fails may be the test that is out of date. Check the requirement before touching the code.
+- Run one test file while other work is in progress: `npx vitest --run src/lib/router.test.ts`
+
+**Who did what:**
+- **You did:** asked for the empty-segment rule and for the no-idempotency note before implementation.
+- **Kiro implemented:** everything listed above. Understanding not confirmed.
+- **Check yourself:**
+  1. Why is it safe to store a plain SHA-256 of the token without a salt?
+  2. Why does the handler depend on a repository interface instead of calling DynamoDB directly?
+
+---
+
+## 2026-11-29 - Phase 2: Spec approved, test library and disk options added
+
+**Covers:** phase-2-disk-persistence, task 1 (1.1)
+
+**What was built:**
+- The Phase 2 spec (requirements, design, tasks) was written and approved, with two design changes made before any code: an identity record for token checks, and a `draft` copy of disk metadata that Save publishes.
+- `fast-check` was added to the backend dev dependencies.
+- `backend/src/lib/diskOptions.ts` holds the allowed colors and label styles in one place. The values are placeholders that Phase 4 can replace.
+
+**Concepts explained:**
+- **Eventual consistency:** A GSI (the second lookup path on the table) copies data from the main table a moment after each write, so a query on it can briefly miss an item that was just saved. Reading an item by its main key can be forced to be up to date. That is why the token check reads a small `OWNER#<hash>` item instead of querying the GSI. It is like a CDN cache that lags the origin server. DynamoDB Local does not reproduce the lag, so only a real AWS deployment would have shown the problem.
+- **Transactions (`TransactWriteItems`):** Writes several items so that all succeed or none do. The first create writes the identity item and the disk together, so a disk can never exist without a recognised token.
+- **Draft vs published fields:** Edits go into a `draft` map on the disk item. Save copies them into the top-level fields in the same single conditional write that bumps the generation. Recipients will read only the top-level fields, so they never see unsaved edits. It works like a git working tree versus a commit.
+- **Property-based testing:** Instead of a few hand-picked examples, `fast-check` generates many random inputs and checks that a rule always holds, for example that a token hash never contains the raw token.
+
+**Decisions:**
+- **Identity item over GSI-only auth** (your choice). The alternative was accepting the rare false 401. The cost is one tiny new item type.
+- **Staged metadata over immediate updates** (your choice). Immediate updates would have shown unsaved renames to recipients later.
+- **No idempotency on first create.** Repeating a token-less create makes a second identity and disk. This is documented as a limitation and not fixed.
+
+**Challenges:**
+- None hit yet. npm warned that `fsevents` has an install script not covered by `allowScripts`. It was left alone, and its effect is not confirmed.
+
+**Takeaways:**
+- When a design relies on a GSI, ask what happens in the first second after a write.
+- Local DynamoDB can hide consistency problems that appear on AWS.
+
+**Who did what:**
+- **You did:** made the token timing, token transport and frontend scope decisions, and caught the GSI consistency gap, the draft-metadata gap, the empty path segment case, and the create-retry behavior before implementation.
+- **Kiro implemented:** the spec documents, the `fast-check` dependency, and `diskOptions.ts`. Understanding not confirmed.
+- **Check yourself:**
+  1. Why can the token check not simply query the GSI, even though the GSI already contains the token hash?
+  2. What does Save copy, and where do recipients read from?
+
+---
+
 ## 2026-11-29 - Phase 1: Local DynamoDB table via the AWS SDK, and design synced to the template
 
 **Covers:** phase-1-technical-foundation, task 7.1 (redone) and design.md, requirements.md (13.1), and tasks.md updates

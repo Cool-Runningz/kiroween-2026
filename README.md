@@ -51,3 +51,55 @@ Kiro ran the Phase 1 tasks through execution sub-agents and tracked their status
    The script creates `FloppygramTable` (PK/SK, GSI1, GSI2, on-demand billing) at `http://localhost:8000`. It sets dummy credentials and region `us-east-1` if none are configured. Override the defaults with `DYNAMODB_LOCAL_ENDPOINT` or `TABLE_NAME`.
 
    The database is in-memory, so rerun the script each time DynamoDB Local restarts. Running it again against the same instance is safe: it reports that the table already exists and exits 0.
+
+## Phase 2: run and verify locally
+
+Phase 2 (disk persistence) runs entirely on your machine. It needs no AWS account, AWS credentials, or AWS CLI, and nothing is deployed. Run each long-running command in its own terminal.
+
+1. **DynamoDB Local** (requires Docker). Use the `docker run` command from the section above.
+2. **Create the table**, from `backend/`:
+
+   ```bash
+   node scripts/create-local-table.mjs
+   ```
+
+3. **SAM Local**, from `backend/`. Copy `env.json.example` to `env.json` first if you have not already. It supplies `DYNAMODB_ENDPOINT`, `TABLE_NAME`, `BUCKET_NAME`, and `ALLOWED_ORIGIN`.
+
+   ```bash
+   sam build
+   sam local start-api --port 3000 --env-vars env.json
+   ```
+
+4. **Vite dev server**, from `frontend/`:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:5173`. In development the page includes a dev-only test page for exercising the disk API.
+
+5. **Run the checks**, from `backend/`, in another terminal:
+
+   ```bash
+   scripts/phase2-journey.sh
+   scripts/check-cors.sh
+   ```
+
+   `phase2-journey.sh` walks the whole flow with `curl` (create, list, get, update, save, stale save, delete, wrong or missing token). It reads `API_URL` (default `http://127.0.0.1:3000`). To also check that the management token never appears in logs, capture SAM Local output to a file and pass that file as an argument. `check-cors.sh` sends preflight requests from `http://localhost:5173` and checks the CORS headers.
+
+Unit tests need none of the above. Run `npx vitest --run` in `backend/` or `frontend/`.
+
+**Data is lost on restart.** DynamoDB Local runs in memory. When it restarts, all data is wiped and every management token issued before then stops working. Rerun the table script and create new disks.
+
+## Phase 2 known limitations
+
+These gaps are deliberate. Later phases and the Phase 4 UI are expected to handle them.
+
+- **Lost create response.** The first `POST /disks` returns the management token once. If that response is lost (network failure, closed tab), the disk exists but its creator cannot manage it. The Phase 4 UI is expected to mitigate this.
+- **No idempotency on first create.** Repeating a `POST /disks` that has no token creates a separate identity, a new management token, and a separate disk. The earlier identity and disk stay unreachable by the new token. A client that still holds its original token should send it. Idempotency keys and deduplication are out of scope for the MVP. This is the retry variant of the lost create response above.
+- **Identity items persist.** Deleting every disk in a management identity does not delete the identity. The token stays valid and `GET /disks` returns an empty list. The storage cost is tiny and accepted.
+- **The token controls everything.** Anyone holding a management token can manage all disks in its identity. Losing the token means losing access.
+- **The 50-disk limit is approximate.** It applies per management identity, does not limit how many identities a caller can create, and there is no rate limiting in Phase 2.
+- **Eventually consistent list.** `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent on AWS, so a just-created disk can be briefly missing from a list. DynamoDB Local does not reproduce this. The journey script retries list checks to allow for it.
+- **Draft versus published.** Edits (`PUT /disks/{diskId}`) change only the draft. Save copies the draft into the published fields (`name`, `creatorLabel`, `colors`, `labelStyle`) and increments `publishedGeneration`. Phase 2 responses show the draft values. Phase 5 recipient views are expected to read the published fields and treat a disk with no `savedAt` as not yet shared.
+- **Not deployed.** The Phase 1 deployment tasks remain on hold, and Phase 2 has not been deployed to AWS.

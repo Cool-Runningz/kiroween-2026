@@ -20,6 +20,21 @@ export function ok(body: unknown): APIGatewayProxyResult {
   return json(200, body);
 }
 
+export function created(
+  body: unknown,
+  options: { noStore?: boolean } = {},
+): APIGatewayProxyResult {
+  const result = json(201, body);
+  if (options.noStore) {
+    result.headers = { ...result.headers, "Cache-Control": "no-store" };
+  }
+  return result;
+}
+
+export function unauthorized(message = "Unauthorized"): APIGatewayProxyResult {
+  return json(401, { error: message, code: "UNAUTHORIZED" });
+}
+
 export function notFound(message = "Not found"): APIGatewayProxyResult {
   return json(404, { error: message, code: "NOT_FOUND" });
 }

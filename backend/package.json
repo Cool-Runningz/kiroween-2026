@@ -17,6 +17,7 @@
   "devDependencies": {
     "@types/aws-lambda": "^8.10.164",
     "@types/node": "^24.19.4",
+    "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

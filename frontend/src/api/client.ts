@@ -32,25 +32,48 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-export async function get<T>(path: string): Promise<T> {
+export interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  body?: unknown; // JSON-serialized if present
+  token?: string; // sent as Authorization: Bearer <token>; never put in the URL
+}
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, token } = options;
   // Read at call time (not module load) so tests can override it.
   const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
   const url = `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
 
-  const response = await fetch(url);
-  const body = await readJson(response);
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
+  const init: RequestInit = { method, headers };
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(url, init);
+  const responseBody = await readJson(response);
 
   if (!response.ok) {
     const code =
-      isRecord(body) && typeof body.code === "string" ? body.code : "UNKNOWN_ERROR";
+      isRecord(responseBody) && typeof responseBody.code === "string"
+        ? responseBody.code
+        : "UNKNOWN_ERROR";
     const message =
-      isRecord(body) && typeof body.error === "string"
-        ? body.error
+      isRecord(responseBody) && typeof responseBody.error === "string"
+        ? responseBody.error
         : `Request failed with status ${response.status}`;
     throw new ApiError(response.status, code, message);
   }
 
-  return body as T;
+  return responseBody as T;
+}
+
+export function get<T>(path: string, token?: string): Promise<T> {
+  return request<T>(path, { method: "GET", token });
 }
 
 export const apiClient: ApiClient = { get };
