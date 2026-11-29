@@ -1,0 +1,8 @@
+node_modules
+.aws-sam
+dist
+
+# Local-only configuration
+backend/env.json
+.env.local
+**/.env.local
