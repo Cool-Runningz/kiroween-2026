@@ -6,6 +6,8 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Origin": process.env.ALLOWED_ORIGIN ?? "*",
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Access-Control-Allow-Methods": "GET,POST,PUT,DELETE,OPTIONS",
+  // Lets browser code read Retry-After on 409 responses (Phase 3).
+  "Access-Control-Expose-Headers": "Retry-After",
 };
 
 function json(statusCode: number, body: unknown): APIGatewayProxyResult {
@@ -45,6 +47,17 @@ export function badRequest(message: string, code: string): APIGatewayProxyResult
 
 export function conflict(message: string, code: string): APIGatewayProxyResult {
   return json(409, { error: message, code });
+}
+
+/** 409 with a `Retry-After` header (whole seconds), for CONFIRMATION_IN_PROGRESS and OPERATION_IN_PROGRESS. */
+export function conflictWithRetry(
+  message: string,
+  code: string,
+  retryAfterSeconds: number,
+): APIGatewayProxyResult {
+  const result = conflict(message, code);
+  result.headers = { ...result.headers, "Retry-After": String(retryAfterSeconds) };
+  return result;
 }
 
 export function serverError(message = "Internal server error"): APIGatewayProxyResult {

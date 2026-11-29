@@ -4,6 +4,118 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 3: Phase 2 writes now refuse a disk that is being deleted
+
+**Covers:** phase-3-file-uploads, tasks 5.1-5.3 (completes top-level task 5)
+
+**What was built:**
+- `updateDiskDraft` and `saveDisk` in `disksRepository.ts` now carry a "not deleting" condition inside their own DynamoDB write.
+- Save also copies `totalWorkingSize` into `totalPublishedSize` in the same single write. It still touches no file items.
+- The disk list and count queries filter out deleting disks, and `DiskRecord` gained `activeItemCount` and `deleting`.
+- The fake repository mirrors all of this. `disks.deletingGuards.test.ts` checks rename, restyle, Save, list and count through the real handlers (125 tests pass).
+
+**Concepts explained:**
+- **Conditional write:** a DynamoDB write that only applies if a condition on the stored item is true, checked atomically by the database. It is like an optimistic-concurrency check on a row. A read followed by a write would leave a gap in which a delete could slip in.
+- **Deleting marker:** a flag set first so that everything else can refuse. Deleting a disk takes several steps and may be retried, so the disk must become unusable before the cleanup begins.
+- **Filter expression:** a rule applied to query results after they are read. Here it hides deleting disks from the list.
+
+**Decisions:** A deleting disk looks like a missing one (404) to rename, restyle and Save, so callers see one consistent answer. `GET /disks/{id}` still returns it, because the task only guarded mutations and the list queries.
+
+**Challenges:** None hit. One gap: the new condition and filter expressions are not exercised by any test yet, because the Phase 2 tests use the fake. The first real check is the DynamoDB Local test in task 11.3.
+
+**Takeaways:**
+- A fake that mirrors the guard proves our handler logic, not the DynamoDB expression.
+- Existing disks have no `activeItemCount`, so it reads as 0.
+
+**Who did what:** Kiro implemented all of it. Understanding not confirmed.
+Check yourself: (1) Why put the condition on the write itself rather than reading the disk first? (2) Which part of this task is not covered by tests yet?
+
+---
+
+## 2026-11-29 - Phase 3: Constants, error codes, and the ObjectStore wrapper
+
+**Covers:** phase-3-file-uploads, tasks 4.1-4.6 (completes top-level task 4)
+
+**What was built:**
+- `fileConstants.ts` holds the limits and timings in one place (`LEASE_MS` 30 s, 15-minute upload URLs, 5-minute download URLs). A test reads the Lambda `Timeout` from `template.yaml` and checks `LEASE_MS` is at least 3x it.
+- `response.ts` gained `conflictWithRetry` and now exposes the `Retry-After` header to browsers.
+- `objectStore.ts` is the only module that talks to S3. It signs upload and download URLs, checks objects, copies, lists and deletes. `fakeObjectStore.ts` is an in-memory twin for tests.
+- Offline tests check what the signed upload URL contains (signed headers, expiry, host).
+
+**Concepts explained:**
+- **Wrapper interface:** the handlers call `ObjectStore` methods, not the AWS SDK. In the frontend this is like putting `fetch` behind an API module so tests can swap it out. Here the swap is the in-memory fake.
+- **Fake vs real:** the fake runs instantly and never touches a network, but it can only prove our logic. It cannot prove what S3 or MinIO would do.
+- **Lease constant test:** a lease is a time-limited claim on a file. The test ties `LEASE_MS` to the Lambda timeout so someone raising the timeout later is forced to revisit it.
+- **Local credentials:** deployed Lambdas get permissions from an IAM role. A Lambda in SAM Local has no role, so it needs explicit MinIO keys, used only when `S3_ENDPOINT` is set.
+
+**Decisions:** You chose to declare two local-only parameters (`S3AccessKeyId`, `S3SecretAccessKey`) in `template.yaml`. The alternatives were hardcoding MinIO's default keys in source, or passing standard AWS variables through SAM. Declared parameters keep secrets out of tracked files and follow the Phase 1 env.json lesson.
+
+**Challenges:** None hit. The offline tests parse parts of each URL so a failure cannot print a signed URL.
+
+**Takeaways:**
+- `backend/env.json` is untracked, so the two endpoint keys and two credential keys must be added by hand.
+- If the Lambda timeout changes, `LEASE_MS` must be rechecked.
+
+**Who did what:** You made the credentials decision. Kiro implemented everything else. Understanding not confirmed.
+Check yourself: (1) Why does the object store keep SDK calls out of the handlers? (2) What can the fake not tell us about real S3?
+
+---
+
+## 2026-11-29 - Phase 3: Two S3 endpoints declared in the template
+
+**Covers:** phase-3-file-uploads, task 3 (3.1)
+
+**What was built:**
+- `backend/template.yaml` gained two parameters, `S3Endpoint` and `S3PublicEndpoint`, both empty by default, and the matching `S3_ENDPOINT` and `S3_PUBLIC_ENDPOINT` function environment variables.
+- `backend/env.json.example` shows the local values: `http://host.docker.internal:9000` and `http://localhost:9000`.
+
+**Concepts explained:**
+- **Two addresses for one service:** SAM Local runs the Lambda inside a Docker container, where `localhost` means the container itself. The Lambda therefore reaches MinIO at `host.docker.internal`. The browser runs on your machine, where MinIO is at `localhost`.
+- **Why the signing address matters:** a presigned URL has the host baked into its signature. A URL signed for `host.docker.internal` would not work from the browser, so URLs are signed for the public address. This has no frontend equivalent, because a frontend only ever has one view of the network.
+- **Empty means real S3:** when deployed, both values are empty and the SDK uses the normal AWS address.
+
+**Decisions:** Declare the two endpoints in the template, because SAM Local drops any `env.json` value the template does not declare (the Phase 1 lesson). No credential variables were declared. How the Lambda gets MinIO's local credentials is still open and belongs to task 4.4.
+
+**Challenges:** None hit in this task. `sam build` passed.
+
+**Takeaways:**
+- Any new environment variable for local runs needs a template declaration first.
+- `backend/env.json` is untracked, so you must add the two keys to it by hand.
+
+**Who did what:** You approved the requirements that call for this change. Kiro made the edits. Understanding not confirmed.
+Check yourself: (1) Why can't one endpoint serve both the Lambda and the browser locally? (2) What happens to a presigned URL if its host is changed after signing?
+
+---
+
+## 2026-11-29 - Phase 3: MinIO set up, and presigned PUT kept after the enforcement test
+
+**Covers:** phase-3-file-uploads, tasks 1.1-1.4 and 2 (completes top-level tasks 1 and 2)
+
+**What was built:**
+- Checked ports first: DynamoDB Local was already running on 8000, and 3000, 5173, 9000 and 9001 were free.
+- Started MinIO in Docker (`ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`) because the official images could no longer be pulled.
+- `backend/scripts/create-local-bucket.mjs` creates the local bucket and the 7-day rule on `uploads/pending/`.
+- `backend/scripts/check-upload-enforcement.mjs` tests what MinIO does with a wrong-size or wrong-type upload.
+
+**Concepts explained:**
+- **Presigned PUT URL:** a link the backend signs with its own credentials so the browser can upload one object straight to S3 without holding AWS keys. It is like a one-use, expiring upload ticket. The frontend equivalent would be a pre-authorized form action.
+- **Signed headers:** the signature covers chosen request headers. If the browser sends a different Content-Length or Content-Type than was signed, the server recomputes a different signature and answers 403 SignatureDoesNotMatch.
+- **S3 emulator:** MinIO speaks the S3 API on your laptop, so uploads can be tested without an AWS account. It can differ from real S3, so one real-bucket check is still owed.
+- **HEAD 404 vs 403:** HeadObject asks about an object without downloading it. On real S3 a missing key returns 403 instead of 404 if the caller lacks `s3:ListBucket`.
+
+**Decisions:** Keep presigned PUT, provisionally. The alternative was presigned POST with `content-length-range`, which adds a dependency and a multipart flow and enforces a range rather than an exact size. MinIO rejected mismatched length and type, but real S3 has not been tested, and HeadObject at confirmation stays the authority.
+
+**Challenges:** The official MinIO images (Docker Hub and quay.io) could not be pulled. A community rebuild of the last release was pinned instead. Root cause of the removal was not investigated.
+
+**Takeaways:**
+- A rejected upload here is a signature failure, not a size cap. A client sending exactly the signed length and type is accepted.
+- Exact-size enforcement stays unproven until the real-S3 check passes.
+
+**Who did what:** You chose to keep presigned PUT. Kiro ran the checks, started MinIO and wrote the scripts. Understanding not confirmed.
+Check yourself: (1) Why does a mismatched Content-Length produce a signature error rather than a "too large" error? (2) Why is HeadObject still the authority at confirmation?
+
+---
+
 ## 2026-11-29 - Phase 2: Browser journey through the dev test page
 
 **Covers:** phase-2-disk-persistence, task 14 (checkpoint)
@@ -291,3 +403,40 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 - **Check yourself:**
   1. Why does the browser need `Access-Control-Allow-Origin` when `curl` to the same URL works without it?
   2. Why did the handler path change from `src/app.handler` to `app.handler` after bundling?
+
+## 2026-11-29: Phase 3, task 1.2 — local MinIO image
+
+**What happened:** The official MinIO images are no longer pullable, so a rebuild of the last community release is pinned instead.
+- `minio/minio:RELEASE.2025-04-22T22-12-26Z` on Docker Hub: failed, "repository does not exist".
+- `quay.io/minio/minio` (that tag, `RELEASE.2025-09-07T16-13-09Z`, and `latest`): failed, 401 Unauthorized.
+- `bitnamilegacy/minio:2025.4.22` on Docker Hub: pulled, but not used.
+- **Used:** `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z` (GitHub Container Registry, community rebuild). Digest `sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9`, arm64. Reports MinIO version `RELEASE.2025-10-15T17-29-55Z`.
+
+**How it runs:** container `floppygram-minio`, ports 9000 (API) and 9001 (console), `minio server /data --console-address ":9001"`, `MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173`. Root credentials are MinIO's local-only default pair, passed as environment variables and not committed.
+
+**Checks:** `GET /minio/health/live` returns 200. A request with `Origin: http://localhost:5173` gets `Access-Control-Allow-Origin: http://localhost:5173`. MinIO needs a few seconds after `docker run` before it answers; the first check inside that window returned 403 and then connection refused.
+
+**Note:** this is a third-party rebuild, not an official MinIO artifact. It is fine for local testing only.
+
+## 2026-11-29: Phase 3, task 1.3 — local bucket, CORS and lifecycle
+
+**What happened:** Added `backend/scripts/create-local-bucket.mjs`. It creates `floppygram-local-bucket` on MinIO (path-style, `http://localhost:9000`), sets a 7-day expiration rule on `uploads/pending/` only, and reads the rule back. Re-running it is safe: it detects the existing bucket and replaces the lifecycle configuration with the same rule. No new dependency was needed; `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` were already in `backend/package.json`.
+
+**Difference from the deployed bucket (Requirement 14.9):** MinIO Community does not support per-bucket `PutBucketCors`. Local CORS is the server-wide `MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173` set in task 1.2. The deployed bucket uses per-bucket `CorsRules` in `template.yaml`. The script does not touch CORS.
+
+**Checks (preflight with `Origin: http://localhost:5173`):** `OPTIONS` for `PUT`, `GET` and `HEAD` each returned 204 with `Access-Control-Allow-Origin: http://localhost:5173` and the matching allowed method. A `PUT` preflight asking for the `content-type` header echoed it in `Access-Control-Allow-Headers`. A preflight from `http://evil.example` returned 204 with no `Access-Control-Allow-*` headers. The lifecycle read-back showed one rule, `expire-pending-uploads`, enabled, prefix `uploads/pending/`, 7 days, and none for `uploads/committed/`.
+## 2026-11-29: Phase 3, task 1.4 — signed PUT enforcement and HEAD 404 vs 403 (local MinIO)
+**What happened:** Added `backend/scripts/check-upload-enforcement.mjs` and ran it against local MinIO. It signs upload URLs with `ContentLength: 1000`, `ContentType: image/png`, `signableHeaders: new Set(["content-type"])` and both checksum options `WHEN_REQUIRED`, signed for `http://localhost:9000`. It never prints URLs or credentials, and it deletes the objects it creates.
+**Versions:** MinIO image `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`. `@aws-sdk/client-s3` and `@aws-sdk/s3-request-presigner` both 3.1179.0.
+**Results:**
+- (a) Length mismatch: a 2000-byte body and a 500-byte body, both against a signed length of 1000, were rejected with HTTP 403 `SignatureDoesNotMatch`.
+- (b) Type mismatch: `text/html` against a signed `image/png` (correct length) was rejected with HTTP 403 `SignatureDoesNotMatch`.
+- (c) Control: matching length and type returned HTTP 200 and the object existed afterward.
+- (d) The signed URL has no `x-amz-checksum-*` or `x-amz-sdk-checksum-algorithm` parameter. `X-Amz-SignedHeaders` was `content-length;content-type;host`.
+- (e) `HeadObject` on a missing key returned HTTP 404 (`NotFound`).
+**How to read this:** The rejections are signature failures. The client sends its real `Content-Length` and `Content-Type`, and MinIO recomputes the signature from them, so a mismatch fails. That is upload-time enforcement of the signed values on this MinIO version. It is not a size cap: a client that sends exactly the signed length and type is accepted, which is what the design expects, and `HeadObject` plus the first-bytes check at confirmation remain the authority.
+**Limits of this result:**
+- It covers local MinIO only. The check against a real S3 bucket is still outstanding (Requirement 14.15), so upload-time enforcement is not established for the deployed stack.
+- (e) used MinIO's root credentials, which can list the bucket. Real S3 returns 403 instead of 404 for a missing key when the caller lacks `s3:ListBucket`. The Lambda's `S3CrudPolicy` grants `ListBucket`, so 404 is expected there, but this run does not prove it. `headObject` still rethrows 403, as designed.
+- Only one length per direction and one wrong type were tried.
+**Next:** Task 2 is the user decision checkpoint (keep presigned PUT or switch to POST). No change was made to the design.

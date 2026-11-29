@@ -47,6 +47,10 @@ export interface DiskRecord {
   sharingEnabled: boolean;
   totalWorkingSize: number;
   totalPublishedSize: number;
+  /** Creator-visible File_Items. Missing = 0 (pre-Phase 3 disks). */
+  activeItemCount?: number;
+  /** Deleting_Marker. Absent = not deleting. */
+  deleting?: boolean;
   createdAt: string;
 }
 
@@ -91,6 +95,9 @@ export interface DisksRepository {
   /** Returns true if the disk existed and was owned by the token hash. */
   deleteDisk(diskId: string, tokenHash: string): Promise<boolean>;
 }
+
+/** Atomic guard: the Deleting_Marker must not be set. The values map needs :false. */
+const NOT_DELETING = "(attribute_not_exists(deleting) OR deleting = :false)";
 
 function tableName(): string {
   return process.env.TABLE_NAME ?? "FloppygramTable";
@@ -146,7 +153,8 @@ export function createDynamoDisksRepository(
           TableName: tableName(),
           IndexName: "GSI1",
           KeyConditionExpression: "GSI1PK = :hash",
-          ExpressionAttributeValues: { ":hash": `MGMT#${tokenHash}` },
+          FilterExpression: NOT_DELETING,
+          ExpressionAttributeValues: { ":hash": `MGMT#${tokenHash}`, ":false": false },
           ...(countOnly ? { Select: "COUNT" as const } : {}),
           ExclusiveStartKey: startKey,
         })
@@ -261,8 +269,9 @@ export function createDynamoDisksRepository(
             TableName: tableName(),
             Key: key(diskId),
             UpdateExpression: "SET draft = :draft",
-            ConditionExpression: "attribute_exists(PK) AND GSI1PK = :hash",
+            ConditionExpression: `attribute_exists(PK) AND GSI1PK = :hash AND ${NOT_DELETING}`,
             ExpressionAttributeValues: {
+              ":false": false,
               ":draft": {
                 name: draft.name,
                 creatorLabel: draft.creatorLabel,
@@ -290,10 +299,12 @@ export function createDynamoDisksRepository(
             UpdateExpression:
               "SET #name = draft.#name, creatorLabel = draft.creatorLabel, " +
               "colors = draft.colors, labelStyle = draft.labelStyle, " +
-              "publishedGeneration = publishedGeneration + :one, savedAt = :now",
+              "publishedGeneration = publishedGeneration + :one, savedAt = :now, " +
+              "totalPublishedSize = totalWorkingSize",
             ConditionExpression:
               "attribute_exists(PK) AND GSI1PK = :hash AND " +
-              "publishedGeneration = :expected AND pendingUploadCount = :zero",
+              "publishedGeneration = :expected AND pendingUploadCount = :zero AND " +
+              NOT_DELETING,
             ExpressionAttributeNames: { "#name": "name" },
             ExpressionAttributeValues: {
               ":one": 1,
@@ -301,6 +312,7 @@ export function createDynamoDisksRepository(
               ":hash": `MGMT#${tokenHash}`,
               ":expected": expectedGeneration,
               ":zero": 0,
+              ":false": false,
             },
             ReturnValues: "ALL_NEW",
           })
@@ -322,7 +334,7 @@ export function createDynamoDisksRepository(
           })
         );
         const current = res.Item as DiskRecord | undefined;
-        if (!current || current.GSI1PK !== `MGMT#${tokenHash}`) {
+        if (!current || current.GSI1PK !== `MGMT#${tokenHash}` || current.deleting === true) {
           return { outcome: "not-found" };
         }
         if (current.publishedGeneration !== expectedGeneration) {

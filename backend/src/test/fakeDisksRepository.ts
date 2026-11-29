@@ -1,7 +1,7 @@
 /**
  * In-memory fake DisksRepository for tests. Mirrors the conditional semantics of
  * the DynamoDB implementation: ownership by GSI1PK, generation and
- * pendingUploadCount guards on Save, draft-to-published copy, and identity-based
+ * pendingUploadCount guards on Save, Deleting_Marker guards (draft edit, Save, list, count), draft-to-published copy, and identity-based
  * authentication. Values are cloned on the way in and out, as DynamoDB would.
  */
 
@@ -27,6 +27,14 @@ export interface FakeDisksRepository extends DisksRepository {
   /** Set pendingUploadCount directly on a stored disk. Throws if the disk does not exist. */
   setPendingUploadCount(diskId: string, count: number): void;
   /** Inspect stored state (cloned copies). */
+  /** Set or clear the Deleting_Marker on a stored disk. Throws if the disk does not exist. */
+  setDeleting(diskId: string, deleting: boolean): void;
+  /** Set activeItemCount directly. Throws if the disk does not exist. */
+  setActiveItemCount(diskId: string, count: number): void;
+  /** Set totalWorkingSize directly. Throws if the disk does not exist. */
+  setTotalWorkingSize(diskId: string, size: number): void;
+  /** Set totalPublishedSize directly. Throws if the disk does not exist. */
+  setTotalPublishedSize(diskId: string, size: number): void;
   getStoredDisk(diskId: string): DiskRecord | undefined;
   getAllDisks(): DiskRecord[];
   getAllIdentities(): IdentityRecord[];
@@ -73,7 +81,13 @@ export function createFakeDisksRepository(): FakeDisksRepository {
   const mgmt = (tokenHash: string) => `MGMT#${tokenHash}`;
 
   const owned = (tokenHash: string) =>
-    [...disks.values()].filter((d) => d.GSI1PK === mgmt(tokenHash));
+    [...disks.values()].filter((d) => d.GSI1PK === mgmt(tokenHash) && d.deleting !== true);
+
+  const requireDisk = (diskId: string): DiskRecord => {
+    const disk = disks.get(diskKey(diskId));
+    if (!disk) throw new Error(`No such disk: ${diskId}`);
+    return disk;
+  };
 
   return {
     async identityExists(tokenHash) {
@@ -119,7 +133,7 @@ export function createFakeDisksRepository(): FakeDisksRepository {
 
     async updateDiskDraft(diskId, tokenHash, draft: DiskDraft) {
       const disk = disks.get(diskKey(diskId));
-      if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return null;
+      if (!disk || disk.GSI1PK !== mgmt(tokenHash) || disk.deleting === true) return null;
       disk.draft = {
         name: draft.name,
         creatorLabel: draft.creatorLabel,
@@ -131,13 +145,16 @@ export function createFakeDisksRepository(): FakeDisksRepository {
 
     async saveDisk(diskId, tokenHash, expectedGeneration): Promise<SaveDiskResult> {
       const disk = disks.get(diskKey(diskId));
-      if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return { outcome: "not-found" };
+      if (!disk || disk.GSI1PK !== mgmt(tokenHash) || disk.deleting === true) {
+        return { outcome: "not-found" };
+      }
       if (disk.publishedGeneration !== expectedGeneration) return { outcome: "stale" };
       if (disk.pendingUploadCount !== 0) return { outcome: "uploads-in-flight" };
       disk.name = disk.draft.name;
       disk.creatorLabel = disk.draft.creatorLabel;
       disk.colors = [...disk.draft.colors];
       disk.labelStyle = disk.draft.labelStyle;
+      disk.totalPublishedSize = disk.totalWorkingSize;
       disk.publishedGeneration += 1;
       disk.savedAt = new Date().toISOString();
       return { outcome: "saved", disk: clone(disk) };
@@ -157,9 +174,21 @@ export function createFakeDisksRepository(): FakeDisksRepository {
       forcedCount = count;
     },
     setPendingUploadCount(diskId, count) {
-      const disk = disks.get(diskKey(diskId));
-      if (!disk) throw new Error(`No such disk: ${diskId}`);
-      disk.pendingUploadCount = count;
+      requireDisk(diskId).pendingUploadCount = count;
+    },
+    setDeleting(diskId, deleting) {
+      const disk = requireDisk(diskId);
+      if (deleting) disk.deleting = true;
+      else delete disk.deleting;
+    },
+    setActiveItemCount(diskId, count) {
+      requireDisk(diskId).activeItemCount = count;
+    },
+    setTotalWorkingSize(diskId, size) {
+      requireDisk(diskId).totalWorkingSize = size;
+    },
+    setTotalPublishedSize(diskId, size) {
+      requireDisk(diskId).totalPublishedSize = size;
     },
     getStoredDisk(diskId) {
       const disk = disks.get(diskKey(diskId));

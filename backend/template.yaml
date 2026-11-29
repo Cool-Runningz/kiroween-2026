@@ -12,6 +12,28 @@ Parameters:
     Type: String
     Default: ""
     Description: DynamoDB endpoint override for local development only. Leave empty when deployed.
+
+  S3Endpoint:
+    Type: String
+    Default: ""
+    Description: S3 endpoint override for the Lambda's own S3 calls (local MinIO only). Leave empty when deployed.
+
+  S3PublicEndpoint:
+    Type: String
+    Default: ""
+    Description: S3 endpoint used when SIGNING urls for the browser (local MinIO only, reached as localhost rather than host.docker.internal). Leave empty when deployed.
+
+  S3AccessKeyId:
+    Type: String
+    Default: ""
+    Description: Local MinIO access key for the Lambda's S3 client (local development only, used only when S3Endpoint is set). Leave empty when deployed.
+
+  S3SecretAccessKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Local MinIO secret key for the Lambda's S3 client (local development only, used only when S3Endpoint is set). Leave empty when deployed.
+
 Globals:
   Function:
     Runtime: nodejs24.x
@@ -23,6 +45,12 @@ Globals:
         ALLOWED_ORIGIN: !Ref AllowedOrigin
         # Declared so `sam local --env-vars env.json` can override it (SAM ignores undeclared names). Empty when deployed.
         DYNAMODB_ENDPOINT: !Ref DynamoDbEndpoint
+        # Same reason as above: declared so env.json can override them for local MinIO. Empty when deployed.
+        S3_ENDPOINT: !Ref S3Endpoint
+        S3_PUBLIC_ENDPOINT: !Ref S3PublicEndpoint
+        # Local MinIO credentials only; empty when deployed (the IAM role is used instead).
+        S3_ACCESS_KEY_ID: !Ref S3AccessKeyId
+        S3_SECRET_ACCESS_KEY: !Ref S3SecretAccessKey
 
 Resources:
   FloppygramTable:

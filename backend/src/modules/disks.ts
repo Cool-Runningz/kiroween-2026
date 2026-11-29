@@ -24,6 +24,7 @@ export interface PublicDisk {
   sharingEnabled: boolean;
   totalWorkingSize: number;
   totalPublishedSize: number;
+  activeItemCount: number;
   createdAt: string;
 }
 
@@ -60,6 +61,7 @@ export function toPublicDisk(record: DiskRecord): PublicDisk {
     sharingEnabled: record.sharingEnabled,
     totalWorkingSize: record.totalWorkingSize,
     totalPublishedSize: record.totalPublishedSize,
+    activeItemCount: record.activeItemCount ?? 0,
     createdAt: record.createdAt,
   };
   if (record.savedAt !== undefined) {
