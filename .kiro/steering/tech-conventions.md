@@ -12,8 +12,9 @@ inclusion: always
 ## Frontend Libraries
 
 - **Zustand** for state management — lightweight, no additional libraries without a clear need
-- **react-rnd** for window drag/resize primitives, with custom Floppygram window styling and behavior
-- Essential window interactions must remain keyboard-accessible (accessibility is non-negotiable)
+- **Tailwind CSS v4** for styling, matching the approved design reference in `docs/design/`
+- No window-management library for the MVP. `react-rnd` is deferred; it may return only for the stretch goal of draggable desk objects, which must keep a keyboard equivalent
+- Essential interactions must remain keyboard-accessible (accessibility is non-negotiable)
 
 ## Data Model (DynamoDB — Single Table)
 

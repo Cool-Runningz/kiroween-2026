@@ -2,6 +2,8 @@
 
 > The original brief used the working name "Diskette". The project is now named Floppygram, and this copy uses that name throughout. The content is otherwise unchanged. Decisions made after the brief are listed in the addendum at the end.
 
+> **Design update:** the visual direction was later replaced by the "hybrid" desk design. Where this brief describes a Windows-style desktop (taskbar, Start menu, overlapping windows, welcome screen with a Start action), follow `.kiro/steering/design-language.md` and `docs/design/` instead.
+
 ## 1. Project Overview
 
 **Name:** Floppygram

@@ -15,12 +15,13 @@ Each phase gets its own focused spec instead of one large spec for the whole pro
 
 ### Steering
 
-Four steering files in [`.kiro/steering/`](.kiro/steering/) are included in every Kiro conversation, so decisions carry over between sessions and phases:
+Five steering files in [`.kiro/steering/`](.kiro/steering/) are included in every Kiro conversation, so decisions carry over between sessions and phases:
 
 - [`product-context.md`](.kiro/steering/product-context.md): what Floppygram is, MVP scope, and deferred features.
 - [`tech-conventions.md`](.kiro/steering/tech-conventions.md): tech stack, the DynamoDB data model, save and upload consistency rules, and coding conventions.
 - [`aws-security-cost.md`](.kiro/steering/aws-security-cost.md): AWS security patterns, free-tier notes, and cost safeguards.
 - [`accessibility-standards.md`](.kiro/steering/accessibility-standards.md): keyboard, screen-reader, contrast, and reduced-motion requirements.
+- [`design-language.md`](.kiro/steering/design-language.md): the approved visual direction (warm desk, small CRT, tactile objects), type and color rules, and MVP design scope. Full handoff for UI work is in [`docs/design/`](docs/design/README.md).
 
 ### Hooks
 

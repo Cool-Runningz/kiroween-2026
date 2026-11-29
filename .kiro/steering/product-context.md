@@ -18,8 +18,8 @@ The experience of creating, giving, receiving, and exploring is the product — 
 - "My Disks" management area (grid, search, sort, rename, edit, delete, share)
 - Unlisted sharing links (read-only, no account needed for recipients)
 - Guest-first access via cryptographically secure management links (token hashes stored, not raw tokens)
-- Retro desktop environment (welcome screen, desktop, windows, taskbar, start menu, clock, system tray)
-- Sound effects with persistent mute toggle, initialized after user clicks Start
+- Recipient experience on a warm desk with a small CRT and floppy drive (sleeve arrival, disk reading, desk with contents, optional guided tour). See `design-language.md`. No window manager, taskbar or Start menu in the MVP
+- Sound effects with persistent mute toggle, initialized after the user clicks "Open it" on the sleeve screen
 - Disk capacity: 50 MB total, 10 MB per file, enforced on backend
 - Accessible: keyboard navigation, screen-reader support, reduced-motion, WCAG 2.2 AA
 

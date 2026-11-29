@@ -1,0 +1,117 @@
+# Screens
+
+Each entry gives the Magic Patterns frame, what it shows, its states (switchable with the frame's controls in Magic Patterns), and what data it needs. Frame ids are in `README.md`. Data names are from `.kiro/steering/tech-conventions.md` and `frontend/src/api/disks.ts` (`PublicDisk`).
+
+API endpoints for files, uploads and public share access are not built yet (Phase 2 covers disk metadata only: create, list, get, update, save, delete). Where a screen needs one of those, it is marked "endpoint to be specified". Do not invent routes; follow the spec for that phase.
+
+## Flow
+
+```
+Recipient:  /d/<sharingToken>  ->  Sleeve arrival  ->  Reading the disk  ->  Desk  <->  Guided tour
+                                      \-> Link unavailable (off or missing)
+Creator:    Landing  ->  Editor (Look -> Fill -> Send)  ->  My disks
+            Editor "Preview as recipient" -> Sleeve arrival (preview mode)
+```
+
+Route names above are suggestions. The sharing token is only ever in the recipient URL. The management token is never in a URL.
+
+## Recipient
+
+### Sleeve arrival
+Desk surface, headline "<creator> sent you something.", the disk rising from a kraft sleeve, a primary button "Open it", a "Play sounds" checkbox, a "Skip the intro" link, and a privacy line.
+- Data: `creatorLabel`, `name`, `colors[0]`, `labelStyle`.
+- Behavior: "Open it" or Enter or clicking the sleeve goes to Reading. This click is the user gesture that allows sound to start. "Skip the intro" goes straight to the desk (reading the disk is skipped, but the sound choice is still respected).
+- Reduced motion: no rise animation.
+
+### Reading the disk
+A large CRT reads the disk with a boot-style log and progress bar, then shows "DISK READY." and enables "Open the disk".
+- States: `phase` = reading | ready.
+- Data: counts of photos, letters and links in the published view. The log text is generated, not stored.
+- This screen is a short moment of delight. Auto-advance is not required; the button is the way forward. Under reduced motion, show the ready state immediately.
+- Announce "Disk ready" via a live region.
+
+### Recipient desk (the payoff screen)
+Desk surface with: CRT at left showing disk name, item count and "DISK READY"; the disk and "From <creator>" copy; a per-item "Keep this" action in the opened item; "Guided tour" in the top bar; "Eject" returns to the sleeve screen. There is no "keep everything" action in the MVP. Photos are Polaroids, letters are lined paper, links are tags.
+- States (frame controls): `contents` = full | one | empty; `desk` = felt | walnut | slate; `night` (optional); `open` = which item's modal is open.
+- Empty disk: shows a dashed outline "nothing on the desk yet" and a sticky note explaining. One item: that item is centered and larger.
+- Data: recipients see file items where `addedInGeneration <= publishedGeneration` and (`removedInGeneration` is null or `> publishedGeneration`). Counts and sizes use `totalPublishedSize`.
+- Opened item: modal with focus trap, Esc closes, focus returns to the object. Photo shows caption and file name/size. Letter shows full text in Courier Prime with the signature in Caveat. A "Keep this" button downloads that single item (signed URL, `Content-Disposition: attachment`).
+- Links open in a new tab with `rel="noopener noreferrer"`.
+- **Desk layout.** The prototype positions objects with fixed pixel offsets for 4 photos, 2 letters and 2 links. The app must compute layout for any count: place objects in a grid of "zones" with deterministic jitter (seed from `fileId` so rotation and offset are stable between renders), wrap to new rows, and let the desk scroll vertically when there are many items. Keep the DOM order top-to-bottom, left-to-right so tab order matches visual order. Cap rotation at +/-6 degrees.
+- Night mode: a radial overlay that dims the room and lights the area around the CRT. One boolean, no other behavior.
+
+### Guided tour
+Full-screen focus on one item at a time, with previous/next buttons, an "N of M" counter, dot progress, and Esc or "Back to the desk". Arrow keys flip.
+- Data: the same published items, in a stable order (the order the creator set).
+- Announce the new item on change (`aria-live="polite"` on the item container, as in the prototype).
+- Disable previous on the first item and next on the last.
+
+### Link unavailable
+CRT shows "NO DISK FOUND" with a short reason, and copy explains it. States: `reason` = off | missing.
+- Data: sharing disabled (`sharingEnabled` false) or token not found. Do not reveal which disks exist: use "off" only when the server returns a revoked state that is safe to disclose, otherwise show the generic "missing" copy.
+- CTA: "Make your own disk".
+
+### Mobile desk
+At 390px, the desk becomes a vertical scatter: CRT and disk summary on top, photos in two staggered columns, letters stacked, links in a row. A fixed bottom bar has "Guided tour" as its only action. Rotations are reduced. The guided tour is the recommended default on phones.
+
+## Creator
+
+### Landing
+Headline "Give someone a disk.", a "Make a disk" button, "no account, about 5 minutes", and a three-step line. The right side is a collage: Polaroids, a disk and a small CRT.
+- Data: none. The collage is static.
+
+### Disk editor (Look, Fill, Send)
+Left: the live disk on the desk, always visible, plus a status card (saved state, capacity bar). Right: a paper panel with three steps.
+- **Look:** disk name, "From" (creator label), "label line", plastic color (six curated colors), label style (Plain, Handwritten, Typed, Stickers), Ghost Edition toggle.
+- **Fill:** Add Photos / Letter / Link; choose-files text (file picker is required, drag-and-drop is optional on top); the item list with up/down/remove buttons.
+- **Send:** share link with Copy, and the private edit link with a warning to keep it safe.
+- Footer: Back, "Preview as recipient", "Save disk".
+- States (frame controls): `step`, `saveState` = unsaved | saving | saved, `capacity` = ok | near | full, `notice` = none | too-big.
+- Data and rules:
+  - Creator sees file items where `removedInGeneration` is null and `uploadStatus != 'pending'`. Capacity uses `totalWorkingSize` (limit 50 MB, 10 MB per file; the backend enforces these, the UI only explains them).
+  - Look fields write only the draft (`name`, `creatorLabel`, `colors`, `labelStyle`). Save copies draft to published via `POST /disks/:id/save` with `expectedGeneration`.
+  - Save is disabled and shows a reason while `pendingUploadCount > 0`. A 409 on save means stale (reload) or uploads in flight.
+  - "Unsaved changes" is shown when the working state differs from the last saved state. The client must track this itself (any draft edit, add, remove or reorder since the last successful save). Warn before navigating away with unsaved changes.
+  - File errors (too large, wrong type) are shown inline with `role="alert"`, naming the file and the limit.
+  - Capacity warnings use `role="status"`: "only about N MB left" near the limit, "the disk is full" at the limit, with Add buttons disabled.
+- Reordering uses up/down buttons (keyboard baseline). Drag-to-reorder is a stretch goal.
+- **Upload states** (frame control `uploads` = none | in-flight | failed):
+  - In flight: each file shows its name, a percent and a progress bar (`role="progressbar"` with the file name). The Save button is disabled and a status line says "N photos still uploading. Save is paused until they finish." This mirrors `pendingUploadCount > 0`.
+  - Failed: the file shows a `role="alert"` row with a plain message, "Try again" and "Remove". The rest of the disk is unaffected, and a failed upload does not count toward capacity.
+  - Announce start, completion and failure through a live region, not only visually.
+
+### Share dialog
+Modal opened from "Share" on My Disks and from the Send step. Shows the share link in a read-only field with "Copy link" (a polite live region confirms "Link copied to your clipboard"), two plain-language bullets (recipients see the last saved version, no account, read-only), and a sharing switch: "Turn link off" / "Turn link on".
+- States: `sharing` = on | off, `copied`.
+- When off: the link field is replaced with a message and Copy is disabled.
+- Data: `sharingEnabled`. Turning off must be enforced server-side. Copy states the known limit honestly: a download that already started finishes, because signed URLs stay valid until they expire. Keep that TTL short (see `aws-security-cost.md`).
+- The link contains only the sharing token. It never contains the management token.
+- Modal rules: focus trap, Esc closes, focus returns to the control that opened it.
+
+### My disks
+Shelf of disks, each with a paper caption card: item count and size, status, last event, and actions Edit, Share, Rename, Delete. Header has search, sort and "New disk". A line explains that this browser keeps the private edit links.
+- States: `query` filters by name; `confirm` shows the delete dialog.
+- Empty shelf (`empty` control): an empty kraft sleeve, "Your shelf is empty.", a line explaining that this browser keeps the private link, and a "Make a disk" button. The same block shows "No disks match ..." when a search returns nothing.
+- Delete dialog: `role="alertdialog"`, names the disk, says its items are deleted for good and the share link stops working, with "Keep it" (default focus) and "Delete forever". The backend also deletes the disk's S3 objects.
+- Data: `listDisks(token)`. Status comes from `sharingEnabled` and `savedAt`.
+
+### Mobile editor
+Single column at 390px. Top: a small disk and the capacity bar on the desk surface. Then the Look / Fill / Send step bar, the step content, and a fixed bottom bar with "Preview" and "Save disk". Reorder buttons, remove buttons and upload actions are at least 44px tall. Upload in-flight and failed states match the desktop editor, and Save shows "Waiting..." while uploads run.
+- Frame controls: `step`, `uploads`, `saveState`.
+- Preview on mobile follows the same rule as desktop (last saved version).
+
+### Design system sheet
+A visual reference of the disk colors, objects, machine, sleeve, buttons, focus, capacity, type and desk surfaces. Not a product screen.
+
+## Design vs. spec gaps and decisions
+
+Items the design touched that the data model or MVP scope does not support, with the decision for each. "Needs spec" means a backend or spec change must land before that screen can be built.
+
+1. **"Keep everything" / "Keep all" / "Download all": cut (decided).** ZIP downloads are deferred. The MVP has "Keep this" per item only. The design frames no longer show the bulk button.
+2. **Opened counts on My Disks: cut (decided).** Nothing records opens, and tracking views is a new feature. My Disks shows item count, size, status and last saved time only.
+3. **Disk status on My Disks (decided).** Use "Shared" (`sharingEnabled` and saved), "Link off" (`sharingEnabled` false), and "Never saved" (no `savedAt`). Do not show per-disk "Unsaved changes" in the list.
+4. **Label line ("for Maya") (recommended, needs spec).** The disk has `name`, `creatorLabel`, `colors`, `labelStyle` and no field for the second label line. Recommendation: add an optional `labelLine` string to the draft and published fields (a fifth field alongside the four). Until that lands, the editor can omit the label line and the disk shows `name` only. The "Preview as Maya" button is now just "Preview", so the design no longer assumes a recipient name.
+5. **Preview (recommended, needs spec).** Recipients only see published state. Recommendation: Preview shows the **last saved version** through the normal recipient flow, with a visible "Preview" banner and a way back to the editor. If the disk has unsaved changes, the banner says "Showing your last saved version. Save to include recent changes." Previewing unsaved work needs a creator-authenticated working view and is a stretch goal.
+6. **Where edit links live (needs spec).** The design says "this browser keeps the private edit links", but browser storage of management tokens is not specified. Specify it in the My Disks spec (for example localStorage keyed by identity, never in a URL, never logged) before building My Disks.
+7. **Taskbar, Start menu, windows.** Not in the design and removed from steering.
+8. **Not designed yet:** mobile My Disks, the rename flow, a dedicated Ghost Edition treatment beyond the editor toggle and the ghost mark on a disk, the unsaved-changes navigation warning, and a first-run state on the landing page.

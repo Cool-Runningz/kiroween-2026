@@ -10,7 +10,7 @@ Accessibility is non-negotiable. The retro experience must not depend on mouse-o
 
 - Keyboard navigation for all essential actions
 - Semantic HTML and screen-reader support
-- Accessible desktop icons and window controls
+- Accessible desk objects (photos, letters, links) and sleeve/drive controls
 - Visible focus indicators
 - WCAG 2.2 AA contrast targets
 - Accessible dialogs and menus
@@ -18,7 +18,7 @@ Accessibility is non-negotiable. The retro experience must not depend on mouse-o
 - Mute controls for sound
 - File picker alternative to drag and drop
 - Live announcements for upload progress, save status, and errors
-- Logical focus management when opening/closing windows and dialogs
+- Logical focus management when opening/closing dialogs and the opened-item modal
 
 ## Testing
 
