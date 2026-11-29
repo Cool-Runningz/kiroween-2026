@@ -4,6 +4,38 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 2: Browser journey through the dev test page
+
+**Covers:** phase-2-disk-persistence, task 14 (checkpoint)
+
+**What was built:**
+- Nothing new. Kiro drove a real Chrome window through the chrome-devtools MCP tools and ran the dev page against SAM local and DynamoDB Local. The run covered create, list, get, update, save, a stale save, delete, and a final list.
+- Every step passed. The stale save showed 409 `STALE_WRITE`, and the final list was empty.
+
+**Concepts explained:**
+- **What a browser test adds over curl:** curl ignores CORS, but a browser enforces it. This run confirmed the browser sent `OPTIONS` preflights for the `Authorization` header, got 200 back, and then reused the cached preflight for later calls. See "Phase 1: Local technical foundation works end to end" for what CORS and preflight are.
+- **Checking where the token travels:** The network log showed the token only in the `Authorization: Bearer` request header. No request URL contained it, and the token-less create sent no `Authorization` header at all.
+- **Browser automation through MCP:** An MCP server exposes tools to Kiro. Here the tools open pages, fill fields, click, and read the console and network log, similar to Playwright driven step by step.
+
+**Decisions:**
+- **Kiro ran the browser check, not you** (your suggestion). This replaced the manual browser run the task planned for you.
+
+**Challenges:**
+- None blocking. The console showed two errors, and neither was a CORS problem. One was the expected 409 from the stale save. The other was a 404 for an unidentified resource on page load. It is likely `/favicon.ico`, but that is not confirmed.
+
+**Takeaways:**
+- For any auth change, check the browser network log for where the token appears, in addition to the response codes.
+- The dev page shows the token in plain text, so do not share screenshots or snapshots of it.
+
+**Who did what:**
+- **You did:** started Vite on port 5173 and suggested Kiro use the chrome-devtools tools to check the browser itself.
+- **Kiro implemented:** the browser run and its findings. Understanding not confirmed.
+- **Check yourself:**
+  1. Why can the curl journey pass while the browser still fails?
+  2. Why does only the first request to each path send an `OPTIONS` preflight?
+
+---
+
 ## 2026-11-29 - Phase 2: First real run against DynamoDB Local
 
 **Covers:** phase-2-disk-persistence, task 13 (checkpoint)

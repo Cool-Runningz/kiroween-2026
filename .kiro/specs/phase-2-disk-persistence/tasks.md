@@ -205,12 +205,12 @@ Add disk persistence and guest management access to the backend, validated local
   - Run `scripts/phase2-journey.sh` (passing the SAM Local log file if captured) and `scripts/check-cors.sh` and confirm every step passes.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [~] 14. Checkpoint — browser journey through the dev test page (user-run)
+- [x] 14. Checkpoint — browser journey through the dev test page (user-run)
   - With the local stack from task 13 and `npm run dev` running in the user's terminals, repeat the journey in the browser at `http://localhost:5173` through the dev test page: create, list, get, update, save, stale save, delete, wrong token.
   - Confirm no CORS errors in the browser console and that 401, 404, and 409 bodies are readable on the page.
   - Ensure all tests pass, ask the user if questions arise.
 
-- [~] 15. Final checkpoint — Phase 2 complete
+- [x] 15. Final checkpoint — Phase 2 complete
   - Run `npx vitest --run` in `backend/` and in `frontend/`, and `tsc --noEmit` in both; confirm `template.yaml` is unchanged and no AWS calls or credentials were needed.
   - Ensure all tests pass, ask the user if questions arise.
 
