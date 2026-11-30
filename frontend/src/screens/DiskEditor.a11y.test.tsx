@@ -63,6 +63,8 @@ describe("Disk Editor, Look step", () => {
     const user = userEvent.setup();
     render(<Router />);
     const radios = screen.getAllByRole("radio").slice(0, 6);
+    expect(radios.map((r) => r.textContent?.replace("✓", ""))).toEqual(["Tomato", "Blue", "Mustard", "Black", "Green", "Kiro purple"]);
+    expect(screen.queryByRole("radio", { name: "Standard" })).toBeNull();
     expect(radios[0].getAttribute("aria-checked")).toBe("true");
     expect(radios.map((r) => r.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
     radios[0].focus();
@@ -96,7 +98,7 @@ describe("Disk Editor, Look step", () => {
     await user.type(screen.getByLabelText("Disk name"), "  Summer ");
     await user.click(screen.getByRole("radio", { name: "Blue" }));
     await user.click(screen.getByRole("radio", { name: "Typed" }));
-    await user.click(screen.getByRole("checkbox", { name: /Ghost Edition/ }));
+    await user.click(screen.getByRole("radio", { name: "Kiro purple" }));
     await user.click(screen.getByRole("button", { name: "Create disk" }));
 
     const heading = await screen.findByRole("heading", { name: "Keep your way back." });
@@ -104,7 +106,7 @@ describe("Disk Editor, Look step", () => {
     expect(JSON.parse(String(fetchFn.mock.calls[0][1].body))).toEqual({
       name: "Summer",
       creatorLabel: "",
-      colors: ["ocean-blue", "ghost-white"],
+      colors: ["pumpkin"],
       labelStyle: "typewriter",
     });
     expect(document.activeElement).toBe(heading);
@@ -120,6 +122,24 @@ describe("Disk Editor, Look step", () => {
     expect(window.location.pathname).toBe("/disks/d1");
   });
 
+  it("selecting Kiro purple by keyboard shows the Kiro treatment, and leaving it removes it", async () => {
+    const user = userEvent.setup();
+    stubFetch(() => json({}));
+    const { container } = render(<Router />);
+    expect(screen.queryByRole("radiogroup", { name: "Edition" })).toBeNull();
+    expect(container.textContent).not.toMatch(/Kiro Edition uses Kiro purple/);
+    expect(screen.queryByRole("img", { name: /Kiro Edition/ })).toBeNull();
+    screen.getByRole("radio", { name: "Tomato" }).focus();
+    await user.keyboard("{ArrowLeft}");
+    const kiro = screen.getByRole("radio", { name: "Kiro purple" }) as HTMLButtonElement;
+    expect(kiro.getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(kiro);
+    expect(screen.getByRole("img", { name: /Kiro Edition/ })).toBeTruthy();
+    for (const r of screen.getAllByRole("radio")) expect((r as HTMLButtonElement).disabled).toBe(false);
+    expect((await axe.run(container, axeOptions)).violations).toEqual([]);
+    await user.keyboard("{ArrowRight}");
+    expect(screen.queryByRole("img", { name: /Kiro Edition/ })).toBeNull();
+  });
   it("remember checkbox is off by default and moves the token between storages", async () => {
     const user = userEvent.setup();
     stubFetch(() => json({ ...DISK, managementToken: "issued-token" }, 201));
@@ -203,8 +223,17 @@ describe("Disk Editor, Look step", () => {
     stubFetch(() => json(DISK));
     render(<Router />);
     await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
-    expect(screen.getByRole("radio", { name: "Blue" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("radio", { name: "Typed" }).getAttribute("aria-checked")).toBe("true");
-    expect((screen.getByRole("checkbox", { name: /Ghost Edition/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByRole("radio", { name: "Kiro purple" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("img", { name: /Kiro Edition/ })).toBeTruthy();
+  });
+  it("checks Kiro purple for a disk stored as pumpkin", async () => {
+    window.history.replaceState(null, "", "/disks/d1/edit");
+    useStore.setState({ managementToken: "t" });
+    stubFetch(() => json({ ...DISK, colors: ["pumpkin"] }));
+    render(<Router />);
+    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    expect(screen.getByRole("radio", { name: "Kiro purple" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("img", { name: /Kiro Edition/ })).toBeTruthy();
   });
 });

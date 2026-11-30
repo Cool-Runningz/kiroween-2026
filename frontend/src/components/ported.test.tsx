@@ -10,9 +10,9 @@ afterEach(cleanup);
 
 describe("Floppy", () => {
   it("truncates the label text but keeps the full name accessible", () => {
-    render(<Floppy title="A very long disk name indeed" subtitle="for Maya" ghost />);
+    render(<Floppy title="A very long disk name indeed" subtitle="for Maya" edition="kiro" />);
     const svg = screen.getByRole("img");
-    expect(svg.getAttribute("aria-label")).toBe("Floppy disk: A very long disk name indeed, for Maya, Ghost Edition");
+    expect(svg.getAttribute("aria-label")).toBe("Floppy disk: A very long disk name indeed, for Maya, Kiro Edition");
     expect(svg.textContent).toContain("A very long…");
     expect(svg.textContent).not.toContain("indeed");
   });

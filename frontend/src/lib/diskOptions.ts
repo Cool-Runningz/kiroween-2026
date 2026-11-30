@@ -2,7 +2,7 @@
 // The Backend values are duplicated from backend/src/lib/diskOptions.ts on purpose:
 // frontend and backend are separate packages. Keep both lists in step by hand.
 
-export const CURATED_COLORS = ["tomato", "blue", "mustard", "black", "green", "grape"] as const;
+export const CURATED_COLORS = ["tomato", "blue", "mustard", "black", "green", "kiro"] as const;
 export const CURATED_LABEL_STYLES = ["plain", "handwritten", "typed", "stickers"] as const;
 
 export type CuratedColor = (typeof CURATED_COLORS)[number];
@@ -23,8 +23,10 @@ export const BACKEND_LABEL_STYLES = ["handwritten", "typewriter", "label-maker",
 export type BackendColor = (typeof BACKEND_COLORS)[number];
 export type BackendLabelStyle = (typeof BACKEND_LABEL_STYLES)[number];
 
-/** Backend word that marks Ghost Edition (OD 8, Option A). */
-export const GHOST_MARKER: BackendColor = "ghost-white";
+export type Edition = "none" | "kiro";
+
+/** Older disks stored this word to mark Kiro Edition. It still reads as the kiro plastic; it is never written. */
+export const LEGACY_KIRO_MARKER: BackendColor = "ghost-white";
 
 export const COLOR_TO_BACKEND: Record<CuratedColor, BackendColor> = {
   tomato: "cherry-red",
@@ -32,7 +34,7 @@ export const COLOR_TO_BACKEND: Record<CuratedColor, BackendColor> = {
   mustard: "sunset-orange",
   black: "midnight-purple",
   green: "mint-green",
-  grape: "pumpkin",
+  kiro: "pumpkin",
 };
 
 export const LABEL_STYLE_TO_BACKEND: Record<CuratedLabelStyle, BackendLabelStyle> = {
@@ -49,7 +51,7 @@ export const PLASTIC_HEX: Record<CuratedColor, string> = {
   mustard: "#e6a92b",
   black: "#2b2118",
   green: "#3d9a5c",
-  grape: "#8a5cd6",
+  kiro: "#8F46FF",
 };
 
 const BACKEND_TO_COLOR = Object.fromEntries(
@@ -72,22 +74,24 @@ export function toBackendLabelStyle(style: CuratedLabelStyle): BackendLabelStyle
   return LABEL_STYLE_TO_BACKEND[style];
 }
 
-/**
- * Backend `colors` array for a plastic color and the Ghost Edition flag.
- * First element is always the plastic color; `ghost-white` is the second element iff ghost is on.
- */
-export function buildColors(plastic: CuratedColor, ghost: boolean): BackendColor[] {
-  const first = toBackendColor(plastic);
-  return ghost ? [first, GHOST_MARKER] : [first];
+/** Backend `colors` array: only the plastic. The Kiro Edition follows from the kiro plastic. */
+export function buildColors(plastic: CuratedColor): BackendColor[] {
+  return [toBackendColor(plastic)];
 }
 
+/** Any stored `colors` array containing the legacy `ghost-white` marker reads as kiro. */
 export function plasticFromColors(colors: readonly string[]): CuratedColor {
+  if (colors.includes(LEGACY_KIRO_MARKER)) return "kiro";
   const first = colors[0];
   return (first !== undefined && BACKEND_TO_COLOR[first]) || DEFAULT_COLOR;
 }
 
-export function isGhostEdition(colors: readonly string[]): boolean {
-  return colors.length > 1 && colors[1] === GHOST_MARKER;
+export function editionOf(plastic: CuratedColor): Edition {
+  return plastic === "kiro" ? "kiro" : "none";
+}
+
+export function editionFromColors(colors: readonly string[]): Edition {
+  return editionOf(plasticFromColors(colors));
 }
 
 export function labelStyleFromBackend(style: string): CuratedLabelStyle {

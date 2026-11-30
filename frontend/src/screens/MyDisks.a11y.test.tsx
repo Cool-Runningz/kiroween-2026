@@ -85,6 +85,8 @@ describe("My Disks", () => {
     expect(screen.getByText(/Never saved/)).toBeTruthy();
     expect(screen.getAllByText(/^Saved /)).toHaveLength(2);
     expect(screen.queryByText(/Share|Link off/)).toBeNull();
+    // Only the Kiro disk (c) carries the edition chip, and the chip text is its accessible label.
+    expect(screen.getAllByText("Kiro Edition", { selector: "span" })).toHaveLength(1);
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });

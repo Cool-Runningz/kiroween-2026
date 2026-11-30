@@ -48,6 +48,8 @@ Several choices belong to the user, not to this document. They are listed with o
 - **Design_Tokens**: The colors, fonts, desk surfaces and motion defined in `docs/design/tokens.css`.
 - **Mute_Preference**: The creator's persistent sound on/off choice.
 - **Sound_Engine**: The Desk_App module that plays sound effects and honors the Mute_Preference.
+- **Kiro_Edition**: The one special Disk edition. It replaces the earlier Ghost Edition. A Disk is a Kiro_Edition Disk exactly when its plastic is Kiro purple (`#8F46FF`), one of the six curated plastics; there is no separate Edition choice. Choosing that plastic turns on the Kiro treatment: the die-cut Kiro ghost sticker over the label corner, sparkles, a "KIRO EDITION" label line, a lavender printed sleeve with a stamp, and an edition chip. The ghost is the official artwork file `docs/design/assets/kiro-ghost.svg`. Any other plastic gives a plain Disk.
+- **Edition_Chip**: The small labelled badge (ghost mark plus "KIRO EDITION") shown for a Kiro_Edition Disk, defined in `docs/design/reference/ghostArt.tsx`.
 
 ## Requirements
 
@@ -97,6 +99,7 @@ Several choices belong to the user, not to this document. They are listed with o
 7. THE Sleeve_Screen SHALL render the decorative disk and sleeve artwork with `aria-hidden="true"` and give the screen one accessible description of the disk by name.
 8. THE Sleeve_Screen SHALL use creator-appropriate headline copy that names the disk, and not the recipient-phrased headline "<creator> sent you something." (pending Open Decision 2 for any "preview as recipient" framing).
 9. THE Sleeve_Screen SHALL use only warm, plain wording and not "Pull it out" or other physical verbs that read as innuendo.
+10. WHERE the Disk is a Kiro_Edition Disk, THE Sleeve_Screen SHALL show a lavender printed sleeve with a stamp and an Edition_Chip, and SHALL include the edition name in the screen's accessible description of the disk.
 
 ### Requirement 4: CRT and floppy-drive system moments
 
@@ -131,8 +134,10 @@ Several choices belong to the user, not to this document. They are listed with o
 9. WHEN the Disk has zero files, THE Desk SHALL show a dashed outline reading "nothing on the desk yet" and a sticky note that points the creator to the add actions.
 10. WHEN the Disk has exactly one file, THE Desk SHALL center that object and show it larger.
 11. WHEN the Disk has the maximum 100 active items, THE Desk SHALL remain usable and keep tab order correct.
-12. THE Desk_App SHALL show the Disk using the curated color, label style and Ghost Edition mark chosen in the Look step (storage pending Open Decision 8).
+12. THE Desk_App SHALL show the Disk using the curated color and label style chosen in the Look step (a Kiro purple plastic shows the Kiro treatment) (storage resolved in Open Decision 8).
 13. THE Desk_App SHALL show photo Desk_Objects from the Preview_URL supplied with each photo, with `object-cover` cropping and the file name as the caption in the Caveat font.
+14. WHERE the Disk is a Kiro_Edition Disk, THE Desk SHALL show an Edition_Chip under the "From <creator>" line, and THE CRT MAY print "KIRO EDITION" as a fixed system phrase.
+15. THE Desk_App SHALL include the edition name in the accessible name of the Disk on every screen where the Disk is not `aria-hidden`.
 
 ### Requirement 6: Desk objects are accessible controls
 
@@ -172,7 +177,7 @@ Several choices belong to the user, not to this document. They are listed with o
 #### Acceptance Criteria
 
 1. WHEN the creator activates "Make a disk" (Landing) or "New disk" (My Disks), THE Desk_App SHALL show the Disk Editor with the Look step.
-2. THE Look step SHALL provide a disk name field (1 to 50 characters after trimming), a "From" field (0 to 50 characters after trimming), six curated plastic colors, four label styles, and a Ghost Edition toggle.
+2. THE Look step SHALL provide a disk name field (1 to 50 characters after trimming), a "From" field (0 to 50 characters after trimming), six curated plastic colors (Tomato, Blue, Mustard, Black, Green and Kiro purple), and four label styles. The Look step SHALL NOT include an Edition radio group or any other separate edition control.
 3. THE Desk_App SHALL offer plastic colors and label styles only from the curated sets and SHALL NOT accept free color input.
 4. THE Desk_App SHALL map each curated choice to a value the Backend accepts (`ALLOWED_COLORS`, `ALLOWED_LABEL_STYLES` in `backend/src/lib/diskOptions.ts`), with the mapping pending Open Decision 7.
 5. THE Look step SHALL show the live Disk next to the form, updating as the creator types or chooses.
@@ -184,6 +189,9 @@ Several choices belong to the user, not to this document. They are listed with o
 11. WHERE the optional `labelLine` field is not available, THE Desk_App SHALL omit the label line and show `name` only (pending Open Decision 9).
 12. THE Look step SHALL display "Saved" or "Not saved yet" state clearly, and state in plain words that changes to name and look reach recipients only after Save.
 13. THE Desk_App SHALL set the first Disk's label text in the font assigned by the chosen label style, and SHALL set paragraphs only in Courier Prime or Fraunces, never in Caveat.
+14. THE Desk_App SHALL NOT disable any plastic color swatch, and WHEN the creator chooses the Kiro purple swatch, THE Desk_App SHALL show the live Disk in Kiro purple (`#8F46FF`) with the ghost sticker, sparkles and "KIRO EDITION" label line.
+15. THE Desk_App SHALL write the Kiro purple plastic to the Backend as the color word `pumpkin` (the word formerly used for Grape), SHALL read any Disk whose stored `colors` array contains `ghost-white`, including Disks created as Ghost Edition earlier, as Kiro purple, and SHALL derive Kiro_Edition from the plastic without storing it separately (Open Decision 8).
+16. THE Desk_App SHALL set text on the Kiro purple plastic in white or cream and SHALL NOT set ink-colored text on Kiro purple.
 
 ### Requirement 9: My Disks management
 
@@ -207,6 +215,7 @@ Several choices belong to the user, not to this document. They are listed with o
 14. THE Desk_App SHALL show a line explaining the access model stated in Requirement 2.3.
 15. WHILE `listDisks` is loading, THE Desk_App SHALL show a loading state announced through a `role="status"` Live_Region.
 16. THE Desk_App SHALL display Disk counts and sizes exactly as returned by the Backend and SHALL NOT call the file listing for every Disk to compute them.
+17. WHERE a Disk is a Kiro_Edition Disk, THE Desk_App SHALL show its edition on that Disk's shelf entry as the ghost sticker and an Edition_Chip, and SHALL include the edition name in the Disk's accessible name.
 
 ### Requirement 10: Editing contents (add, edit, remove)
 
@@ -305,7 +314,7 @@ Several choices belong to the user, not to this document. They are listed with o
 
 1. THE Sound_Engine SHALL initialize only after the creator activates "Open it" or "Skip the intro" on the Sleeve_Screen, and SHALL NOT start audio before that.
 2. WHEN the "Play sounds" checkbox is cleared at that moment, THE Sound_Engine SHALL stay muted.
-3. THE Desk_App SHALL provide a mute control on every screen that can play sound, as a `button` with `aria-pressed` and an accessible name that states the current state.
+3. THE Desk_App SHALL provide a mute control on every screen that can play sound, as a `button` with a constant accessible name "Mute sounds" and `aria-pressed` reflecting whether sound is muted (the state is conveyed by `aria-pressed` and a visible pressed style, not by changing the name).
 4. THE Desk_App SHALL remember the Mute_Preference across visits (storage pending Open Decision 5) and apply it before any sound plays.
 5. THE Sound_Engine SHALL play sounds only for a small named set of moments: opening the disk, reading the disk, a photo upload completing, and Save succeeding.
 6. IF audio fails to load or play, THEN THE Sound_Engine SHALL continue without sound and without an error message to the creator.
@@ -334,11 +343,13 @@ Several choices belong to the user, not to this document. They are listed with o
 
 1. THE Desk_App SHALL use Fraunces for headlines and buttons, Caveat for disk labels, photo captions and short notes only, Courier Prime for letter body text, IBM Plex Mono for small system labels, and VT323 on the CRT only.
 2. THE Desk_App SHALL render buttons flat, square-cornered, with a hard offset shadow and no gradients on UI chrome.
-3. THE Desk_App SHALL NOT use rounded SaaS cards, dashboard layouts, Windows 95 chrome, purple gradients, or emoji as icons, except for the Ghost Edition sticker.
+3. THE Desk_App SHALL NOT use rounded SaaS cards, dashboard layouts, Windows 95 chrome, purple gradients, or emoji as icons, except that the Kiro_Edition plastic (`#8F46FF`) and the Kiro ghost sticker are permitted.
 4. THE Desk_App SHALL NOT include a window manager, taskbar, Start menu or system tray, and SHALL NOT use `react-rnd`.
 5. THE Desk_App SHALL NOT tint photos, letters or tags with phosphor green.
 6. THE Desk_App SHALL use warm, plain copy throughout.
 7. THE Desk_App SHALL follow the Design_Tokens and the component rules in `docs/design/components.md`, with the approach to porting pending Open Decisions 4 and 11.
+8. THE Desk_App SHALL render the Kiro ghost by importing the official file `docs/design/assets/kiro-ghost.svg` and SHALL NOT copy its path data into components, and SHALL NOT tint any part of the Kiro_Edition green.
+9. THE Desk_App SHALL render Kiro_Edition artwork following `docs/design/reference/ghostArt.tsx` and the "Kiro Edition" sections of `docs/design/screens.md` and `docs/design/components.md`, including the `edition` prop on the Disk component.
 
 ### Requirement 17: Security, privacy and logging in the browser
 
@@ -354,7 +365,9 @@ Several choices belong to the user, not to this document. They are listed with o
 6. THE Desk_App SHALL send no network request to any origin except the configured Backend API base URL, the Upload_URL host and Preview_URL host, and the font host chosen under Open Decision 11.
 7. IF an error message from the Backend contains a value the creator supplied, THEN THE Desk_App SHALL show the Desk_App's own wording from the mapping in Requirement 13.16.
 
-### Requirement 18: Optional guided tour
+### Requirement 18: Optional guided tour (deferred to a later phase)
+
+**Status:** Deferred to a later phase by user decision. The guided tour is NOT built in Phase 4. The criteria below are kept for the later phase, and each applies only WHERE the tour is built.
 
 **User Story:** As a creator, I want to step through my disk one item at a time, so that I can check how it reads in order.
 
@@ -475,17 +488,15 @@ Recommendation: A for this phase, noting the limitation in the README, and C as 
 
 ### Open Decision 7: Mapping design choices to Backend values
 
-The design has six plastic colors (Tomato, Blue, Mustard, Black, Green, Grape) and four label styles (Plain, Handwritten, Typed, Stickers). The Backend accepts eight placeholder colors (`classic-gray`, `sunset-orange`, `midnight-purple`, `mint-green`, `cherry-red`, `ocean-blue`, `ghost-white`, `pumpkin`) and four label styles (`handwritten`, `typewriter`, `label-maker`, `neon`). Its comment says the names are placeholders until the Phase 4 design is chosen.
+The design has six plastic colors (Tomato, Blue, Mustard, Black, Green, Kiro purple) and four label styles (Plain, Handwritten, Typed, Stickers). The Backend accepts eight placeholder colors (`classic-gray`, `sunset-orange`, `midnight-purple`, `mint-green`, `cherry-red`, `ocean-blue`, `ghost-white`, `pumpkin`) and four label styles (`handwritten`, `typewriter`, `label-maker`, `neon`). Its comment says the names are placeholders until the Phase 4 design is chosen.
 
-Options: (A) map without a Backend change (for example Tomato to `cherry-red`, Blue to `ocean-blue`, Mustard to `sunset-orange`, Black to `midnight-purple`, Green to `mint-green`, Grape to `pumpkin`, Plain to `label-maker`, Typed to `typewriter`, Stickers to `neon`), which is a poor fit in names and hides two unused colors; (B) change `diskOptions.ts` to the design names, which is a small Backend change plus test updates, and does not need a data migration because nothing is deployed.
+Options: (A) map without a Backend change (for example Tomato to `cherry-red`, Blue to `ocean-blue`, Mustard to `sunset-orange`, Black to `midnight-purple`, Green to `mint-green`, Kiro purple to `pumpkin`, Plain to `label-maker`, Typed to `typewriter`, and Stickers to `neon`, per Open Decision 8), which is a poor fit in names and leaves `classic-gray` unused; (B) change `diskOptions.ts` to the design names, which is a small Backend change plus test updates, and does not need a data migration because nothing is deployed.
 
-Recommendation: B, as one small, reviewed change, because it removes a permanent translation table. Without approval, do A.
+Recommendation: B, as one small, reviewed change, because it removes a permanent translation table. Without approval, do A. Under either option, `ghost-white` must stay accepted so that older Ghost disks keep working and read as Kiro purple (Open Decision 8).
 
-### Open Decision 8: Where Ghost Edition is stored
+### Open Decision 8: Where Kiro Edition is stored (resolved)
 
-No Ghost field exists. Options: (A) store a marker in `colors`, using the existing `ghost-white` value as the second element (the array allows up to four); (B) make Ghost Edition a plastic color choice; (C) add a boolean field to the draft and published fields (Backend change).
-
-Recommendation: A, with the first element always the plastic color. It needs no Backend change, and is documented in one function. C is cleaner but needs a Backend change and tests.
+Resolved by user decision (simplified): Kiro Edition is the Kiro purple plastic, with no Backend change and no separate Edition choice. The translation table maps `kiro` to `pumpkin` (the word formerly used for Grape), and any stored `colors` array that contains `ghost-white` (including disks created earlier as Ghost Edition) also reads back as `kiro`. Kiro Edition is derived from the plastic (`plastic === 'kiro'`) and is not stored separately. The translation lives in one documented function (Requirement 8.15).
 
 ### Open Decision 9: Optional `labelLine`
 
@@ -532,7 +543,7 @@ Recommendation: C. It costs no requests while the page is hidden and covers the 
 2. **Token-in-URL wording.** The brief addendum says the bookmarkable link carries the token in the fragment; `screens.md` says the management token is never in a URL. Both hold only if "URL" means path or query in one and fragment in the other. Settled by Open Decision 1, not here.
 3. **Recipient-designed screens in a creator phase.** The sleeve, reading and desk screens are designed for a recipient (headline "<creator> sent you something", "Keep this" and "Eject" in the desk top bar). Phase 4 reuses them for the creator with creator-appropriate copy and without "Keep this" (Phase 5). See Requirement 3.8 and Open Decision 2.
 4. **Share and Send step belongs to Phase 5.** The designed editor has a Look, Fill, Send step bar, the Share dialog and a "Preview as Maya" button. The Send step, the Share dialog and share status labels on My Disks are Phase 5. Phase 4 has Look and Fill only.
-5. **Not designed.** Mobile My Disks, the rename flow, the unsaved-navigation warning, a first-run Landing state, and a dedicated Ghost Edition treatment. This spec specifies behavior for rename (Requirement 9.6) and the leave dialog (Requirement 12.7) and leaves visuals to implementation, to be reviewed by the user.
+5. **Not designed.** Mobile My Disks, the rename flow, the unsaved-navigation warning, a first-run Landing state, and the Look-step edition behavior beyond what `docs/design/` states. This spec specifies behavior for rename (Requirement 9.6) and the leave dialog (Requirement 12.7) and leaves visuals to implementation, to be reviewed by the user.
 6. **Backend values do not match the design.** Colors and label styles differ (Open Decision 7).
 7. **No published values for the creator.** `PublicDisk` returns draft values only, so unsaved detection after a reload is not exact (Open Decision 3).
 8. **Meaningless file order.** Random UUID ids give no creation order, and an edit changes a file's id (Open Decision 6).
@@ -540,4 +551,9 @@ Recommendation: C. It costs no requests while the page is hidden and covers the 
 10. **Per-identity limit.** The Backend refuses a 51st disk with `DISK_LIMIT_REACHED`. The brief and design do not mention it; Requirement 8.8 covers it.
 11. **Exposed header.** The build journal records that API Gateway's own CORS block does not list `Retry-After` as an exposed header. The Lambda sets it on real responses, so the client reads it. Retry-After may be missing on Gateway-generated responses; the Desk_App therefore falls back to a fixed short wait when `retryAfterSeconds` is undefined. Changing `template.yaml` is not proposed.
 12. **`react-rnd` is still a dependency.** `frontend/package.json` still lists `react-rnd`, which the MVP does not use. Removal is a user decision, listed here so it is not forgotten.
-13. **No Backend change is required** by any acceptance criterion. Open Decisions 6 (option C), 7 (option B), 8 (option C) and 9 (option B) are the only paths that would need one, and each needs the user's approval first.
+13. **No Backend change is required** by any acceptance criterion. Open Decisions 6 (option C), 7 (option B) and 9 (option B) are the only paths that would need one, and each needs the user's approval first.
+14. **Mute control name (user-delegated).** The user delegated the choice. The Magic Patterns frame changes the label between "Mute" and "Unmute". That is not used. The control keeps the constant name "Mute sounds" and conveys state through `aria-pressed` and a visible pressed style (Requirement 14.3).
+15. **Guided tour deferred.** By user decision the guided tour (Requirement 18) is not built in Phase 4. The requirement text is kept for the later phase, and Open Decision 13 step 9 no longer includes it.
+16. **Contrast changes accepted.** The user accepts any change to the approved design's colors or opacities as long as WCAG 2.2 AA is met (Requirement 15.2 and 15.3). Each change is recorded in the build journal.
+17. **Kiro Edition replaces Ghost Edition.** The edition rules come from `.kiro/steering/design-language.md`, `docs/design/screens.md`, `docs/design/components.md` and `docs/design/reference/ghostArt.tsx`. Storage is resolved in Open Decision 8 with no Backend change.
+18. **Kiro Edition simplified (user decision).** There is no separate Edition choice. The six curated plastics are Tomato, Blue, Mustard, Black, Green and Kiro purple (`#8F46FF`, replacing Grape), and choosing Kiro purple IS the Kiro Edition and turns on its treatment. The Magic Patterns Disk Editor frame's Edition control is not used; the user may update the frame separately.

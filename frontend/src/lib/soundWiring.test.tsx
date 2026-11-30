@@ -66,11 +66,11 @@ describe("MuteToggle", () => {
     const playing = [...oscs];
     expect(playing.length).toBeGreaterThan(0);
 
-    const button = screen.getByRole("button", { name: /Sound on/ });
+    const button = screen.getByRole("button", { name: "Mute sounds" });
     expect(button.getAttribute("aria-pressed")).toBe("false");
     await user.click(button);
 
-    expect(screen.getByRole("button", { name: /Sound muted/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Mute sounds" }).getAttribute("aria-pressed")).toBe("true");
     expect(engine.isMuted()).toBe(true);
     playing.forEach((o) => expect(o.stop).toHaveBeenCalled());
     const n = oscs.length;
@@ -78,7 +78,7 @@ describe("MuteToggle", () => {
     expect(oscs.length).toBe(n);
     expect(window.localStorage.getItem(engine.MUTE_STORAGE_KEY)).toBe("true");
 
-    await user.click(screen.getByRole("button", { name: /Sound muted/ }));
+    await user.click(screen.getByRole("button", { name: "Mute sounds" }));
     expect(engine.isMuted()).toBe(false);
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
   });

@@ -14,6 +14,7 @@ import LeaveDialog from "../components/LeaveDialog";
 import LiveRegion from "../components/LiveRegion";
 import Letter from "../components/Letter";
 import { DeskPolaroid } from "../components/Polaroid";
+import { EditionChip, StickerArt } from "../components/editionArt";
 import Screen, { ScreenHeading } from "../components/Screen";
 import StaleBanner from "../components/StaleBanner";
 import Notice from "../components/Notice";
@@ -23,7 +24,7 @@ import UploadAnnouncer from "../components/UploadAnnouncer";
 import UploadRow from "../components/UploadRow";
 import { addDisabledReasons, bytesToMb, capacityState, ITEM_LIMIT } from "../lib/capacity";
 import { computeDeskLayout, orderDeskItems, ZONE_HEIGHT, ZONE_WIDTH, type DeskKind } from "../lib/deskLayout";
-import { isGhostEdition, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
+import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 import { messageFor, NETWORK_ERROR } from "../lib/errorMessages";
 import { reloadDisk } from "../lib/staleGuard";
 import {
@@ -413,6 +414,7 @@ export default function Desk({
           ? "clean"
           : "unknown";
   const crtStatus: [string, boolean] = capacity.full ? ["DISK FULL", true] : dirty ? ["NOT SAVED", true] : ["DISK READY", false];
+  const kiroEdition = editionFromColors(disk.colors) === "kiro";
   const single = ordered.length === 1 && uploadRows.length === 0;
   const uploadsPending = pendingCount(uploads, diskId) > 0;
   const uploadNote = uploadStatusNote(uploads, diskId);
@@ -443,7 +445,7 @@ export default function Desk({
       {stale ? <StaleBanner ref={reloadBtnRef} busy={reloading} reloadError={reloadError} onReload={() => void reload()} /> : null}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside aria-label="Disk controls" className="w-full shrink-0 p-6 lg:w-[340px]">
-          <div aria-hidden="true" className="mb-6 flex justify-center">
+          <div aria-hidden="true" className="mb-3 flex items-end justify-center gap-3">
             <Floppy
               decorative
               size={140}
@@ -451,14 +453,22 @@ export default function Desk({
               title={disk.name}
               subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
               labelStyle={labelStyleFromBackend(disk.labelStyle)}
-              ghost={isGhostEdition(disk.colors)}
+              edition={editionFromColors(disk.colors)}
             />
+            {kiroEdition && <StickerArt edition="kiro" size={56} className="-rotate-12" />}
+          </div>
+          <div className="mb-6 flex flex-col items-center gap-2">
+            {disk.creatorLabel.trim() && (
+              <p className="font-mono text-xs uppercase tracking-widest text-paper/90">From {disk.creatorLabel.trim()}</p>
+            )}
+            <EditionChip edition={editionFromColors(disk.colors)} />
           </div>
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic} tone={crtStatus[1] ? "warn" : "ready"}>
             <div className="glow text-[22px] leading-[1.1]">
               <p className="break-words">{`A:\\${disk.name}`}</p>
               <p className="text-phos-dim">{itemCountText(itemCount)}</p>
               <p className={crtStatus[1] ? "glow-amber text-[#ffb52e]" : ""}>{crtStatus[0]}</p>
+              {kiroEdition && <p className="text-phos-dim">KIRO EDITION</p>}
             </div>
           </Crt>
 

@@ -3,6 +3,7 @@ import DeleteDialog from "../components/DeleteDialog";
 import RenameDialog from "../components/RenameDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
+import { EditionChip } from "../components/editionArt";
 import LiveRegion from "../components/LiveRegion";
 import Screen, { ScreenHeading } from "../components/Screen";
 import Sleeve from "../components/Sleeve";
@@ -15,7 +16,7 @@ import {
   sortDisks,
   type DiskSort,
 } from "../lib/diskList";
-import { isGhostEdition, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
+import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 import { messageFor } from "../lib/errorMessages";
 import Link from "../router/Link";
 import { navigate } from "../router/navigation";
@@ -62,10 +63,11 @@ function DiskCard({
           labelStyle={labelStyleFromBackend(disk.labelStyle)}
           title={disk.name}
           subtitle={disk.creatorLabel}
-          ghost={isGhostEdition(disk.colors)}
+          edition={editionFromColors(disk.colors)}
         />
       </div>
       <div className="-mt-3 bg-paper px-4 py-3 text-ink shadow-lg">
+        <EditionChip edition={editionFromColors(disk.colors)} className="mb-2" />
         <p className="font-mono text-[10px] uppercase tracking-widest text-ink/70">{counts}</p>
         <p className="mt-0.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
           <span

@@ -57,7 +57,7 @@ const row = {
   errorCode: null,
   retryAfterMs: null,
 };
-const disk = { color: "#d8452a", title: "SUMMER_24", subtitle: "for Maya", labelStyle: "typed" as const, ghost: true };
+const disk = { color: "#d8452a", title: "SUMMER_24", subtitle: "for Maya", labelStyle: "typed" as const, edition: "kiro" as const };
 
 function Modal() {
   const [open] = useState(true);

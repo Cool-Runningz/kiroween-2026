@@ -39,16 +39,18 @@ describe("DeskBar", () => {
     expect(el.getAttribute("title")).toBe(long);
   });
 
-  it("mute is a toggle button whose name states the state, with aria-pressed", async () => {
+  it("mute is a toggle button with a constant name and aria-pressed", async () => {
     const user = userEvent.setup();
     const { props, rerender } = setup({ muted: false });
-    const on = screen.getByRole("button", { name: /sound on/i });
-    expect(on.getAttribute("aria-pressed")).toBe("false");
-    await user.click(on);
+    const btn = screen.getByRole("button", { name: "Mute sounds" });
+    expect(btn.getAttribute("aria-pressed")).toBe("false");
+    expect(btn.textContent).toContain("Mute sounds");
+    await user.click(btn);
     expect(props.onToggleMute).toHaveBeenCalledTimes(1);
     rerender(<DeskBar {...props} muted />);
-    const off = screen.getByRole("button", { name: /sound muted/i });
-    expect(off.getAttribute("aria-pressed")).toBe("true");
+    const pressed = screen.getByRole("button", { name: "Mute sounds" });
+    expect(pressed.getAttribute("aria-pressed")).toBe("true");
+    expect(pressed.textContent).toContain("✓");
   });
 
   it("keeps one persistent status region that reports each save state", () => {
@@ -101,7 +103,7 @@ describe("DeskBar", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add letter" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: /sound on/i }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Mute sounds" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save disk" }));
   });

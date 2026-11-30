@@ -20,7 +20,7 @@ import {
   CURATED_LABEL_STYLES,
   DEFAULT_COLOR,
   DEFAULT_LABEL_STYLE,
-  isGhostEdition,
+  editionOf,
   labelStyleFromBackend,
   PLASTIC_HEX,
   plasticFromColors,
@@ -57,7 +57,7 @@ const COLOR_LABELS: Record<CuratedColor, string> = {
   mustard: "Mustard",
   black: "Black",
   green: "Green",
-  grape: "Grape",
+  kiro: "Kiro purple",
 };
 const STYLE_LABELS: Record<CuratedLabelStyle, string> = {
   plain: "Plain",
@@ -75,12 +75,12 @@ const STYLE_OPTIONS: RadioOption<CuratedLabelStyle>[] = CURATED_LABEL_STYLES.map
   label: STYLE_LABELS[s],
 }));
 
+
 interface Values {
   name: string;
   creatorLabel: string;
   color: CuratedColor;
   style: CuratedLabelStyle;
-  ghost: boolean;
 }
 
 const BLANK: Values = {
@@ -88,7 +88,6 @@ const BLANK: Values = {
   creatorLabel: "",
   color: DEFAULT_COLOR,
   style: DEFAULT_LABEL_STYLE,
-  ghost: false,
 };
 
 function valuesOf(disk: PublicDisk): Values {
@@ -97,7 +96,6 @@ function valuesOf(disk: PublicDisk): Values {
     creatorLabel: disk.creatorLabel,
     color: plasticFromColors(disk.colors),
     style: labelStyleFromBackend(disk.labelStyle),
-    ghost: isGhostEdition(disk.colors),
   };
 }
 
@@ -106,8 +104,7 @@ function sameValues(a: Values, b: Values): boolean {
     a.name === b.name &&
     a.creatorLabel === b.creatorLabel &&
     a.color === b.color &&
-    a.style === b.style &&
-    a.ghost === b.ghost
+    a.style === b.style
   );
 }
 
@@ -291,7 +288,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     const input: DiskMetadataInput = {
       name: values.name.trim(),
       creatorLabel: values.creatorLabel.trim(),
-      colors: buildColors(values.color, values.ghost),
+      colors: buildColors(values.color),
       labelStyle: toBackendLabelStyle(values.style),
     };
 
@@ -358,7 +355,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             labelStyle={values.style}
             title={values.name}
             subtitle={values.creatorLabel}
-            ghost={values.ghost}
+            edition={editionOf(values.color)}
           />
         </div>
         <div className="mt-8 w-full max-w-[420px] bg-paper p-4 text-ink shadow-lg">
@@ -470,16 +467,6 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             onChange={(s) => set("style", s)}
           />
 
-          <label className={`flex min-h-11 items-center gap-3 ${mono}`}>
-            <input
-              type="checkbox"
-              checked={values.ghost}
-              onChange={(e) => set("ghost", e.target.checked)}
-              className="h-6 w-6 accent-[#2b2118]"
-            />
-            <span aria-hidden="true">👻</span>
-            Ghost Edition sticker
-          </label>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-5">
             <Link to={routePaths.disks()} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${mono}`}>

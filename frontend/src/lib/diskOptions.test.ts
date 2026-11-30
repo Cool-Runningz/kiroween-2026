@@ -5,7 +5,8 @@ import {
   CURATED_COLORS,
   CURATED_LABEL_STYLES,
   buildColors,
-  isGhostEdition,
+  editionFromColors,
+  editionOf,
   labelStyleFromBackend,
   plasticFromColors,
   toBackendColor,
@@ -28,18 +29,27 @@ describe("diskOptions", () => {
   });
 
   it("round-trips colors and label styles", () => {
-    for (const c of CURATED_COLORS) expect(plasticFromColors(buildColors(c, true))).toBe(c);
+    for (const c of CURATED_COLORS) expect(plasticFromColors(buildColors(c))).toBe(c);
     for (const s of CURATED_LABEL_STYLES) {
       expect(labelStyleFromBackend(toBackendLabelStyle(s))).toBe(s);
     }
   });
 
-  it("puts the plastic color first and ghost-white second only when ghost is on", () => {
-    expect(buildColors("blue", false)).toEqual(["ocean-blue"]);
-    expect(buildColors("blue", true)).toEqual(["ocean-blue", "ghost-white"]);
-    expect(isGhostEdition(["ocean-blue", "ghost-white"])).toBe(true);
-    expect(isGhostEdition(["ocean-blue"])).toBe(false);
-    expect(isGhostEdition([])).toBe(false);
+  it("kiro round-trips through pumpkin and is the only Kiro Edition plastic", () => {
+    expect(buildColors("kiro")).toEqual(["pumpkin"]);
+    expect(buildColors("blue")).toEqual(["ocean-blue"]);
+    expect(plasticFromColors(["pumpkin"])).toBe("kiro");
+    expect(editionOf("kiro")).toBe("kiro");
+    expect(editionOf("blue")).toBe("none");
+  });
+
+  it("reads any stored ghost-white as kiro and never writes it", () => {
+    expect(plasticFromColors(["ghost-white"])).toBe("kiro");
+    expect(plasticFromColors(["ocean-blue", "ghost-white"])).toBe("kiro");
+    expect(editionFromColors(["ghost-white"])).toBe("kiro");
+    expect(editionFromColors(["ocean-blue"])).toBe("none");
+    expect(editionFromColors([])).toBe("none");
+    for (const c of CURATED_COLORS) expect(buildColors(c)).not.toContain("ghost-white");
   });
 
   it("falls back for unknown stored values", () => {

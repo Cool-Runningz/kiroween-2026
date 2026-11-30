@@ -150,4 +150,20 @@ describe("SleeveScreen", () => {
     const results = await axe.run(container, axeOptions);
     expect(results.violations).toEqual([]);
   });
+
+  it("shows the edition chip and names the edition in the description for a Kiro disk, with no axe violations", async () => {
+    vi.mocked(getDisk).mockResolvedValue({ ...disk, colors: ["ghost-white"] });
+    const { container } = setup();
+    await screen.findByRole("button", { name: "Open it" });
+    expect(screen.getByText("Kiro Edition", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText(/Kiro purple plastic, Kiro Edition\./)).toBeTruthy();
+    const results = await axe.run(container, axeOptions);
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+
+  it("shows no edition chip for a standard disk", async () => {
+    setup();
+    await screen.findByRole("button", { name: "Open it" });
+    expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
+  });
 });

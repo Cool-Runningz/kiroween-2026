@@ -2,12 +2,13 @@ import { useEffect, useId, useState } from "react";
 import { getDisk, type PublicDisk } from "../api/disks";
 import { ApiError } from "../api/client";
 import Btn from "../components/Btn";
+import { EditionChip } from "../components/editionArt";
 import Screen, { ScreenHeading } from "../components/Screen";
 import Sleeve from "../components/Sleeve";
 import { NETWORK_ERROR, messageFor } from "../lib/errorMessages";
 import {
   PLASTIC_HEX,
-  isGhostEdition,
+  editionFromColors,
   labelStyleFromBackend,
   plasticFromColors,
   truncateLabel,
@@ -45,14 +46,14 @@ const PLASTIC_NAMES: Record<string, string> = {
   mustard: "yellow",
   black: "black",
   green: "green",
-  grape: "purple",
+  kiro: "Kiro purple",
 };
 
 function describeDisk(disk: PublicDisk): string {
   const plastic = plasticFromColors(disk.colors);
-  const ghost = isGhostEdition(disk.colors);
+  const kiro = editionFromColors(disk.colors) === "kiro";
   const from = disk.creatorLabel.trim();
-  return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${PLASTIC_NAMES[plastic]} plastic${ghost ? ", Ghost Edition" : ""}.`;
+  return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${PLASTIC_NAMES[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
 }
 
 /**
@@ -139,6 +140,7 @@ export default function SleeveScreen({ diskId, onOpen, onSkip, onGesture }: Slee
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
     <Screen key="ready" title="Your disk" customHeading className={shell}>
+      <EditionChip edition={editionFromColors(disk.colors)} className="absolute right-6 top-6" />
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/80">Your disk</p>
       <ScreenHeading className="mt-3 max-w-4xl text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
         {disk.name} is ready.
@@ -163,7 +165,7 @@ export default function SleeveScreen({ diskId, onOpen, onSkip, onGesture }: Slee
             title: truncateLabel(disk.name),
             subtitle: from ? truncateLabel(from, 16) : undefined,
             labelStyle: labelStyleFromBackend(disk.labelStyle),
-            ghost: isGhostEdition(disk.colors),
+            edition: editionFromColors(disk.colors),
           }}
         />
       </div>

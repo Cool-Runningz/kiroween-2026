@@ -1033,6 +1033,148 @@
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796015328026
       }
+    ],
+    "23.1 Port Kiro Edition artwork and replace Ghost wording": [
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060181217
+      },
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060276924
+      }
+    ],
+    "23.4 Mute control wording and pressed state": [
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060182259
+      },
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060275922
+      }
+    ],
+    "23.2 Look step Edition radio group": [
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060277922
+      },
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796061000400
+      }
+    ],
+    "23.3 Edition chip and treatment on Sleeve, Desk and My Disks": [
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796060278816
+      },
+      {
+        "executionId": "e95e1ab4-1e9b-45f1-8b70-d921a6244bfa",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796061001292
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062403762
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062407195
+      }
+    ],
+    "23.5 Browser smoke check with chrome-devtools MCP": [
+      {
+        "executionId": "28f4991e-745c-4abf-92d3-cbbd92552910",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796061805554
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062340577
+      },
+      {
+        "executionId": "128c8a7a-c44a-46e5-944f-31d4d2de7658",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062614214
+      },
+      {
+        "executionId": "128c8a7a-c44a-46e5-944f-31d4d2de7658",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062938240
+      }
+    ],
+    "24.1 Kiro plastic in diskOptions": [
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062340670
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062397808
+      }
+    ],
+    "24.2 Look step without an Edition radio group": [
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062417509
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062474097
+      }
+    ],
+    "24.3 Derive the edition at every call site": [
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062418234
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062475588
+      }
+    ],
+    "24.4 Checkpoint - typecheck, tests and build": [
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062476052
+      },
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062496685
+      }
+    ],
+    "24. Follow-up: Kiro purple is the Kiro Edition": [
+      {
+        "executionId": "16069211-118b-41b5-9b54-17017f71557f",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796062496722
+      }
+    ],
+    "23.6 Checkpoint - typecheck, tests, build, journal and commit": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063070494
+      }
     ]
   }
 }

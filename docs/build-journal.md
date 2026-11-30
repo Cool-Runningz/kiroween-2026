@@ -4,6 +4,75 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: First real browser check of the whole creator flow
+
+**Covers:** phase-4-desk-experience, task 23.5
+
+**What was built:** Nothing new in the app. Kiro drove a real Chrome browser through the chrome-devtools MCP against the full local stack (DynamoDB Local, MinIO, SAM Local, Vite) and recorded the results in `docs/a11y-manual-checklist.md`.
+
+**Concepts explained:**
+- **End-to-end check versus unit tests:** the 377 jsdom tests check pieces in a simulated page. This check used a real browser, the real Lambda and real local storage, so it found problems the tests could not, such as a missing way back from the Desk.
+- **DynamoDB Local `-sharedDb`:** by default DynamoDB Local keeps a separate database for each access key and region. The table-creation script and the Lambda use different credentials, so without `-sharedDb` the Lambda could not see the table and every write failed with a 500.
+
+**Decisions:**
+- Check only, no fixes in the same task, so the results describe the code as it was.
+- Bugs were written up with steps and the likely file, for a follow-up.
+
+**Challenges:**
+- The first run failed on `POST /disks` with `INTERNAL_ERROR`. Root cause: Kiro had started DynamoDB Local without `-sharedDb`, unlike the README command. Restarting it with `-sharedDb -inMemory` and recreating the table fixed it.
+- The browser tool could not read files from `/tmp`, so the upload test injected an image generated in the page.
+
+**Takeaways:**
+- Passed in the browser: create, first-disk notice, Sleeve, reading, Desk, letters, links, photo upload, Save, the leave dialog, mute, Kiro purple, My Disks search, sort, rename and delete, the focus ring, reduced motion and 320px width.
+- Bugs found:
+  - The Desk has no link back to My Disks.
+  - A removed-item message stays after Save.
+  - The status is silent on a reloaded saved Desk.
+  - The editor's "SAVED" chip contradicts "Unsaved changes".
+  - The preview reads "NOT SAVED YET" while loading.
+  - "red plastic" wording for tomato.
+  - "Its 0 items" grammar.
+- Still needs a person: VoiceOver, real contrast on textured surfaces, 200% zoom.
+
+**Who did what:**
+- You started SAM Local and Vite in your own terminals.
+- Kiro started Docker, MinIO and DynamoDB Local, fixed the `-sharedDb` mistake, and ran the browser check. Understanding not confirmed.
+- Check yourself: (1) Why did the Lambda not see the table without `-sharedDb`? (2) Name one bug a browser check can find that jsdom tests cannot.
+
+---
+
+## 2026-11-29 - Phase 4: Kiro Edition becomes the Kiro purple plastic, and a constant-name mute button
+
+**Covers:** phase-4-desk-experience, tasks 23.1-23.4 and 24.1-24.4 (completes top-level task 24; task 23.5 browser check still in progress)
+
+**What was built:**
+- Kiro Edition replaced Ghost Edition: the official Kiro ghost SVG (`frontend/src/assets/kiro-ghost.svg`), a die-cut sticker, sparkles, a "KIRO EDITION" label line, a lavender sleeve with a stamp, and an edition chip on the Sleeve, Desk and My Disks.
+- Then, by your decision, the separate Edition choice was removed. The six plastics are tomato, blue, mustard, black, green and Kiro purple (`#8F46FF`, replacing grape). Picking Kiro purple is what makes a disk Kiro Edition.
+- The mute button now always reads "Mute sounds" and uses `aria-pressed` and a visible pressed style for its state. DeskBar and the other screens share one `MuteButton`.
+
+**Concepts explained:**
+- **Derived state instead of stored state:** the edition is computed from the plastic (`plastic === 'kiro'`) instead of being saved as its own field. There is nothing to keep in sync, and no new backend field was needed.
+- **Backward compatibility in the translation table:** Kiro purple is written to the backend as `pumpkin`. Any stored colors containing the old `ghost-white` marker still read back as Kiro purple, so older disks keep working.
+- **Toggle button pattern:** a button whose name stays the same while `aria-pressed` says on or off. Screen readers announce "Mute sounds, toggle button, pressed", and the visible label matches the accessible name.
+
+**Decisions:**
+- Simplify to one choice (your call): fewer controls, less code, and Kiro purple still gets the full Kiro artwork.
+- Constant mute name (delegated to Kiro): avoids the label and the state both changing at once.
+- The Magic Patterns Disk Editor frame still shows an Edition control. The app no longer follows that part. Updating the frame is up to you.
+
+**Challenges:** Tasks 24.2 and 24.3 ran in parallel. 24.3 saw 3 failing editor tests while 24.2 was still changing that file. After both finished, typecheck, all 377 tests and the build passed.
+
+**Takeaways:**
+- One change in design intent touched the requirements, design, tasks, steering and code, which is why each spec file was edited first and validated.
+- Not checked in a browser yet: the Kiro purple swatch and the new mute button.
+
+**Who did what:**
+- You chose to make Kiro purple the Kiro Edition and had Magic Patterns create the Kiro art.
+- Kiro updated the spec and steering and implemented the change. Understanding not confirmed.
+- Check yourself: (1) Why is deriving the edition from the plastic simpler than storing it? (2) Why does the mute button keep the same name?
+
+---
+
 ## 2026-11-29 - Phase 4: Final checkpoint, all required tasks committed
 
 **Covers:** phase-4-desk-experience, task 22 (final checkpoint)

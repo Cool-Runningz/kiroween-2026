@@ -146,19 +146,42 @@ Turn VoiceOver on with Cmd+F5. Expected throughout: controls have clear names an
 
 ### 3.8 Rename and delete
 
-- [ ] Rename dialog and field are labelled and the new name is announced after saving
-- [ ] Delete confirmation names the disk and states it cannot be undone
-- [ ] The result is announced and focus lands somewhere sensible afterwards
+- [x] Rename dialog and field are labelled and the new name is announced after saving (automation: accessibility tree and live-region text; not VoiceOver)
+- [x] Delete confirmation names the disk and states it cannot be undone (automation: alertdialog "Throw away <name>?", "deleted for good")
+- [x] The result is announced and focus lands somewhere sensible afterwards (automation: live region "<name> was deleted.", focus moved to the next card's Edit link, Rename returned focus to the Rename button)
 
 ### 3.9 Mute
 
-- [ ] The mute control announces its name and on or off state, and updates when toggled
+- [x] The mute control announces its name and on or off state, and updates when toggled (automation: name stays "Mute sounds", `aria-pressed` toggles on Desk and Fill step; VoiceOver wording not checked)
 - [ ] The setting persists after reload
 
 ## 4. Results
 
-- [ ] All failures are written down below with the surface, the step and what happened.
+- [x] All failures are written down below with the surface, the step and what happened.
 
 Failures and notes:
 
-(none recorded yet)
+Task 23.5 browser smoke check (automated, chrome-devtools MCP, local stack with DynamoDB Local `-sharedDb` and MinIO). No screenshots saved. No tokens or signed URLs recorded.
+
+Passed by automation:
+- Look step: six plastics (tomato, blue, mustard, black, green, Kiro purple), no Edition group. Picking Kiro purple renames the live preview to "Floppy disk: <name>, Kiro Edition". The created Kiro purple disk shows the "KIRO EDITION" chip on the Sleeve, the Desk and My Disks.
+- My Disks: search filters, Date and Name sorts differ in order, Rename (empty name shows an alert and keeps the dialog, success is announced, focus returns to Rename), Delete (alertdialog, "Keep it" has initial focus, "Delete forever" removes the card, announces it, focus moves to the next card's Edit link).
+- Fill step: add letter, item list updates, Remove, Save ("Saved").
+- Mute: name stays "Mute sounds" and `aria-pressed` toggles on the Desk and the Fill step. Persistence after reload not checked.
+- Focus ring on the Desk, 7 stops (Mute, Save, Add photos, Remove photo, Open photo, Edit letter, plus the heading): every stop has a 3px solid mustard outline (offset 3px) plus a 2px ink box-shadow. Both are visible on the cream button faces and on felt. Real contrast not measured.
+- Reduced motion: with `prefers-reduced-motion: reduce` emulated, the Sleeve has no `.rise` element and no element has a running animation. The CRT reading screen has no `.blink` element and no running animation. Without the emulation the Sleeve has one running `rise` animation, so the check can detect it.
+- 320px (viewport emulation; Chrome's window minimum is 500): no horizontal scroll (`scrollWidth` 320, `clientWidth` 320) on the Sleeve, CRT, Desk and the editor Fill step.
+- Console: no errors or warnings on the pages visited, apart from one unidentified 404 logged once when opening the CRT screen (probably `/favicon.ico`; not confirmed).
+
+Failures and defects found:
+1. Editor Fill step: after Save, the live region still shows "Letter removed. Recipients still see the last saved version until you save." next to "Saved". Expected: the stale message clears on Save. Likely `frontend/src/components/FillStep.tsx` or `AddNotices.tsx`/`useRemoveItem.ts`.
+2. Desk has no way back to My Disks (no link other than "Skip to content"). The Look and editor steps have "← My disks". Expected: a link or button on the Desk. Likely `frontend/src/screens/Desk.tsx` or `DeskBar.tsx`.
+3. A reloaded saved Desk shows an empty status (no "Saved"), while a freshly created, never-saved disk shows "May have unsaved changes". The clean state is silent. Decide whether that is intended.
+4. Editor preview chip reads "SAVED" while the separate status says "Unsaved changes" after adding a letter. The preview chip only reflects the look, so it contradicts the item state.
+5. Editor preview chip reads "NOT SAVED YET" and the preview name is empty while an existing disk is loading. Brief, but a screen reader can hear it.
+6. Sleeve description says "red plastic" for tomato but "Kiro purple plastic" for Kiro. Copy inconsistency (lowercase "red" for tomato). Likely `frontend/src/lib/diskOptions.ts`.
+7. Delete dialog copy for an empty disk reads "Its 0 items are deleted for good." Minor grammar. Likely `frontend/src/components/DeleteDialog.tsx`.
+
+Tool notes (not app bugs): the MCP `fill` tool with an empty value clears the DOM input without a React change event, so the My Disks search stayed filtered until a real keystroke. Meta+A does not select all in this tool.
+
+Still needs a person: contrast on textured surfaces (1.1), VoiceOver for all of section 3 (real announcements and reading order), 200% zoom and reflow, real S3, and the unchecked boxes above.

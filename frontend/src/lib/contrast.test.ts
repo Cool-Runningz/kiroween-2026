@@ -49,6 +49,9 @@ rows.push(
   { name: "phos on CRT bg", fg: tok("phos"), alpha: 1, bg: tok("crt-bg"), min: AA },
   { name: "amber #ffb52e on CRT bg", fg: "#ffb52e", alpha: 1, bg: tok("crt-bg"), min: AA },
   { name: "ink on mustard (button text)", fg: ink, alpha: 1, bg: tok("mustard"), min: AA },
+  { name: "edition chip white on Kiro purple #8F46FF", fg: "#ffffff", alpha: 1, bg: "#8F46FF", min: AA },
+  { name: "edition chip ink on lavender sleeve #efe3ff (sleeve label)", fg: ink, alpha: 0.8, bg: "#efe3ff", min: AA },
+  { name: "paper/90 on felt (Desk From line)", fg: paper, alpha: 0.9, bg: surfaces.felt, min: AA },
   { name: "paper on felt (button text)", fg: paper, alpha: 1, bg: surfaces.felt, min: AA },
   // Focus ring: mustard outline (non-text, 3:1) on dark surfaces, ink halo on light ones.
   ...Object.entries(surfaces).map(([s, bg]) => ({ name: `focus ring mustard on ${s}`, fg: tok("mustard"), alpha: 1, bg, min: UI })),

@@ -18,9 +18,17 @@ Before building or changing any UI, read `docs/design/README.md`.
 - Phosphor green (`phos`) is for the CRT screen only. Photos, letters and tags are never tinted green.
 - Fonts have jobs: Fraunces for headlines and buttons, Caveat for disk labels, photo captions and short notes only, Courier Prime for letter body text, IBM Plex Mono for small system labels, VT323 on the CRT screen only. Never set a paragraph in Caveat.
 - Buttons are flat, square-cornered, with a hard offset shadow. No gradients on UI chrome.
-- Avoid: rounded SaaS cards, dashboard layouts, Windows 95 chrome, purple gradients, emoji as icons (the Ghost Edition sticker is the one exception).
+- Avoid: rounded SaaS cards, dashboard layouts, Windows 95 chrome, purple gradients, emoji as icons.
 - Slight rotation (about -6 to 6 degrees) on desk objects is part of the look. Remove rotation from anything that holds long text being read (opened letter modal rotation stays at 1 degree or less).
 - Copy is warm and plain. The sleeve button says "Open it". Do not use "Pull it out" or other physical verbs that read as innuendo.
+
+## Kiro Edition
+
+- The **Kiro Edition** is the Kiro purple plastic (`#8F46FF`), one of the six curated plastics (tomato, blue, mustard, black, green, kiro). The creator chooses it like any other colour; there is no separate edition control. Reference: `docs/design/reference/ghostArt.tsx`.
+- Choosing the Kiro purple plastic adds the treatment: a die-cut Kiro ghost sticker over the label corner, sparkles, an edition line on the label, a lavender printed sleeve with a stamp, and an edition chip.
+- Never tint the edition green. Green is for the CRT only (the CRT may print "KIRO EDITION").
+- The ghost is the official Kiro artwork: `docs/design/assets/kiro-ghost.svg` (20 x 24). Import that file in the app instead of copying path data.
+- Text on Kiro purple is white or cream, never ink (ink on `#8F46FF` fails AA).
 
 ## Scope decisions (MVP)
 
@@ -35,6 +43,8 @@ Before building or changing any UI, read `docs/design/README.md`.
 - Every Polaroid, letter and tag must be a real `button` or `a` with an accessible name. Decorative copies of the disk are `aria-hidden`.
 - Desk objects need a logical tab order (top to bottom, left to right), not DOM order based on absolute position.
 - The opened-item modal traps focus, closes on Esc, and returns focus to the object that opened it.
+- On cream paper (dialogs, the editor panel, shelf cards) use the ink focus ring: wrap the panel in `.on-paper` (`docs/design/tokens.css`). The default mustard ring is 1.9:1 on paper and fails 3:1.
+- White text on tomato (`#d8452a`) is 4.4:1, below AA for 12px text. On paper panels use `DialogBtn` (`#a8321c`, 6.7:1) and `#a8321c` for error text. See `docs/design/components.md`.
 - Save status, capacity warnings and upload errors are announced in live regions (`role="status"` or `role="alert"`).
 - Text over the felt, walnut and slate surfaces must meet WCAG 2.2 AA. Check the small mono labels that use reduced opacity before shipping.
 - Every motion (sleeve rise, disk slide, cursor blink) has a `prefers-reduced-motion` version, and the sleeve screen offers "Skip the intro".

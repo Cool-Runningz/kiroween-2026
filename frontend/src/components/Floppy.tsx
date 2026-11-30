@@ -1,5 +1,6 @@
 import { useId } from "react";
-import { truncateLabel, type CuratedLabelStyle } from "../lib/diskOptions";
+import { truncateLabel, type CuratedLabelStyle, type Edition } from "../lib/diskOptions";
+import { SPARKLE, StickerArt, editionName, editionPlastic } from "./editionArt";
 
 interface FloppyProps {
   color?: string;
@@ -9,8 +10,8 @@ interface FloppyProps {
   labelStyle?: CuratedLabelStyle;
   /** CSS font-family for the label text. Overrides `labelStyle`. */
   font?: string;
-  /** Draws the Ghost Edition mark on the label. */
-  ghost?: boolean;
+  /** Kiro Edition: Kiro purple plastic, die-cut ghost sticker, sparkles and a label line. */
+  edition?: Edition;
   /** Hides this copy from assistive tech (use when text beside it already names the disk). */
   decorative?: boolean;
   className?: string;
@@ -39,7 +40,7 @@ export default function Floppy({
   subtitle = "",
   labelStyle = "handwritten",
   font,
-  ghost = false,
+  edition = "none",
   decorative = false,
   className = "",
   size = 240,
@@ -49,7 +50,7 @@ export default function Floppy({
   const name = [title, subtitle].filter((s) => s.length > 0).join(", ");
   const a11y = decorative
     ? ({ "aria-hidden": true } as const)
-    : ({ role: "img", "aria-label": `Floppy disk: ${name}${ghost ? ", Ghost Edition" : ""}` } as const);
+    : ({ role: "img", "aria-label": `Floppy disk: ${name}${edition !== "none" ? `, ${editionName(edition)}` : ""}` } as const);
   return (
     <svg viewBox="0 0 206 204" width={size} height={size * (204 / 206)} className={className} {...a11y}>
       <defs>
@@ -59,7 +60,14 @@ export default function Floppy({
           <stop offset="1" stopColor="#aab0b8" />
         </linearGradient>
       </defs>
-      <path d={BODY} fill={color} stroke="rgba(0,0,0,.25)" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d={BODY} fill={editionPlastic(edition, color)} stroke="rgba(0,0,0,.25)" strokeWidth="1.5" strokeLinejoin="round" />
+      {edition !== "none" && (
+        <g fill="#fff" aria-hidden="true">
+          <path d={SPARKLE} transform="translate(30 30) scale(1.5)" />
+          <path d={SPARKLE} transform="translate(41 76) scale(1)" />
+          <path d={SPARKLE} transform="translate(187 44) scale(.9)" />
+        </g>
+      )}
       {/* write-protect notch */}
       <rect x="168" y="168" width="14" height="14" rx="2" fill="#111" fillOpacity=".55" />
       {/* shutter */}
@@ -68,6 +76,11 @@ export default function Floppy({
       {/* label */}
       <rect x="26" y="96" width="152" height="92" rx="3" fill={LABEL_PAPER} stroke="rgba(0,0,0,.12)" strokeWidth="1" />
       <rect x="26" y="96" width="152" height="18" fill={INK} fillOpacity=".9" />
+      {edition !== "none" && (
+        <text x="34" y="108" fontSize="9" letterSpacing="1.6" fill="#f6ecd9" fontFamily="'IBM Plex Mono', ui-monospace, monospace">
+          {editionName(edition).toUpperCase()}
+        </text>
+      )}
       <text x="34" y="139" fontSize="21" fontWeight="700" fill={INK} fontFamily={family}>
         {truncateLabel(title, TITLE_MAX)}
       </text>
@@ -75,13 +88,10 @@ export default function Floppy({
         {truncateLabel(subtitle, SUBTITLE_MAX)}
       </text>
       <line x1="34" y1="175" x2="150" y2="175" stroke={INK} strokeOpacity=".35" />
-      {ghost && (
-        <path
-          d="M150 168 v-14 a8 8 0 0 1 16 0 v14 l-3 -3 l-2.5 3 l-2.5 -3 l-2.5 3 l-2.5 -3 z"
-          fill="#fff"
-          stroke={INK}
-          strokeWidth="1.2"
-        />
+      {edition !== "none" && (
+        <g transform="rotate(8 157 79)">
+          <StickerArt edition={edition} x={128} y={50} size={58} />
+        </g>
       )}
     </svg>
   );

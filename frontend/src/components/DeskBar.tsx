@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { MuteButton } from "./MuteToggle";
 
 export type DeskSaveState = "clean" | "unknown" | "unsaved" | "saving" | "saved";
 
@@ -64,17 +65,7 @@ export default function DeskBar({
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {addSlot}
-        {/* Name states the current state and aria-pressed carries "muted". The name stays
-            the same word for both on/off pairs so a screen reader does not hear it twice. */}
-        <button
-          type="button"
-          aria-pressed={muted}
-          onClick={onToggleMute}
-          className="min-h-8 font-mono text-xs uppercase tracking-widest underline underline-offset-4"
-        >
-          <span aria-hidden="true">♪ </span>
-          {muted ? "Sound muted" : "Sound on"}
-        </button>
+        <MuteButton muted={muted} onToggle={onToggleMute} />
         <span role="status" aria-live="polite" aria-atomic="true" className="flex min-w-[9rem] items-center gap-2 font-mono text-xs uppercase tracking-widest">
           {saveState === "unsaved" && <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#a8321c]" />}
           {saveState === "saved" && <span aria-hidden="true">✓</span>}

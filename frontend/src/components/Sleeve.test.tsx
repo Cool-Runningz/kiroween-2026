@@ -18,7 +18,7 @@ function stubMotion(reduce: boolean) {
   }));
 }
 
-const disk = { color: "#d8452a", title: "SUMMER_24", subtitle: "for Maya", labelStyle: "typed" as const, ghost: true };
+const disk = { color: "#d8452a", title: "SUMMER_24", subtitle: "for Maya", labelStyle: "typed" as const, edition: "kiro" as const };
 
 describe("Sleeve", () => {
   it("renders the empty variant with no disk", () => {

@@ -1,13 +1,14 @@
 import Floppy from "./Floppy";
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
-import type { CuratedLabelStyle } from "../lib/diskOptions";
+import { EDITIONS, StickerArt } from "./editionArt";
+import type { CuratedLabelStyle, Edition } from "../lib/diskOptions";
 
 export interface SleeveDisk {
   color: string;
   title: string;
   subtitle?: string;
   labelStyle?: CuratedLabelStyle;
-  ghost?: boolean;
+  edition?: Edition;
 }
 
 interface SleeveProps {
@@ -24,6 +25,7 @@ interface SleeveProps {
  */
 export default function Sleeve({ disk }: SleeveProps) {
   const reduced = usePrefersReducedMotion();
+  const ed: Edition = disk?.edition ?? "none";
   return (
     <div aria-hidden="true" className="relative aspect-[460/250] w-full max-w-[460px]">
       {disk && (
@@ -40,18 +42,29 @@ export default function Sleeve({ disk }: SleeveProps) {
               title={disk.title}
               subtitle={disk.subtitle}
               labelStyle={disk.labelStyle}
-              ghost={disk.ghost}
+              edition={disk.edition}
             />
           </div>
         </div>
       )}
       <div
-        className="absolute inset-x-0 bottom-0 flex h-[68%] items-end justify-center bg-kraft pb-[4%] shadow-[0_24px_36px_rgba(0,0,0,.45)]"
-        style={{ clipPath: "polygon(0 22%, 18% 22%, 24% 0, 76% 0, 82% 22%, 100% 22%, 100% 100%, 0 100%)" }}
+        className={`absolute inset-x-0 bottom-0 flex h-[68%] items-end pb-[4%] shadow-[0_24px_36px_rgba(0,0,0,.45)] ${ed === "none" ? "justify-center bg-kraft" : "justify-start pl-[7%]"}`}
+        style={{
+          ...(ed === "none" ? {} : { background: EDITIONS[ed].sleeve }),
+          clipPath: "polygon(0 22%, 18% 22%, 24% 0, 76% 0, 82% 22%, 100% 22%, 100% 100%, 0 100%)",
+        }}
       >
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink/70">
-          {disk ? "Handle with care · 3½\"" : "Nothing in here"}
+        <p className={`font-mono text-xs uppercase tracking-[0.25em] ${ed === "none" ? "text-ink/70" : "text-ink/80"}`}>
+          {!disk ? "Nothing in here" : ed === "none" ? "Handle with care · 3½\"" : `${EDITIONS[ed].name} · Handle with care`}
         </p>
+        {ed !== "none" && (
+          <div
+            className="absolute bottom-[8%] right-[7%] flex aspect-[56/68] w-[12%] items-center justify-center border-[3px] border-dashed border-white"
+            style={{ background: EDITIONS[ed].stampBg, transform: "rotate(5deg)" }}
+          >
+            <StickerArt edition={ed} size={50} className="h-auto w-4/5" />
+          </div>
+        )}
       </div>
     </div>
   );

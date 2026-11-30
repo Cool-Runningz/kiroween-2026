@@ -156,7 +156,7 @@ Rules that apply to every task:
     - Port from the live reference. Decorative disk and sleeve `aria-hidden`, rise animation guarded by reduced motion (disk already risen when set). Minimum text size 12px.
     - _Requirements: 3.5, 3.7, 15.1_
   - [x] 9.12 Port `DeskBar`
-    - Port the thin cream bar with no clock. Include a "Skip to content" target, slots for Add, Save, status and a mute `button` with `aria-pressed` (state wired in task 18).
+    - Port the thin cream bar with no clock. Include a "Skip to content" target, slots for Add, Save, status and a mute `button` with `aria-pressed` (state wired in task 18). Mute wording is superseded by Requirement 14.3: constant name "Mute sounds" with `aria-pressed` and a visible pressed style (updated in task 23.4).
     - _Requirements: 1.3, 14.3_
 
 - [x] 10. Sleeve, CRT reading screen and read-only Desk
@@ -272,17 +272,17 @@ Rules that apply to every task:
     - Create `lib/soundEngine.ts`: Web Audio synthesis (no files, no dependency) with four triggers (open, reading, upload complete, save success), lazy `AudioContext` created only by `init()`, mute preference read from `localStorage` (`floppygram:muted`, a boolean) before anything plays, `setMuted` stopping sounds at once, and every play wrapped so failures are silent.
     - _Requirements: 14.1, 14.4, 14.5, 14.6, 14.8_
   - [x] 18.2 Wire sound and the mute control
-    - Call `init()` only from "Open it" and "Skip the intro", staying muted when "Play sounds" is cleared. Wire the `DeskBar` mute `button` (`aria-pressed`, name states the current state) and a mute control on the Sleeve screen. Trigger the four sounds at their moments, each with a visible and live-region signal that does not depend on sound.
+    - Call `init()` only from "Open it" and "Skip the intro", staying muted when "Play sounds" is cleared. Wire the `DeskBar` mute `button` (constant name "Mute sounds" with `aria-pressed`, per Requirement 14.3; the earlier "name states the current state" wording is superseded, see task 23.4) and a mute control on the Sleeve screen. Trigger the four sounds at their moments, each with a visible and live-region signal that does not depend on sound.
     - _Requirements: 3.6, 14.1, 14.2, 14.3, 14.7_
   - [ ]* 18.3 Write tests for the sound engine
     - No `AudioContext` before the gesture, muted when the checkbox is cleared, mute persists and applies immediately, a failing audio call produces no error UI.
     - _Requirements: 14.1, 14.2, 14.4, 14.6, 14.8_
 
-- [ ] 19. Guided tour (OPTIONAL, first item to cut, no change to other requirements)
-  - [ ]* 19.1 Build the guided tour
+- [ ] 19. Guided tour (DEFERRED to a later phase by user decision; OPTIONAL, not built in Phase 4, see Requirement 18)
+  - [ ]* 19.1 Build the guided tour (DEFERRED)
     - Create `screens/GuidedTour.tsx` from the Guided Tour frame `wX8xFHXZ12gubaxcbYnfKU`, read-only. "Guided tour" control on the Desk, one item at a time, Previous and Next (disabled at the ends), "N of M" counter, Left and Right arrows with a correctly-dependent effect, Esc or "Back to the desk", polite announcement per item, same item order as the Desk, no animation under reduced motion. Include an axe test.
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5_
-  - [ ]* 19.2 Write keyboard tests for the tour
+  - [ ]* 19.2 Write keyboard tests for the tour (DEFERRED)
     - Arrow keys, Esc, focus on open and close, disabled ends.
     - _Requirements: 18.2, 21.2_
 
@@ -315,9 +315,55 @@ Rules that apply to every task:
   - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Confirm no backend or `template.yaml` file changed (`git status`). Ask the user to run `docs/a11y-manual-checklist.md` in a browser (contrast, 320 px, VoiceOver) and report results. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 
+- [ ] 23. Follow-up: Kiro Edition and mute control
+  - [x] 23.1 Port Kiro Edition artwork and replace Ghost wording
+    - Copy `docs/design/assets/kiro-ghost.svg` into `frontend/src/assets/` and import it from there (do not copy path data). Port `EDITIONS`, `StickerArt`, `EditionChip` and `SPARKLE` from `docs/design/reference/ghostArt.tsx`. Add the `edition` prop to `Floppy` and to `Sleeve` (lavender printed sleeve with stamp).
+    - Update `frontend/src/lib/diskOptions.ts`: choosing Kiro writes `colors = ["ghost-white"]`, and any `colors` array containing `ghost-white` (including disks made as Ghost Edition) reads as Kiro. Remove Ghost wording, helpers and props from app code and tests.
+    - Text on Kiro purple is white or cream, never ink.
+    - Finish with `npm run typecheck`, `npm test` and an axe check on any screen touched.
+    - _Requirements: 8.15, 16.3, 16.8, 16.9, 5.15_
+  - [x] 23.2 Look step Edition radio group (superseded by 24.2: the Edition radio group is removed)
+    - Replace the Ghost checkbox in `DiskEditor.tsx` with a `role="radiogroup"` Edition group (Standard, Kiro Edition) with arrow-key navigation. While Kiro is selected, disable the plastic swatches, show the live `Floppy` in Kiro purple with sticker, sparkles and "KIRO EDITION" label line, and explain in plain words that the edition sets the color.
+    - Update the Look step tests and axe check. Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 8.2, 8.14, 8.16_
+  - [x] 23.3 Edition chip and treatment on Sleeve, Desk and My Disks
+    - Sleeve screen: lavender printed sleeve, stamp and `EditionChip`, with the edition name in the screen's accessible description. Desk: `EditionChip` under the "From <creator>" line, and optional fixed "KIRO EDITION" phrase on the CRT. My Disks cards: ghost sticker and `EditionChip`. Include the edition name in the Disk's accessible name wherever it is not `aria-hidden`.
+    - Add tests for the accessible names and an axe check on each of the three screens. Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 3.10, 5.12, 5.14, 5.15, 9.17_
+  - [x] 23.4 Mute control wording and pressed state
+    - In `DeskBar` and `MuteToggle` use the constant accessible name "Mute sounds" with `aria-pressed` reflecting the muted state, plus a visible pressed style that does not rely on color alone. Update the existing tests that assert a changing name, and keep the sound-engine behavior unchanged.
+    - Finish with `npm run typecheck`, `npm test` and an axe check on the Sleeve and Desk.
+    - _Requirements: 14.3_
+  - [x] 23.5 Browser smoke check with chrome-devtools MCP
+    - Start the local stack per `README.md` (DynamoDB Local, MinIO, SAM Local, Vite). The developer starts long-running processes; do not run watchers in the foreground. Using the `chrome-devtools` MCP, check: create a disk, the first-disk notice, sleeve, reading and desk, add a letter, add a link, upload a photo, Save, rename and delete, mute, Kiro Edition (Look step, Sleeve, Desk, My Disks), reduced motion (emulated), and a 320 px viewport with no horizontal scroll.
+    - Record in `docs/build-journal.md` what was verified and what was not (for example screen-reader use and real contrast measurements), and any defects found. Do not paste tokens or signed URLs into the record.
+    - _Requirements: 15.1, 20.4, 21.5, 3.10, 5.14, 9.17, 14.3_
+  - [-] 23.6 Checkpoint - typecheck, tests, build, journal and commit
+    - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Add a short build-journal note for this follow-up.
+    - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs, `node_modules`, or build output). Confirm `backend/` and `template.yaml` are unchanged. Then commit.
+
+- [x] 24. Follow-up: Kiro purple is the Kiro Edition
+  - [x] 24.1 Kiro plastic in diskOptions
+    - In `frontend/src/lib/diskOptions.ts`, replace `grape` with `kiro` in `CURATED_COLORS` (Kiro purple `#8F46FF`), map `kiro` to the backend word `pumpkin`, and read any stored `colors` array containing `ghost-white` as `kiro` (backward compatibility). Derive the edition from the plastic (`plastic === 'kiro'`); remove the `buildColors` edition parameter or make it derived. No backend change.
+    - Update the `diskOptions` tests: kiro round trip through `pumpkin`, `ghost-white` reads as kiro, no stored edition.
+    - Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 8.4, 8.15, 5.12_
+  - [x] 24.2 Look step without an Edition radio group
+    - In `DiskEditor.tsx`, remove the Edition radio group and the disabled-swatch behavior. Show six swatches, with the kiro swatch named "Kiro purple". Choosing it turns on the Kiro treatment (ghost sticker, sparkles, "KIRO EDITION" label line) on the live `Floppy`. Keep `RadioGroup` disabled support only if another caller still uses it.
+    - Update the Look step tests and axe check. Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 8.2, 8.14, 8.16_
+  - [x] 24.3 Derive the edition at every call site
+    - In `Floppy`, `Sleeve`, `Desk`, `MyDisks`, `SleeveScreen` and `CrtReadingScreen`, derive the edition from the plastic instead of a stored or passed-in edition. Describe the plastic as "Kiro purple" in accessible names, and include "Kiro Edition" wherever the disk is not `aria-hidden`.
+    - Update the tests for accessible names, and the contrast pairings (white or cream text on `#8F46FF`). Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 3.10, 5.12, 5.14, 5.15, 9.17, 8.16_
+  - [x] 24.4 Checkpoint - typecheck, tests and build
+    - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
+
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP. Task 19 (guided tour) is optional and is the first thing to cut.
+- Tasks marked with `*` are optional and can be skipped for a faster MVP. Task 19 (guided tour) is deferred to a later phase and is not built in Phase 4.
+- Task 23 is a follow-up that replaces Ghost Edition with Kiro Edition and aligns the mute control with Requirement 14.3.
+- Task 24 simplifies Kiro Edition: the Kiro purple plastic is the edition, with no separate Edition choice. It supersedes the Edition radio group in task 23.2.
 - Task 7 is a user action: the creator desk and Ghost Edition designs are made in Magic Patterns before any desk code is written.
 - Each property test covers one design property and lives in its own file. There are no property tests beyond Properties 1 to 10.
 - Axe checks run in jsdom, which cannot judge color contrast. Contrast is covered by the unit test in 20.3 and the browser pass in 20.4.
@@ -379,7 +425,15 @@ Rules that apply to every task:
     { "id": 48, "tasks": ["20.2", "20.4"] },
     { "id": 49, "tasks": ["20.5"] },
     { "id": 50, "tasks": ["21.1", "21.2"] },
-    { "id": 51, "tasks": ["22"] }
+    { "id": 51, "tasks": ["22"] },
+    { "id": 52, "tasks": ["23.1"] },
+    { "id": 53, "tasks": ["23.2", "23.4"] },
+    { "id": 54, "tasks": ["23.3"] },
+    { "id": 55, "tasks": ["23.5"] },
+    { "id": 56, "tasks": ["23.6"] },
+    { "id": 57, "tasks": ["24.1"] },
+    { "id": 58, "tasks": ["24.2", "24.3"] },
+    { "id": 59, "tasks": ["24.4"] }
   ]
 }
 ```

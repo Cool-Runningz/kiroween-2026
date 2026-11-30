@@ -7,7 +7,7 @@ import Floppy from "../components/Floppy";
 import MuteToggle from "../components/MuteToggle";
 import { playReading } from "../lib/soundEngine";
 import Screen, { ScreenHeading } from "../components/Screen";
-import { isGhostEdition, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
+import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 import { NETWORK_ERROR } from "../lib/errorMessages";
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 import { routePaths } from "../router/routes";
@@ -120,7 +120,7 @@ export default function CrtReadingScreen({ diskId, onOpen }: CrtReadingScreenPro
               title={disk.name}
               subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
               labelStyle={labelStyleFromBackend(disk.labelStyle)}
-              ghost={isGhostEdition(disk.colors)}
+              edition={editionFromColors(disk.colors)}
             />
           </div>
         ) : null}
