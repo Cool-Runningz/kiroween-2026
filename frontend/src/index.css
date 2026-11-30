@@ -1,0 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=IBM+Plex+Mono:wght@400;500&family=VT323&display=swap');
+@import 'tailwindcss';
+
+/*
+ * Floppygram design tokens (Tailwind CSS v4), ported from docs/design/tokens.css.
+ * Accessibility edits: two-tone focus ring, ink ring on mustard, reduced-motion
+ * coverage for transitions and hover transforms, live font import.
+ */
+
+@theme {
+  --font-display: 'Fraunces', Georgia, serif;      /* headlines, buttons */
+  --font-hand: 'Caveat', cursive;                  /* disk labels, captions, short notes ONLY */
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace; /* small system labels */
+  --font-type: 'Courier Prime', 'Courier New', monospace; /* letter body text */
+  --font-crt: 'VT323', ui-monospace, monospace;    /* CRT screen ONLY */
+
+  --color-paper: #f6ecd9;
+  --color-paper-2: #efe1c6;
+  --color-kraft: #d9bf8c;
+  --color-ink: #2b2118;
+  --color-felt: #35574a;
+  --color-felt-dark: #284539;
+  --color-tomato: #d8452a;
+  --color-mustard: #e6a92b;
+  --color-beige: #e4d9bf;
+  --color-phos: #7dffa0;       /* CRT only */
+  --color-phos-dim: #3d9a5c;   /* CRT only */
+  --color-crt-bg: #07120b;
+}
+
+body { font-family: 'Fraunces', Georgia, serif; color: #2b2118; }
+
+/* Desk surfaces. Felt is the default. */
+.desk-felt {
+  background-color: #35574a;
+  background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px), radial-gradient(rgba(0,0,0,.08) 1px, transparent 1px);
+  background-size: 5px 5px, 7px 7px; background-position: 0 0, 2px 3px;
+}
+.desk-walnut {
+  background-color: #5a3b27;
+  background-image: repeating-linear-gradient(92deg, rgba(0,0,0,.10) 0 2px, transparent 2px 9px), repeating-linear-gradient(88deg, rgba(255,255,255,.04) 0 1px, transparent 1px 23px);
+}
+.desk-slate {
+  background-color: #2f3a4a;
+  background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+/* Paper */
+.paper-lines { background-image: repeating-linear-gradient(transparent 0 31px, rgba(60,90,160,.22) 31px 32px); }
+.tape { background: rgba(230,200,120,.7); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+
+/* CRT */
+.scan { position: relative; }
+.scan::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,0) 0 2px, rgba(0,0,0,.2) 2px 3px); }
+.glow { text-shadow: 0 0 6px rgba(125,255,160,.55); }
+.glow-amber { text-shadow: 0 0 6px rgba(255,181,46,.55); }
+
+/* Motion */
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes rise { from { transform: translateY(70px); } to { transform: translateY(0); } }
+.rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .blink, .rise { animation: none; }
+  /* Hover/focus transforms (hover:-translate-y-1, hover:scale-[1.03], ...) become instant changes. */
+  *, ::before, ::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Focus: two-tone ring so it is visible on paper and on felt.
+ * 3px mustard outline (contrast against felt) plus a 2px ink halo hugging the control
+ * (contrast against paper, where mustard alone is about 1.8:1).
+ */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-mustard);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--color-ink);
+}
+
+/* On mustard surfaces the mustard outline would vanish, so the outline turns ink. */
+:where(.bg-mustard, [data-tone="mustard"]) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible,
+:where(button, a, input, select, textarea, summary, [tabindex]):where(.bg-mustard, [data-tone="mustard"]):focus-visible {
+  outline-color: var(--color-ink);
+  box-shadow: none;
+}

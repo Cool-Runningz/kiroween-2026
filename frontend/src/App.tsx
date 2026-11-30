@@ -1,12 +1,5 @@
-import HealthCheck from "./components/HealthCheck";
-import DisksDevTestPage from "./dev/DisksDevTestPage";
+import Router from "./router/Router";
 
 export default function App() {
-  return (
-    <main>
-      <h1>Floppygram</h1>
-      <HealthCheck />
-      {import.meta.env.DEV && <DisksDevTestPage />}
-    </main>
-  );
+  return <Router />;
 }

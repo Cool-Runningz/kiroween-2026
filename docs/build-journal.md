@@ -4,6 +4,75 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: App shell, token handling and the Landing screen
+
+**Covers:** phase-4-desk-experience, tasks 2.1, 2.3, 2.5 and 2.6 (completes top-level task 2; optional tests 2.2 and 2.4 not yet written)
+
+**What was built:**
+- `lib/tokenStorage.ts` and `store/tokenSlice.ts`: read the management token from the URL fragment (`#t=...`), remove it from the address bar, and keep it in `sessionStorage` (or `localStorage` if the creator chooses "remember").
+- `lib/errorMessages.ts`: one place that turns a backend error `code` into the app's own wording.
+- An in-house router (`router/`), a `Screen` wrapper (one `h1`, `main`, document title, focus on navigation), a skip link and a live region. The old dev test page now lives at `/dev`, development builds only.
+- The Landing screen, ported from the Magic Patterns Landing frame, with `Btn`, `Floppy`, `Polaroid`, `Crt` and `Sticky` components.
+
+**Concepts explained:**
+- **URL fragment:** the part after `#`. The browser never sends it to a server, so a token there does not reach server logs. It can still show in browser history, so the app removes it with `history.replaceState` after reading it.
+- **`sessionStorage` vs `localStorage`:** the first is cleared when the tab closes, the second persists. Defaulting to the first is safer on a shared computer.
+- **Error-code mapping:** the backend returns a stable `code` string. The frontend shows its own text for each code and never shows the backend's message, so wording stays consistent and nothing the user typed is echoed back.
+
+**Decisions:**
+- Router without a library: five routes did not justify a new dependency.
+- A token from a link replaces a remembered token, so a stale one cannot win. This was the sub-agent's judgment call.
+- The Landing collage uses small static SVG scenes instead of the sample photos, which were external URLs. The SVGs were drawn by Kiro, not taken from Magic Patterns, so swap them if you prefer.
+
+**Challenges:** None hit. Contrast was calculated by hand only; real checks come in task 20.
+
+**Takeaways:**
+- Secrets in storage and URLs get one module so they are easy to audit.
+- Not checked in a browser yet: how the Landing screen looks.
+
+**Who did what:**
+- You approved the design and tasks, including the router and token decisions.
+- Kiro implemented all four tasks. Understanding not confirmed.
+- Check yourself: (1) Why is a token in the `#` fragment less exposed than one in the path? (2) Why does the app show its own error text and not the backend's?
+
+---
+
+## 2026-11-29 - Phase 4: Tailwind v4, design tokens and a font-loading bug
+
+**Covers:** phase-4-desk-experience, tasks 1.1-1.3 (completes top-level task 1)
+
+**What was built:**
+- Added `tailwindcss` and `@tailwindcss/vite` and `fast-check` (dev), registered the Tailwind plugin in `frontend/vite.config.ts`, and removed the unused `react-rnd`.
+- Created `frontend/src/index.css` from `docs/design/tokens.css`, imported from `main.tsx`.
+- Changed the focus ring to a 3px mustard outline plus a 2px ink halo, and made reduced motion switch off transitions and animations globally.
+
+**Concepts explained:**
+- **Tailwind v4 as a Vite plugin:** Tailwind scans your source files for class names such as `text-tomato` and generates only the CSS that is used. In v4 the theme lives in CSS (`@theme`) instead of a JavaScript config file. The frontend equivalent of this is a build step, so a dev server started before the plugin was added serves CSS without the utility classes.
+- **Design tokens:** named values (colors, fonts) defined once in `@theme` so components use `bg-felt` instead of a hex code. Changing the token changes every use.
+- **CSS `@import` order:** the browser ignores an `@import url(...)` that comes after other rules, so the font stylesheet must be first in the file.
+- **Two-tone focus ring:** one color cannot be seen on every surface. Mustard was about 1.8:1 on paper by my hand calculation, so an ink halo is added for light surfaces.
+
+**Decisions:**
+- Kept the Google Fonts `@import` (no extra packages) over self-hosting with `@fontsource`.
+- Removed `react-rnd` because the MVP has no window manager.
+- Reduced motion zeroes all transition and animation durations, not only the blink and rise keyframes.
+
+**Challenges:**
+- Task 1.3 found that no web fonts loaded. The cause: `@import 'tailwindcss'` sat before the fonts `@import`, so the browser ignored the fonts import and the build warned about it. Moving the fonts import to the top fixed it.
+- The dev server already on port 5173 served CSS without Tailwind utilities, probably because it started before Tailwind was added. It needs a restart. The check ran on a temporary second server instead.
+
+**Takeaways:**
+- Browser checks catch what a passing build does not, such as fonts not loading.
+- Restart the dev server after adding a Vite plugin.
+- Not yet verified: the ink focus ring on mustard surfaces, reduced-motion behavior, and contrast.
+
+**Who did what:**
+- You approved the dependencies, the font option and the reduced-motion approach through the spec.
+- Kiro implemented all three tasks. Understanding not confirmed.
+- Check yourself: (1) Why must the fonts `@import` come first in `index.css`? (2) Why does the focus ring have two colors?
+
+---
+
 ## 2026-11-29 - Phase 3: Local verification summary and what is still unverified
 
 **Covers:** phase-3-file-uploads, task 18.1 (summarizes tasks 1.2-1.4, 15.4 and 17)

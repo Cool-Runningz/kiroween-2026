@@ -1,0 +1,479 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add dependencies and the Vite plugin": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082314
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004091762
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004153538
+      }
+    ],
+    "1.2 Create `frontend/src/index.css` from the design tokens with the accessibility edits": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082349
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004158205
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004195999
+      }
+    ],
+    "1.3 Verify the toolchain": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082454
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004198553
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004355608
+      }
+    ],
+    "2.1 Token storage and token slice": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082488
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004373843
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004469269
+      }
+    ],
+    "2.3 Single error-code-to-message map": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082523
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004374316
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004468624
+      }
+    ],
+    "2.5 Router, shell and shared primitives": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082558
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004471966
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004599836
+      }
+    ],
+    "2.6 Landing screen": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082589
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004600560
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004735785
+      }
+    ],
+    "3. Checkpoint - shell milestone and commit": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082628
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004754907
+      }
+    ],
+    "4.1 Disk options translation table": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082663
+      }
+    ],
+    "4.2 Port `Btn`, `Field`, `Floppy` and `Sticky`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082696
+      }
+    ],
+    "4.3 Disks slice and My Disks list": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082732
+      }
+    ],
+    "5.1 Client-side validation module": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082764
+      }
+    ],
+    "5.3 Look step screen": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082794
+      }
+    ],
+    "5.4 First-disk token notice": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082825
+      }
+    ],
+    "6. Checkpoint - My Disks and Look step milestone, and commit": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082855
+      }
+    ],
+    "7. Checkpoint - Magic Patterns brief for the creator desk (user action)": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082888
+      }
+    ],
+    "8.1 Read the new designs, read-only": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082921
+      }
+    ],
+    "8.2 Update the snapshot and the reuse notes": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082953
+      }
+    ],
+    "9.1 Pure libraries": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004082986
+      }
+    ],
+    "9.8 Port `Capacity`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083023
+      }
+    ],
+    "9.9 Port `Polaroid`, `Letter` and `Tag` with separate controls": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083054
+      }
+    ],
+    "9.10 Port `Crt`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083089
+      }
+    ],
+    "9.11 Port `Sleeve`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083137
+      }
+    ],
+    "9.12 Port `DeskBar`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083165
+      }
+    ],
+    "10.1 Files slice, UI slice and dirty tracking": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083200
+      }
+    ],
+    "10.2 Sleeve screen": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083230
+      }
+    ],
+    "10.3 CRT reading screen": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083265
+      }
+    ],
+    "10.4 Desk screen (read-only)": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083297
+      }
+    ],
+    "10.5 Wire the disk flow into the router": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083330
+      }
+    ],
+    "11. Checkpoint - Desk milestone and commit": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083363
+      }
+    ],
+    "12.1 Modal shell": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083396
+      }
+    ],
+    "12.3 Item modal": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083429
+      }
+    ],
+    "12.4 Add letter and add link": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083456
+      }
+    ],
+    "12.5 Edit and remove": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083488
+      }
+    ],
+    "12.6 Stale-write guard": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083528
+      }
+    ],
+    "13.1 Upload state machine": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083559
+      }
+    ],
+    "13.3 Upload controller and `UploadRow`": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083588
+      }
+    ],
+    "13.4 Add photos on the Desk": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083621
+      }
+    ],
+    "14. Checkpoint - content editing milestone": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083654
+      }
+    ],
+    "15.1 Save button and status": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083683
+      }
+    ],
+    "15.2 Leave guard": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083719
+      }
+    ],
+    "15.3 Rename and delete on My Disks": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083752
+      }
+    ],
+    "15.4 Fill step in the Disk Editor": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083779
+      }
+    ],
+    "16.1 Capacity announcements and disabled adds": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083813
+      }
+    ],
+    "16.2 Error notices beside controls": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083844
+      }
+    ],
+    "17. Checkpoint - editing, saving and messaging milestone, and commit": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083871
+      }
+    ],
+    "18.1 Sound engine": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083904
+      }
+    ],
+    "18.2 Wire sound and the mute control": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083939
+      }
+    ],
+    "20.1 Reduced-motion sweep": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004083971
+      }
+    ],
+    "20.2 Focus, order and single-control sweep": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084005
+      }
+    ],
+    "20.3 Contrast check as a unit test": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084045
+      }
+    ],
+    "20.4 Manual checklists": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084081
+      }
+    ],
+    "21.1 README update": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084114
+      }
+    ],
+    "21.2 Build journal": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084154
+      }
+    ],
+    "22. Final checkpoint - full verification and commit": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004084192
+      }
+    ],
+    "1. Tailwind v4, design tokens and dependencies": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004355692
+      }
+    ],
+    "2. App shell, routing and token handling": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004735833
+      }
+    ]
+  }
+}
