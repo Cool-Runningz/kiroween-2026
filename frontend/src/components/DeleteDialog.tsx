@@ -94,9 +94,6 @@ export default function DeleteDialog({ disk, onClose, onDeleted }: DeleteDialogP
     void run(1);
   };
 
-  const count = disk.activeItemCount;
-  const items = count === undefined ? "Everything on it" : `Its ${count} ${count === 1 ? "item" : "items"}`;
-
   const status = phase.kind === "deleting" ? (phase.waiting ? "Still deleting" : "Deleting") : "";
 
   return (
@@ -111,7 +108,7 @@ export default function DeleteDialog({ disk, onClose, onDeleted }: DeleteDialogP
       <h2 id={headingId} className="font-display text-4xl font-extrabold leading-none">
         Throw away {disk.name}?
       </h2>
-      <p className="mt-3 text-lg leading-snug">{items} {count === undefined ? "is" : count === 1 ? "is" : "are"} deleted for good.</p>
+      <p className="mt-3 text-lg leading-snug">Everything on it is deleted for good.</p>
       <p
         ref={statusRef}
         role="status"

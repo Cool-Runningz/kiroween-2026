@@ -1174,6 +1174,97 @@
         "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796063070494
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063106161
+      }
+    ],
+    "23. Follow-up: Kiro Edition and mute control": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063106213
+      }
+    ],
+    "25.1 Port the Rename dialog and Private link notice": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063205712
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063326758
+      }
+    ],
+    "25.2 Quieter Kiro Edition": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063205815
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063325781
+      }
+    ],
+    "25.3 Desk and editor status fixes": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063328262
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063535210
+      }
+    ],
+    "25.4 Copy fixes": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063329265
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063535437
+      }
+    ],
+    "25.5 Contrast for primary buttons on paper and tomato surfaces": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063330140
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063535320
+      }
+    ],
+    "25.6 Browser re-check of the changed spots": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063535901
+      },
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063771199
+      }
+    ],
+    "25.7 Checkpoint - typecheck, tests, build, journal and commit": [
+      {
+        "executionId": "a0c89de7-4bc0-4370-9a7d-458df3d16968",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796063779886
       }
     ]
   }

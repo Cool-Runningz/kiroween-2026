@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { updateDisk, type PublicDisk } from "../api/disks";
 import { messageFor, NETWORK_ERROR } from "../lib/errorMessages";
@@ -6,8 +6,7 @@ import { isDiskStale, noteStaleWrite } from "../lib/staleGuard";
 import { DISK_NAME_MAX, validateDiskName } from "../lib/validation";
 import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
-import Btn from "./Btn";
-import Field from "./Field";
+import DialogBtn from "./DialogBtn";
 import ModalShell from "./ModalShell";
 
 export interface RenameDialogProps {
@@ -18,11 +17,16 @@ export interface RenameDialogProps {
 }
 
 /**
- * Rename a disk from My Disks. Not in the Magic Patterns frames, so it reuses ModalShell, Field and Btn.
+ * Rename a disk from My Disks. Markup and copy from the Rename dialog frame (Magic Patterns fANcbUPe6YcGLD3frhG51o).
  * Writes only the working values (`updateDisk`); recipients see the name after the next Save.
  */
 export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogProps) {
-  const headingId = useId();
+  const uid = useId();
+  const headingId = `${uid}-title`;
+  const fieldId = `${uid}-field`;
+  const hintId = `${uid}-hint`;
+  const errorId = `${uid}-error`;
+  const inputRef = useRef<HTMLInputElement>(null);
   const token = useStore((s) => s.managementToken);
   const [name, setName] = useState(disk.name);
   const [fieldError, setFieldError] = useState<string | undefined>();
@@ -36,7 +40,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
     const checked = validateDiskName(name);
     if (!checked.ok) {
       setFieldError(checked.message);
-      document.querySelector<HTMLElement>("[data-rename-field]")?.focus();
+      inputRef.current?.focus();
       return;
     }
     setFieldError(undefined);
@@ -68,36 +72,71 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
     }
   };
 
+  const tooLong = name.length > DISK_NAME_MAX;
+
   return (
-    <ModalShell labelledBy={headingId} onClose={busy ? () => {} : onClose} widthClass="w-[min(92vw,480px)]">
+    <ModalShell
+      labelledBy={headingId}
+      onClose={busy ? () => {} : onClose}
+      widthClass="w-[min(92vw,480px)]"
+      rotate={-1}
+      initialFocusRef={inputRef}
+    >
       <form onSubmit={submit} noValidate>
-        <h2 id={headingId} className="font-display text-4xl font-extrabold leading-none">
-          Rename this disk
+        <h2 id={headingId} className="break-words font-display text-4xl font-extrabold leading-none">
+          Rename {disk.name}
         </h2>
-        <div className="mt-6">
-          <Field
-            label="Disk name"
-            hint={`1 to ${DISK_NAME_MAX} characters. Recipients see the new name after you save.`}
-            autoComplete="off"
+        <div className="mt-7">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor={fieldId} className="font-mono text-xs uppercase tracking-widest">
+              Disk name
+            </label>
+            <span
+              aria-hidden
+              className={`font-mono text-xs tracking-widest ${tooLong ? "font-medium text-[#a8321c]" : "text-ink/80"}`}
+            >
+              {name.length} / {DISK_NAME_MAX}
+            </span>
+          </div>
+          <input
+            ref={inputRef}
+            id={fieldId}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            error={fieldError}
-            data-rename-field=""
+            readOnly={busy}
             required
+            aria-invalid={fieldError ? true : undefined}
+            aria-describedby={fieldError ? `${hintId} ${errorId}` : hintId}
+            autoComplete="off"
+            spellCheck={false}
+            className={`mt-1 w-full border-b-2 bg-transparent py-1 font-display text-2xl ${fieldError ? "border-[#a8321c]" : "border-ink"}`}
           />
+          {fieldError ? (
+            <p id={errorId} role="alert" className="mt-2 text-sm font-medium text-[#a8321c]">
+              {fieldError}
+            </p>
+          ) : null}
+          <p id={hintId} className="mt-2 text-sm leading-snug text-ink/80">
+            Recipients see the new name after you save the disk.
+          </p>
         </div>
+        {busy ? (
+          <p role="status" className="mt-4 font-mono text-xs uppercase tracking-widest">
+            Saving the new name…
+          </p>
+        ) : null}
         {formError ? (
-          <p role="alert" className="mt-4 border-l-4 border-tomato bg-tomato/10 px-3 py-2 text-sm">
+          <p role="alert" className="mt-4 border-l-4 border-[#a8321c] bg-[#a8321c]/10 px-3 py-2 text-sm">
             {formError}
           </p>
         ) : null}
         <div className="mt-7 flex flex-wrap justify-end gap-3">
-          <Btn variant="ghost" onClick={onClose} disabled={busy}>
+          <DialogBtn variant="ghost" onClick={onClose} disabled={busy}>
             Cancel
-          </Btn>
-          <Btn type="submit" variant="primary" disabled={busy}>
+          </DialogBtn>
+          <DialogBtn type="submit" variant="primary" disabled={busy}>
             {busy ? "Renaming…" : "Rename"}
-          </Btn>
+          </DialogBtn>
         </div>
       </form>
     </ModalShell>

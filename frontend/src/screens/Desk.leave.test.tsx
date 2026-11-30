@@ -83,6 +83,19 @@ describe("leave guard", () => {
     expect(unload()).toBe(false);
   });
 
+  it("the My disks link leaves a clean desk, and asks first when dirty", async () => {
+    const user = userEvent.setup({ delay: null });
+    useStore.getState().markDirty("d1");
+    render(<Desk diskId="d1" />);
+    await ready();
+    const link = screen.getByRole("link", { name: /My disks/ });
+    link.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByRole("alertdialog", { name: "Leave this disk?" });
+    expect(window.location.pathname).toBe("/disks/d1");
+    await user.click(screen.getByRole("button", { name: "Leave without saving" }));
+    expect(window.location.pathname).toBe("/disks");
+  });
   it("asks when dirty, defaults to Keep editing, has no axe violations, and Esc stays", async () => {
     const user = userEvent.setup({ delay: null });
     useStore.getState().markDirty("d1");

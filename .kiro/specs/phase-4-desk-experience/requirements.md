@@ -48,8 +48,8 @@ Several choices belong to the user, not to this document. They are listed with o
 - **Design_Tokens**: The colors, fonts, desk surfaces and motion defined in `docs/design/tokens.css`.
 - **Mute_Preference**: The creator's persistent sound on/off choice.
 - **Sound_Engine**: The Desk_App module that plays sound effects and honors the Mute_Preference.
-- **Kiro_Edition**: The one special Disk edition. It replaces the earlier Ghost Edition. A Disk is a Kiro_Edition Disk exactly when its plastic is Kiro purple (`#8F46FF`), one of the six curated plastics; there is no separate Edition choice. Choosing that plastic turns on the Kiro treatment: the die-cut Kiro ghost sticker over the label corner, sparkles, a "KIRO EDITION" label line, a lavender printed sleeve with a stamp, and an edition chip. The ghost is the official artwork file `docs/design/assets/kiro-ghost.svg`. Any other plastic gives a plain Disk.
-- **Edition_Chip**: The small labelled badge (ghost mark plus "KIRO EDITION") shown for a Kiro_Edition Disk, defined in `docs/design/reference/ghostArt.tsx`.
+- **Kiro_Edition**: The one special Disk edition. It replaces the earlier Ghost Edition. A Disk is a Kiro_Edition Disk exactly when its plastic is Kiro purple (`#8F46FF`), one of the six curated plastics; there is no separate Edition choice. Choosing that plastic turns on the Kiro treatment: the die-cut Kiro ghost sticker over the label corner, sparkles, a "KIRO EDITION" label line, and a lavender printed sleeve with a stamp. There is no edition chip, no spare sticker beside the Desk disk and no CRT edition line (user decision, Conflicts and Findings 19). The ghost is the official artwork file `docs/design/assets/kiro-ghost.svg`. Any other plastic gives a plain Disk.
+- **Edition_Chip** (removed): The small badge that earlier drafts showed on the Sleeve_Screen, Desk and My Disks. It is no longer shown anywhere (see Conflicts and Findings 19). The term stays only so that older references resolve.
 
 ## Requirements
 
@@ -67,6 +67,7 @@ Several choices belong to the user, not to this document. They are listed with o
 6. WHEN the browser Back button is used, THE Desk_App SHALL return to the previous screen without losing Unsaved_Changes silently (see Requirement 12).
 7. THE Desk_App SHALL support direct entry by URL to My Disks and to a specific Disk's Desk (route shape pending Open Decision 1).
 8. THE Desk_App SHALL remove the Phase 1 to 3 dev test page from the creator-facing build while leaving it available under `import.meta.env.DEV` for development.
+9. THE Desk SHALL provide a visible, keyboard-reachable link or button back to My Disks (subject to the leave guard of Requirement 12.7).
 
 ### Requirement 2: Management token handling
 
@@ -99,7 +100,7 @@ Several choices belong to the user, not to this document. They are listed with o
 7. THE Sleeve_Screen SHALL render the decorative disk and sleeve artwork with `aria-hidden="true"` and give the screen one accessible description of the disk by name.
 8. THE Sleeve_Screen SHALL use creator-appropriate headline copy that names the disk, and not the recipient-phrased headline "<creator> sent you something." (pending Open Decision 2 for any "preview as recipient" framing).
 9. THE Sleeve_Screen SHALL use only warm, plain wording and not "Pull it out" or other physical verbs that read as innuendo.
-10. WHERE the Disk is a Kiro_Edition Disk, THE Sleeve_Screen SHALL show a lavender printed sleeve with a stamp and an Edition_Chip, and SHALL include the edition name in the screen's accessible description of the disk.
+10. WHERE the Disk is a Kiro_Edition Disk, THE Sleeve_Screen SHALL show a lavender printed sleeve with a stamp and NO Edition_Chip, and SHALL include the edition name in the screen's accessible description of the disk.
 
 ### Requirement 4: CRT and floppy-drive system moments
 
@@ -136,8 +137,9 @@ Several choices belong to the user, not to this document. They are listed with o
 11. WHEN the Disk has the maximum 100 active items, THE Desk SHALL remain usable and keep tab order correct.
 12. THE Desk_App SHALL show the Disk using the curated color and label style chosen in the Look step (a Kiro purple plastic shows the Kiro treatment) (storage resolved in Open Decision 8).
 13. THE Desk_App SHALL show photo Desk_Objects from the Preview_URL supplied with each photo, with `object-cover` cropping and the file name as the caption in the Caveat font.
-14. WHERE the Disk is a Kiro_Edition Disk, THE Desk SHALL show an Edition_Chip under the "From <creator>" line, and THE CRT MAY print "KIRO EDITION" as a fixed system phrase.
+14. WHERE the Disk is a Kiro_Edition Disk, THE Desk SHALL show the Disk with its ghost sticker, sparkles and label line only, and SHALL NOT show an Edition_Chip, a spare sticker beside the Disk, or a "KIRO EDITION" line on the CRT.
 15. THE Desk_App SHALL include the edition name in the accessible name of the Disk on every screen where the Disk is not `aria-hidden`.
+16. WHEN a saved Disk is loaded and nothing has changed in this session, THE Desk SHALL show "Saved <date>" from `savedAt`, or "Never saved" when `savedAt` is absent, and SHALL NOT show a blank status.
 
 ### Requirement 6: Desk objects are accessible controls
 
@@ -192,6 +194,8 @@ Several choices belong to the user, not to this document. They are listed with o
 14. THE Desk_App SHALL NOT disable any plastic color swatch, and WHEN the creator chooses the Kiro purple swatch, THE Desk_App SHALL show the live Disk in Kiro purple (`#8F46FF`) with the ghost sticker, sparkles and "KIRO EDITION" label line.
 15. THE Desk_App SHALL write the Kiro purple plastic to the Backend as the color word `pumpkin` (the word formerly used for Grape), SHALL read any Disk whose stored `colors` array contains `ghost-white`, including Disks created as Ghost Edition earlier, as Kiro purple, and SHALL derive Kiro_Edition from the plastic without storing it separately (Open Decision 8).
 16. THE Desk_App SHALL set text on the Kiro purple plastic in white or cream and SHALL NOT set ink-colored text on Kiro purple.
+17. WHILE an existing Disk is loading, THE Disk Editor preview SHALL show a loading state and SHALL NOT show placeholder text such as "NOT SAVED YET" or an empty name.
+18. THE Desk_App SHALL describe each plastic in accessible text (Sleeve_Screen, Desk, My Disks, Disk name) with the same name as its swatch, for example "Tomato plastic" and "Kiro purple plastic", and never with a colour word such as "red".
 
 ### Requirement 9: My Disks management
 
@@ -206,7 +210,7 @@ Several choices belong to the user, not to this document. They are listed with o
 5. WHEN the creator activates "Edit" on a Disk, THE Desk_App SHALL open that Disk via the Sleeve_Screen.
 6. WHEN the creator activates "Rename", THE Desk_App SHALL open a dialog with the current name, validate 1 to 50 characters, and call `updateDisk` with the other three fields unchanged.
 7. WHEN a rename succeeds, THE Desk_App SHALL announce the result and say that the new name reaches recipients after Save.
-8. WHEN the creator activates "Delete", THE Desk_App SHALL open a `role="alertdialog"` that names the Disk, says its items are deleted for good, and offers "Keep it" (default focus) and "Delete forever".
+8. WHEN the creator activates "Delete", THE Desk_App SHALL open a `role="alertdialog"` that names the Disk, says everything on it is deleted for good (wording that reads correctly for 0, 1 or many items), and offers "Keep it" (default focus) and "Delete forever".
 9. WHEN the creator confirms deletion, THE Desk_App SHALL call `deleteDisk` and remove the card on success, announce the result, and move focus to the next card or to "New disk".
 10. IF `deleteDisk` returns 409 `OPERATION_IN_PROGRESS`, THEN THE Desk_App SHALL keep the dialog open in a "Still deleting" state, show that a delete is in progress, and call `deleteDisk` again after the number of seconds in Retry_After, up to a bounded number of attempts, then offer a manual "Try again" button.
 11. IF `deleteDisk` returns 404 `NOT_FOUND` after a delete was started, THEN THE Desk_App SHALL treat the Disk as deleted.
@@ -215,7 +219,7 @@ Several choices belong to the user, not to this document. They are listed with o
 14. THE Desk_App SHALL show a line explaining the access model stated in Requirement 2.3.
 15. WHILE `listDisks` is loading, THE Desk_App SHALL show a loading state announced through a `role="status"` Live_Region.
 16. THE Desk_App SHALL display Disk counts and sizes exactly as returned by the Backend and SHALL NOT call the file listing for every Disk to compute them.
-17. WHERE a Disk is a Kiro_Edition Disk, THE Desk_App SHALL show its edition on that Disk's shelf entry as the ghost sticker and an Edition_Chip, and SHALL include the edition name in the Disk's accessible name.
+17. WHERE a Disk is a Kiro_Edition Disk, THE Desk_App SHALL show its edition on that Disk's shelf entry through the Disk art only (no Edition_Chip), and SHALL include the edition name in the Disk's accessible name.
 
 ### Requirement 10: Editing contents (add, edit, remove)
 
@@ -282,6 +286,8 @@ Several choices belong to the user, not to this document. They are listed with o
 12. THE Desk_App SHALL require confirmation through a dialog before every destructive action: deleting a Disk (Requirement 9.8) and leaving with Unsaved_Changes (criterion 7).
 13. THE Desk_App SHALL satisfy criteria 5 to 8 under every option in Open Decision 3, including its choice of how Unsaved_Changes are detected after a reload.
 14. THE Desk_App SHALL carry out the Save through one request and never call the Backend to publish individual files.
+15. WHEN the creator starts the next action or Save succeeds, THE Desk_App SHALL clear earlier live messages such as "Letter removed…" so a stale message is not shown or re-announced.
+16. THE Disk Editor preview SHALL show exactly one save state at a time, consistent with the Unsaved_Changes indicator (never "SAVED" while "Unsaved changes" is shown).
 
 ### Requirement 13: Capacity and error messaging
 
@@ -334,6 +340,7 @@ Several choices belong to the user, not to this document. They are listed with o
 4. THE Desk_App SHALL show a visible 3px mustard focus ring on every interactive control with an offset that keeps it visible on every surface.
 5. THE Desk_App SHALL make every touch or pointer target in the editing, upload and My Disks controls at least 24 by 24 CSS pixels, and 44 pixels tall where mobile layouts are in scope (pending Open Decision 10).
 6. THE Desk_App SHALL NOT convey any state by color alone.
+7. THE Desk_App SHALL set text on a primary button on cream paper in white on `#a8321c` (6.7:1), not on tomato `#d8452a` (white on tomato is 4.4:1 and fails AA at 12px), and SHALL show an ink (`#2b2118`) focus ring on controls inside `.on-paper` panels (the mustard ring is 1.9:1 on paper). Reference: `docs/design/reference/dialogs.tsx` and `docs/design/tokens.css`.
 
 ### Requirement 16: Design-language conformance
 
@@ -454,7 +461,7 @@ Findings that constrain this: (a) `PublicDisk` returns draft values only, so the
 | Option | Description | Tradeoffs |
 |---|---|---|
 | A. Session-only tracking. A `dirty` flag per Disk set on any successful write this session, cleared on Save. | Simple. | After a reload the app cannot tell if there are unsaved changes, so it must either assume none or assume "possibly". |
-| B. Same as A, but on load after a reload show "May have unsaved changes" when `savedAt` is absent or any write could have occurred (unknown) and ask the creator to Save. | Honest about uncertainty. | Slightly noisy; one extra sentence of copy. |
+| B. Same as A, but on load after a reload show "Never saved" when `savedAt` is absent, and "Saved <date>" otherwise, rather than asserting that nothing has changed. | Honest about uncertainty. | Slightly noisy; one extra sentence of copy. |
 | C. Persist a per-Disk `dirty` flag in `localStorage` (no content, just a boolean and generation). | Survives reload on the same browser. | Another storage use; lost on a different browser. |
 | D. Backend change: return a `hasUnsavedChanges` boolean or published values. | Accurate everywhere. | Backend and test change; not allowed without approval. |
 
@@ -557,3 +564,4 @@ Recommendation: C. It costs no requests while the page is hidden and covers the 
 16. **Contrast changes accepted.** The user accepts any change to the approved design's colors or opacities as long as WCAG 2.2 AA is met (Requirement 15.2 and 15.3). Each change is recorded in the build journal.
 17. **Kiro Edition replaces Ghost Edition.** The edition rules come from `.kiro/steering/design-language.md`, `docs/design/screens.md`, `docs/design/components.md` and `docs/design/reference/ghostArt.tsx`. Storage is resolved in Open Decision 8 with no Backend change.
 18. **Kiro Edition simplified (user decision).** There is no separate Edition choice. The six curated plastics are Tomato, Blue, Mustard, Black, Green and Kiro purple (`#8F46FF`, replacing Grape), and choosing Kiro purple IS the Kiro Edition and turns on its treatment. The Magic Patterns Disk Editor frame's Edition control is not used; the user may update the frame separately.
+19. **Quieter Kiro Edition and dialog frames (user decision).** The Kiro Edition keeps the ghost sticker, sparkles, "KIRO EDITION" label line and lavender printed sleeve on the disk itself; the edition chip (Sleeve screen, Desk, My Disks), the spare sticker beside the Desk disk and the CRT "KIRO EDITION" line are removed. The Disk's accessible name keeps "Kiro Edition". The Rename dialog (frame `fANcbUPe6YcGLD3frhG51o`) and Private link notice (frame `uzN5hc4P7oBABa4gD5tzSv`) are now designed; Conflicts item 5 no longer applies to the rename flow. Seven browser-check bugs (task 23.5) are covered by Requirements 1.9, 5.16, 8.17, 8.18, 9.8, 12.15 and 12.16.

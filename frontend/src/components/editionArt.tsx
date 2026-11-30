@@ -9,8 +9,6 @@ export const EDITIONS = {
   kiro: {
     name: "Kiro Edition",
     plastic: "#8F46FF",
-    chipBg: "#8F46FF",
-    chipText: "#ffffff",
     sleeve: "#efe3ff",
     stampBg: "#8F46FF",
   },
@@ -61,17 +59,3 @@ export function StickerArt({ size = 64, x, y, className }: StickerProps) {
 
 /** A four-point sparkle, centred on 0,0. */
 export const SPARKLE = "M0 -5 Q0 0 5 0 Q0 0 0 5 Q0 0 -5 0 Q0 0 0 -5 Z";
-
-export function EditionChip({ edition, className = "" }: { edition: Edition; className?: string }) {
-  if (edition === "none") return null;
-  const e = EDITIONS[edition];
-  return (
-    <span
-      className={`inline-flex items-center gap-2 py-1 pl-2 pr-3 font-mono text-xs uppercase tracking-widest ${className}`}
-      style={{ background: e.chipBg, color: e.chipText }}
-    >
-      <StickerArt edition={edition} size={24} />
-      {e.name}
-    </span>
-  );
-}

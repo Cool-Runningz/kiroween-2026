@@ -20,8 +20,11 @@ const NOT_FOUND_TEXT = messageFor("NOT_FOUND");
  * stale-disk message is left to the banner so it is not announced twice. Each notice is its own live
  * region (alert, or polite status for "still finishing"), so it is announced once.
  */
-export default function AddNotices({ className = "" }: { className?: string }) {
+export default function AddNotices({ className = "", clearKey = 0 }: { className?: string; clearKey?: number }) {
   const [items, setItems] = useState<Item[]>([]);
+
+  // A new action or a successful Save makes earlier notices stale.
+  useEffect(() => setItems([]), [clearKey]);
 
   useEffect(() => {
     let next = 0;

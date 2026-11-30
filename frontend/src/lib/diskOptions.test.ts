@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BACKEND_COLORS,
   BACKEND_LABEL_STYLES,
+  COLOR_LABELS,
   CURATED_COLORS,
   CURATED_LABEL_STYLES,
   buildColors,
@@ -50,6 +51,10 @@ describe("diskOptions", () => {
     expect(editionFromColors(["ocean-blue"])).toBe("none");
     expect(editionFromColors([])).toBe("none");
     for (const c of CURATED_COLORS) expect(buildColors(c)).not.toContain("ghost-white");
+  });
+
+  it("names plastics by their swatch names", () => {
+    expect(CURATED_COLORS.map((c) => COLOR_LABELS[c])).toEqual(["Tomato", "Blue", "Mustard", "Black", "Green", "Kiro purple"]);
   });
 
   it("falls back for unknown stored values", () => {

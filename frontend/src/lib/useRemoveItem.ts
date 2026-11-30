@@ -40,6 +40,7 @@ export function useRemoveItem({ diskId, ordered, announce, refreshDisk, onRemove
         return;
       }
       setItemError(null);
+      announce(""); // an earlier message is stale once the next action starts
       removingRef.current.add(fileId);
       try {
         await removeFile(diskId, fileId, t);

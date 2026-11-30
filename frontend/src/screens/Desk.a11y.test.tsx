@@ -283,13 +283,12 @@ describe("Item modal", () => {
 });
 
 describe("Desk Kiro Edition", () => {
-  it("shows From <creator>, the chip and KIRO EDITION on the CRT, with the spare sticker hidden", async () => {
-    const { container } = setup(1);
+  it("shows From <creator> with no chip, no CRT edition line and no spare sticker", async () => {
+    setup(1);
     await ready();
     expect(screen.getByText("From Maya")).toBeTruthy();
-    expect(screen.getByText("Kiro Edition", { selector: "span" })).toBeTruthy();
-    expect(screen.getByText("KIRO EDITION", { selector: "p" })).toBeTruthy();
-    expect(container.querySelectorAll("aside svg[aria-hidden='true']").length).toBeGreaterThan(2);
+    expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
+    expect(screen.queryByText("KIRO EDITION", { selector: "p" })).toBeNull();
   });
 
   it("shows no edition treatment for a standard disk", async () => {

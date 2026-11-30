@@ -185,3 +185,18 @@ Failures and defects found:
 Tool notes (not app bugs): the MCP `fill` tool with an empty value clears the DOM input without a React change event, so the My Disks search stayed filtered until a real keystroke. Meta+A does not select all in this tool.
 
 Still needs a person: contrast on textured surfaces (1.1), VoiceOver for all of section 3 (real announcements and reading order), 200% zoom and reflow, real S3, and the unchecked boxes above.
+
+Task 25.6 browser re-check of the changed spots (automated, chrome-devtools MCP, local stack). No screenshots saved. No tokens or signed URLs recorded.
+
+Passed by automation:
+- Desk: "← My disks" link goes to My Disks with no unsaved changes; with an unsaved removal it opens the "Leave this disk?" alertdialog (Keep editing has initial focus).
+- Save status: after Save the Desk shows "Saved"; a reloaded saved Desk shows "Saved Nov 30, 2026"; a never-saved disk shows "Never saved".
+- Stale messages: "Letter removed…" clears after Save on both the Desk and the editor Fill step.
+- Editor: chip and status agree ("Unsaved changes" after an edit, "Saved" after Save). On reload the chip showed "Loading…" and then "Saved <date>"; "Not saved yet" with an empty name was never seen (MutationObserver log).
+- Copy: Sleeve says "Tomato plastic"; delete dialog says "Everything on it is deleted for good."
+- Kiro Edition: no edition chip on the Sleeve, Desk or My Disks, no KIRO EDITION line on the CRT. The disk art still has the ghost sticker and a KIRO EDITION label line, and the accessible name still includes "Kiro Edition" (screen-reader-only text on My Disks). The Sleeve still prints "Kiro Edition · Handle with care" as plain text under the disk (looks like the printed sleeve stamp; confirm that is intended).
+- Rename dialog (heading "Rename <name>") and Private link notice (heading "Keep your private link."): 3 focus stops each have a 3px solid outline of rgb(43, 33, 24). Notice stops: heading, Copy edit link, Remember this browser checkbox, Continue to my disk. The notice was checked in an isolated browser context so existing disks were untouched.
+- Primary buttons: "Update look", "Rename" and "Continue to my disk" are rgb(168, 50, 28) with white text.
+- Console: no errors or warnings on the pages visited; one 404 during a Desk Save call was not identified (likely favicon).
+
+Notes: "Save disk" on the Desk and Fill step is ink (rgb(43, 33, 24)) with cream text, and "Delete forever" is also ink, not rgb(168, 50, 28). Both are AA. After Save on the Fill step, the earlier "Look updated…" live-region message stays beside "Saved".

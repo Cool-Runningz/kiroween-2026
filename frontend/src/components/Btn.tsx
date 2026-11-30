@@ -23,7 +23,7 @@ const base =
 
 const variants: Record<BtnVariant, string> = {
   primary:
-    "bg-tomato text-white shadow-[4px_4px_0_#2b2118] motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2b2118]",
+    "bg-[#a8321c] text-white shadow-[4px_4px_0_#2b2118] motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2b2118]",
   paper:
     "bg-paper text-ink shadow-[4px_4px_0_#e6a92b] motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[2px_2px_0_#e6a92b]",
   ghost: "border-2 border-current bg-transparent hover:bg-ink hover:text-paper",

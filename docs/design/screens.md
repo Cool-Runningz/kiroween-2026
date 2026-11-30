@@ -114,6 +114,24 @@ Shelf of disks, each with a paper caption card: item count and size, status, las
 - Delete dialog: `role="alertdialog"`, names the disk, says its items are deleted for good and the share link stops working, with "Keep it" (default focus) and "Delete forever". The backend also deletes the disk's S3 objects.
 - Data: `listDisks(token)`. Status comes from `sharingEnabled` and `savedAt`.
 
+### Rename dialog
+Opened from "Rename" on a My Disks card. Same paper panel as the delete dialog (about -1 degree, hard-shadow buttons). Headline "Rename <current disk name>". One field, "Disk name", prefilled, 1 to 50 characters, with a live "n / 50" count. Hint: "Recipients see the new name after you save the disk." Buttons: "Cancel" (ghost) and "Rename" (primary).
+- States (frame control `state`): default | empty | too-long | saving | server-error.
+- Validation appears under the field (`role="alert"`), the underline turns dark red, and Rename is disabled while the value is invalid. Empty or whitespace only: "Enter a name for the disk." Over 50: "Names can be up to 50 characters. This one is N." The input has no `maxlength`, so a pasted long name is shown and explained instead of silently cut.
+- Saving: the field is read-only, Cancel and Rename are disabled, Rename reads "Renaming...", and a status line announces it. Server error: a `role="alert"` line above the buttons, "Couldn't rename the disk. Check your connection and try again.", and Rename stays enabled for a retry.
+- Data: a rename writes only `name` in the draft. The published name changes on Save, which the hint says.
+- Modal rules: on open, focus the field and select its text. Esc and Cancel close it (not while saving). Focus returns to the card's Rename button.
+- **Open question:** `listDisks` returns the published `name`, so after a successful rename the card would still show the old name until the disk is saved. Either show the draft name on the card with a small "not saved yet" marker (this reverses decision 3 below for this one case), or tell the user in the dialog's success state. Decide before building My Disks.
+
+### First-disk private link notice
+Shown once, in the editor's paper panel, after the first disk is created (the response that includes `managementToken`). Based on the dashed "Your private edit link" box from the Send step.
+- Copy: "This link and this browser are the only way back to your disks. Anyone with the link can manage them, so keep it to yourself."
+- "Copy edit link" copies the management link. The link text is never shown on screen, in logs, or in a URL. States (frame control `state`): default | copied | copy-failed | remember-on. Copied: a polite status line, "Edit link copied to your clipboard." Failed: a `role="alert"` line and the button stays available for a retry.
+- "Remember this browser": checkbox, off by default. "Keeps you signed in on this computer. Leave it off on shared computers." When on, a status line reads "On for this browser."
+- "Continue to my disk" is the primary action and is always enabled.
+- Focus: when the notice appears, move focus to its heading (`tabIndex={-1}`). It is a `role="region"` labelled by the heading.
+- **Open questions:** (1) Because the link is never displayed, a failed copy has no manual fallback. Decide whether to offer one, for example downloading the link as a text file. (2) The product has no accounts, so "signed in" may read oddly. Consider "Keeps your disks on this computer". (3) What "remember" stores (for example the management token in `localStorage` versus `sessionStorage`) is the same unspecified item as gap 6 below.
+
 ### Mobile editor
 Single column at 390px. Top: a small disk and the capacity bar on the desk surface. Then the Look / Fill / Send step bar, the step content, and a fixed bottom bar with "Preview" and "Save disk". Reorder buttons, remove buttons and upload actions are at least 44px tall. Upload in-flight and failed states match the desktop editor, and Save shows "Waiting..." while uploads run.
 - Frame controls: `step`, `uploads`, `saveState`.

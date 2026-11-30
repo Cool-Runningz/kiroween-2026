@@ -4,6 +4,43 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: Dialog designs ported, browser-check bugs fixed, and a quieter Kiro Edition
+
+**Covers:** phase-4-desk-experience, tasks 25.1-25.6
+
+**What was built:**
+- The Rename dialog and the Private link notice, ported from the new Magic Patterns frames (`fANcbUPe6YcGLD3frhG51o`, `uzN5hc4P7oBABa4gD5tzSv`) and `docs/design/reference/dialogs.tsx`. Paper panels now get an ink focus ring through `.on-paper`.
+- Fixes from the browser check:
+  - a "← My disks" link on the Desk (it goes through the leave guard);
+  - old messages clear on the next action or Save;
+  - a reloaded Desk says "Saved <date>" or "Never saved";
+  - the editor preview and status agree, and the preview shows "Loading…" while a disk loads;
+  - "Tomato plastic" wording;
+  - "Everything on it is deleted for good."
+- The Kiro Edition is quieter. The chip, the spare sticker and the CRT line are gone. The disk art, the lavender sleeve and "Kiro Edition" in the accessible name stay.
+- Primary buttons are now `#a8321c` with white text.
+
+**Concepts explained:**
+- **Why a red can fail contrast:** white on tomato (`#d8452a`) is about 4.4:1, just under the 4.5:1 AA minimum for small text. The darker `#a8321c` gives about 6.7:1 and still reads as the same red family.
+- **One source for derived UI state:** the editor's preview chip and status text now both come from one `saveState`, so they cannot disagree.
+
+**Decisions:**
+- The Kiro Edition stays on the disk itself and is not repeated in every screen (your call).
+- A reloaded disk with no `savedAt` says "Never saved" instead of "May have unsaved changes", which is clearer and true.
+
+**Challenges:** None hit. The Magic Patterns agent's own notes flagged the button contrast problem, and the browser re-check confirmed the fixes (task 25.6).
+
+**Takeaways:**
+- Known minor leftover: the "Look updated…" message can stay next to "Saved" on the Fill step.
+- Still needs a person: VoiceOver, real contrast on textured surfaces, 200% zoom.
+
+**Who did what:**
+- You had Magic Patterns design the two dialogs and asked for a quieter Kiro Edition.
+- Kiro ported, fixed and re-checked in the browser. Understanding not confirmed.
+- Check yourself: (1) Why does `#a8321c` pass where `#d8452a` fails with white text? (2) Why derive the chip and the status from one value?
+
+---
+
 ## 2026-11-29 - Phase 4: First real browser check of the whole creator flow
 
 **Covers:** phase-4-desk-experience, task 23.5

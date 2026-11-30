@@ -49,6 +49,8 @@ beforeEach(() => {
       const path = new URL(url, "http://x").pathname;
       if (method === "GET" && path === "/disks/d1") return json(DISK);
       if (method === "GET" && path === "/disks/d1/files") return json({ files: FILES.filter((f) => !removed.includes(f.fileId)), pendingUploads: [] });
+      if (method === "PUT" && path === "/disks/d1") return json(DISK);
+      if (method === "POST" && path === "/disks/d1/save") return json({ ...DISK, publishedGeneration: 1, savedAt: "2026-02-01T00:00:00Z" });
       if (method === "DELETE" && path.startsWith("/disks/d1/files/")) {
         removed.push(path.split("/").pop()!);
         return new Response(null, { status: 204 });
@@ -111,6 +113,41 @@ describe("Disk Editor, Fill step", () => {
     await waitFor(() => expect(screen.getByRole("list", { name: "On the disk" }).contains(document.activeElement)).toBe(true));
   });
 
+  it("clears the removal message on Save, and the status and preview chip agree", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<Router />);
+    await openFill(user);
+    const remove = await screen.findByRole("button", { name: /^Remove letter/ });
+    remove.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByText(/Letter removed\./, { selector: "[role='status']" });
+    const fillStatus = () => screen.getAllByRole("status").find((e) => /Unsaved|Saved|Never/.test(e.textContent ?? ""))!;
+    expect(fillStatus().textContent).toContain("Unsaved changes");
+    expect(screen.getAllByText("Unsaved changes").length).toBe(2); // the preview chip and the Fill status
+    await user.click(screen.getByRole("button", { name: "Save disk" }));
+    await waitFor(() => expect(screen.queryByText(/Letter removed\./)).toBeNull());
+    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Saved$/).length).toBe(2));
+    expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
+  });
+  it("clears the Look-step notice on Save", async () => {
+    const user = userEvent.setup({ delay: null });
+    render(<Router />);
+    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await user.click(screen.getByRole("button", { name: "Update look" }));
+    await screen.findByText(/Look updated\./, { selector: "[role='status']" });
+    await user.click(screen.getByRole("tab", { name: /Fill/ }));
+    await screen.findByRole("heading", { name: "Fill it up." });
+    await user.click(screen.getByRole("button", { name: "Save disk" }));
+    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Saved$/).length).toBe(2));
+    expect(screen.queryByText(/Look updated\./)).toBeNull();
+  });
+  it("shows a loading state in the preview while an existing disk loads", async () => {
+    render(<Router />);
+    expect(screen.getAllByText("Loading…").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Not saved yet")).toBeNull();
+    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    expect(screen.getByText("Never saved")).toBeTruthy();
+  });
   it("opens the add letter dialog from the Fill step", async () => {
     const user = userEvent.setup({ delay: null });
     render(<Router />);

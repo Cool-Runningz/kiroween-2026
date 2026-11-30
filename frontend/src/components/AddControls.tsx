@@ -27,6 +27,8 @@ export interface AddControlsProps {
   hint?: string;
   /** Text colour class for the limits and notes, chosen for the surface behind. */
   textClassName?: string;
+  /** Change this to clear the notices beside the controls (a new action or a successful Save). */
+  clearNoticesKey?: number;
   onChooseFiles: (files: File[]) => void;
   onAddPhotos?: () => void;
   onAddLetter: () => void;
@@ -52,6 +54,7 @@ export default function AddControls({
   uploadNoteId,
   hint,
   textClassName = "text-paper",
+  clearNoticesKey,
   onChooseFiles,
   onAddPhotos,
   onAddLetter,
@@ -120,7 +123,7 @@ export default function AddControls({
       <p className={`mt-3 font-mono text-xs leading-5 ${textClassName}`}>{hint ? `${hint} ${LIMITS_TEXT}` : LIMITS_TEXT}</p>
       {uploadNote ? <p id={uploadNoteId} className={`mt-2 font-mono text-xs leading-5 ${textClassName}`}>{uploadNote}</p> : null}
       <LiveRegion visible className={`mt-2 font-mono text-xs leading-5 ${textClassName}`} message={itemLimitMessage} />
-      <AddNotices className="mt-2" />
+      <AddNotices className="mt-2" clearKey={clearNoticesKey} />
     </>
   );
 }

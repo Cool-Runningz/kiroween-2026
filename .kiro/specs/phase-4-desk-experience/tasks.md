@@ -315,7 +315,7 @@ Rules that apply to every task:
   - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Confirm no backend or `template.yaml` file changed (`git status`). Ask the user to run `docs/a11y-manual-checklist.md` in a browser (contrast, 320 px, VoiceOver) and report results. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 
-- [ ] 23. Follow-up: Kiro Edition and mute control
+- [x] 23. Follow-up: Kiro Edition and mute control
   - [x] 23.1 Port Kiro Edition artwork and replace Ghost wording
     - Copy `docs/design/assets/kiro-ghost.svg` into `frontend/src/assets/` and import it from there (do not copy path data). Port `EDITIONS`, `StickerArt`, `EditionChip` and `SPARKLE` from `docs/design/reference/ghostArt.tsx`. Add the `edition` prop to `Floppy` and to `Sleeve` (lavender printed sleeve with stamp).
     - Update `frontend/src/lib/diskOptions.ts`: choosing Kiro writes `colors = ["ghost-white"]`, and any `colors` array containing `ghost-white` (including disks made as Ghost Edition) reads as Kiro. Remove Ghost wording, helpers and props from app code and tests.
@@ -338,7 +338,7 @@ Rules that apply to every task:
     - Start the local stack per `README.md` (DynamoDB Local, MinIO, SAM Local, Vite). The developer starts long-running processes; do not run watchers in the foreground. Using the `chrome-devtools` MCP, check: create a disk, the first-disk notice, sleeve, reading and desk, add a letter, add a link, upload a photo, Save, rename and delete, mute, Kiro Edition (Look step, Sleeve, Desk, My Disks), reduced motion (emulated), and a 320 px viewport with no horizontal scroll.
     - Record in `docs/build-journal.md` what was verified and what was not (for example screen-reader use and real contrast measurements), and any defects found. Do not paste tokens or signed URLs into the record.
     - _Requirements: 15.1, 20.4, 21.5, 3.10, 5.14, 9.17, 14.3_
-  - [-] 23.6 Checkpoint - typecheck, tests, build, journal and commit
+  - [x] 23.6 Checkpoint - typecheck, tests, build, journal and commit
     - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Add a short build-journal note for this follow-up.
     - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs, `node_modules`, or build output). Confirm `backend/` and `template.yaml` are unchanged. Then commit.
 
@@ -358,6 +358,29 @@ Rules that apply to every task:
     - _Requirements: 3.10, 5.12, 5.14, 5.15, 9.17, 8.16_
   - [x] 24.4 Checkpoint - typecheck, tests and build
     - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 25. Follow-up: dialog designs, browser-check fixes and a quieter Kiro Edition
+  - [x] 25.1 Port the Rename dialog and Private link notice
+    - Port from frames `fANcbUPe6YcGLD3frhG51o` and `uzN5hc4P7oBABa4gD5tzSv` and `docs/design/reference/dialogs.tsx`. Use a `DialogBtn` or `Btn` variant with `#a8321c` and white text for primary buttons on paper, and add `.on-paper :focus-visible { outline-color: #2b2118 }` to `index.css`, wrapping the dialog panels in `.on-paper`. Keep existing behaviour and tests.
+    - Finish with `npm run typecheck` and `npm test`.
+    - _Requirements: 9.6, 2.1, 15.7_
+  - [x] 25.2 Quieter Kiro Edition
+    - Remove the edition chip (Sleeve screen, Desk, My Disks), the spare sticker beside the Desk disk and the "KIRO EDITION" line on the CRT. Keep the ghost sticker, sparkles and label line on the disk and the lavender printed sleeve, and keep "Kiro Edition" in the disk's accessible name. Update tests.
+    - _Requirements: 3.10, 5.14, 5.15, 9.17_
+  - [x] 25.3 Desk and editor status fixes
+    - Add a link back to My Disks on the Desk (with the leave guard). Clear stale live messages on the next action or Save. Show "Saved <date>" (or "Never saved") on a reloaded Desk. Make the editor preview show one save state consistent with "Unsaved changes", and a loading state instead of "NOT SAVED YET" with an empty name while an existing disk loads.
+    - _Requirements: 1.9, 5.16, 8.17, 12.15, 12.16_
+  - [x] 25.4 Copy fixes
+    - Use swatch names in accessible text for plastics (for example "Tomato plastic", not "red plastic"). Reword the delete dialog to "Everything on it is deleted for good" so it reads correctly for 0, 1 or many items. Update tests.
+    - _Requirements: 8.18, 9.8_
+  - [x] 25.5 Contrast for primary buttons on paper and tomato surfaces
+    - Make primary-button text on paper and tomato surfaces meet AA everywhere, using `#a8321c` with white text. Update `lib/contrast.test.ts` with the pairings.
+    - _Requirements: 15.2, 15.7_
+  - [x] 25.6 Browser re-check of the changed spots
+    - Use the chrome-devtools MCP to re-check the Desk back link, save status after Save and reload, the editor preview, the Sleeve copy, the delete dialog, and the Rename dialog and Private link notice focus rings. Record results in the build journal.
+    - _Requirements: 1.9, 5.16, 8.17, 8.18, 9.8, 12.15, 12.16, 15.7_
+  - [-] 25.7 Checkpoint - typecheck, tests, build, journal and commit
+    - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`, update `docs/build-journal.md`, and commit staging files by name, including the user's `docs/design` edits and `docs/design/reference/dialogs.tsx`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
@@ -433,7 +456,12 @@ Rules that apply to every task:
     { "id": 56, "tasks": ["23.6"] },
     { "id": 57, "tasks": ["24.1"] },
     { "id": 58, "tasks": ["24.2", "24.3"] },
-    { "id": 59, "tasks": ["24.4"] }
+    { "id": 59, "tasks": ["24.4"] },
+    { "id": 60, "tasks": ["25.1", "25.2"] },
+    { "id": 61, "tasks": ["25.3", "25.4"] },
+    { "id": 62, "tasks": ["25.5"] },
+    { "id": 63, "tasks": ["25.6"] },
+    { "id": 64, "tasks": ["25.7"] }
   ]
 }
 ```

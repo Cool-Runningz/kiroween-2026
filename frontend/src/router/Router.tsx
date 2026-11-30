@@ -43,7 +43,7 @@ function UnauthorizedAlert() {
     navigate(routePaths.landing());
   };
   return (
-    <div role="alert" className="mt-4 max-w-prose bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">
+    <div role="alert" className="on-paper mt-4 max-w-prose bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">
       <p>{messageFor("UNAUTHORIZED")}</p>
       <p className="mt-3">
         <button type="button" onClick={back} className={buttonClass}>

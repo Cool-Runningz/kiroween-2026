@@ -8,7 +8,7 @@ import FillStep from "../components/FillStep";
 import FirstDiskNotice from "../components/FirstDiskNotice";
 import Floppy from "../components/Floppy";
 import LeaveDialog from "../components/LeaveDialog";
-import { SAVE_STATUS_TEXT, type DeskSaveState } from "../components/DeskBar";
+import { saveStatusText, type DeskSaveState } from "../components/DeskBar";
 import LiveRegion from "../components/LiveRegion";
 import MuteToggle from "../components/MuteToggle";
 import StaleBanner from "../components/StaleBanner";
@@ -16,6 +16,7 @@ import RadioGroup, { type RadioOption } from "../components/RadioGroup";
 import Screen, { ScreenHeading } from "../components/Screen";
 import {
   buildColors,
+  COLOR_LABELS,
   CURATED_COLORS,
   CURATED_LABEL_STYLES,
   DEFAULT_COLOR,
@@ -51,14 +52,6 @@ import { useStore } from "../store";
 const STEPS = ["Look", "Fill"] as const;
 type Step = (typeof STEPS)[number];
 
-const COLOR_LABELS: Record<CuratedColor, string> = {
-  tomato: "Tomato",
-  blue: "Blue",
-  mustard: "Mustard",
-  black: "Black",
-  green: "Green",
-  kiro: "Kiro purple",
-};
 const STYLE_LABELS: Record<CuratedLabelStyle, string> = {
   plain: "Plain",
   handwritten: "Handwritten",
@@ -122,7 +115,6 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
   const [values, setValues] = useState<Values>(BLANK);
   /** What the Backend last confirmed, to tell "Saved" from "Not saved yet" after edits. */
   const [confirmed, setConfirmed] = useState<Values | null>(null);
-  const [savedAt, setSavedAt] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(initialDiskId !== undefined);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; creatorLabel?: string }>({});
@@ -134,6 +126,8 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
   const tabsId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [focusTick, setFocusTick] = useState(0);
+  /** Bumped after each successful Save so the Fill step clears earlier messages. */
+  const [savedTick, setSavedTick] = useState(0);
   /** Set after the first createDisk issued a token: show the notice before the Sleeve. */
   const [noticeDiskId, setNoticeDiskId] = useState<string | null>(null);
 
@@ -154,7 +148,6 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       setDisk(fresh);
       setValues(loaded);
       setConfirmed(loaded);
-      setSavedAt(fresh.savedAt);
       setFormError(null);
       setAnnouncement("Disk reloaded. You can keep editing.");
       (step === "Fill" ? document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])') : formRef.current?.querySelector<HTMLElement>("input"))?.focus();
@@ -181,7 +174,6 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
         setDisk(loadedDisk);
         setValues(loaded);
         setConfirmed(loaded);
-        setSavedAt(loadedDisk.savedAt);
         setAnnouncement("");
       })
       .catch((error: unknown) => {
@@ -229,6 +221,11 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     disk,
     setDisk,
     onUploadsInFlight,
+    onSaved: () => {
+      announceFill("");
+      setAnnouncement("");
+      setSavedTick((n) => n + 1);
+    },
   });
   const leave = useLeaveGuard({
     blocking: editing && disk !== null && (diskDirty || uploadingNames.length > 0),
@@ -261,8 +258,11 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     if (key === "name" || key === "creatorLabel") setFieldErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  const dirty = confirmed === null || !sameValues(values, confirmed);
-  const status = savedAt && !dirty ? "Saved" : "Not saved yet";
+  // The preview chip and the Fill step's status share one source: Look edits not yet applied count
+  // as unsaved changes too. A new disk has no saved state yet, and an existing one may still be loading.
+  const diskLoading = editing && disk === null && !formError;
+  const previewState: DeskSaveState = editing && !diskLoading && confirmed !== null && !sameValues(values, confirmed) ? "unsaved" : saveState;
+  const status = !editing ? "Not saved yet" : diskLoading ? "Loading…" : saveStatusText(previewState, disk?.savedAt);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -315,7 +315,6 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
         }
       }
       setConfirmed(valuesOf(disk));
-      setSavedAt(disk.savedAt);
       if (diskId !== undefined) setDisk(disk);
     } catch (error) {
       setAnnouncement("");
@@ -353,7 +352,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             className="h-auto w-40 sm:w-72 lg:w-[420px]"
             color={PLASTIC_HEX[values.color]}
             labelStyle={values.style}
-            title={values.name}
+            title={diskLoading ? "Loading…" : values.name}
             subtitle={values.creatorLabel}
             edition={editionOf(values.color)}
           />
@@ -369,7 +368,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       </section>
 
       {/* The paper panel. No overflow clipping: the page scrolls. */}
-      <div className="flex flex-col bg-paper">
+      <div className="on-paper flex flex-col bg-paper">
         {editing ? (
           <div role="tablist" aria-label="Steps" className="flex border-b-2 border-ink font-display text-xl font-extrabold">
             {STEPS.map((s, i) => (
@@ -506,6 +505,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                   announce={announceFill}
                   focusReload={focusReload}
                   uploadNoteId="editor-save-note"
+                  savedTick={savedTick}
                 />
                 <div className="border-t-2 border-ink pt-4">
                   <p className={mono}>Disk space</p>
@@ -514,7 +514,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-ink pt-4">
                   <span role="status" aria-live="polite" aria-atomic="true" className={`min-w-[9rem] ${mono}`}>
                     {saveState === "saved" ? "✓ " : ""}
-                    {SAVE_STATUS_TEXT[saveState]}
+                    {saveStatusText(saveState, disk.savedAt)}
                   </span>
                   <button
                     ref={saveBtnRef}

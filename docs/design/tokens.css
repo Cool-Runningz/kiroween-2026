@@ -65,4 +65,7 @@ body { font-family: 'Fraunces', Georgia, serif; color: #2b2118; }
 }
 
 /* Focus: 3px mustard ring on every interactive control */
+/* Focus: 3px mustard ring on dark surfaces (felt, slate, walnut) */
 :where(button, a, input, select, textarea):focus-visible { outline: 3px solid #e6a92b; outline-offset: 3px; }
+/* On cream paper, mustard is only 1.9:1. Wrap paper panels in .on-paper for an ink ring (about 14:1). */
+.on-paper :focus-visible { outline-color: #2b2118; }

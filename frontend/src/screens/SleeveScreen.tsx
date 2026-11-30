@@ -2,11 +2,11 @@ import { useEffect, useId, useState } from "react";
 import { getDisk, type PublicDisk } from "../api/disks";
 import { ApiError } from "../api/client";
 import Btn from "../components/Btn";
-import { EditionChip } from "../components/editionArt";
 import Screen, { ScreenHeading } from "../components/Screen";
 import Sleeve from "../components/Sleeve";
 import { NETWORK_ERROR, messageFor } from "../lib/errorMessages";
 import {
+  COLOR_LABELS,
   PLASTIC_HEX,
   editionFromColors,
   labelStyleFromBackend,
@@ -40,20 +40,11 @@ interface SleeveScreenProps {
   onGesture?: (gesture: SleeveGesture) => void;
 }
 
-const PLASTIC_NAMES: Record<string, string> = {
-  tomato: "red",
-  blue: "blue",
-  mustard: "yellow",
-  black: "black",
-  green: "green",
-  kiro: "Kiro purple",
-};
-
 function describeDisk(disk: PublicDisk): string {
   const plastic = plasticFromColors(disk.colors);
   const kiro = editionFromColors(disk.colors) === "kiro";
   const from = disk.creatorLabel.trim();
-  return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${PLASTIC_NAMES[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
+  return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${COLOR_LABELS[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
 }
 
 /**
@@ -140,7 +131,6 @@ export default function SleeveScreen({ diskId, onOpen, onSkip, onGesture }: Slee
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
     <Screen key="ready" title="Your disk" customHeading className={shell}>
-      <EditionChip edition={editionFromColors(disk.colors)} className="absolute right-6 top-6" />
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/80">Your disk</p>
       <ScreenHeading className="mt-3 max-w-4xl text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
         {disk.name} is ready.

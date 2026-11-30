@@ -106,16 +106,16 @@ describe("Save", () => {
     const user = userEvent.setup({ delay: null });
     render(<Desk diskId="d1" />);
     await ready();
-    expect(status().textContent).toBe("");
+    expect(status().textContent).toMatch(/^Saved .*2026/);
     await user.click(saveButton());
     await waitFor(() => expect(status().textContent).toContain("Saved"));
   });
 
-  it("says changes may be unsaved after a reload when savedAt is absent", async () => {
+  it("says Never saved after a reload when savedAt is absent", async () => {
     disk = diskBody({ savedAt: undefined });
     render(<Desk diskId="d1" />);
     await ready();
-    expect(status().textContent).toContain("May have unsaved changes");
+    expect(status().textContent).toBe("Never saved");
   });
 
   it("blocks the write and offers Reload disk on STALE_WRITE", async () => {
@@ -141,7 +141,7 @@ describe("Save", () => {
     expect(alert.getAttribute("role")).toBe("alert");
     await waitFor(() => expect(filesFetches).toBeGreaterThan(before));
     await waitFor(() => expect(document.activeElement).toBe(saveButton()));
-    expect(status().textContent).not.toContain("Saved");
+    expect(status().textContent).not.toContain("✓");
   });
 
   it("shows a generic retryable message on a network failure and keeps the unsaved state", async () => {

@@ -27,6 +27,8 @@ Frame ids:
 | My disks | `bn5yPNEEqeyuB6NrjFPRxD` |
 | Mobile desk | `eS4eEeTbTDHDJ4fcPuvuME` |
 | Creator desk | `7RvDQkgzijsYKhpJoDVdxs` |
+| Rename dialog | `fANcbUPe6YcGLD3frhG51o` |
+| Private link notice | `uzN5hc4P7oBABa4gD5tzSv` |
 | Share dialog | `mKPu9TjDn2kgpohwgc4aLg` |
 | Mobile editor | `tC6Gn8FPENL1nKu6RJcDyK` |
 | Design system sheet | `hTZ1g9AtnEccpHhrgatZTt` |

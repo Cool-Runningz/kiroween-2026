@@ -3,7 +3,6 @@ import DeleteDialog from "../components/DeleteDialog";
 import RenameDialog from "../components/RenameDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
-import { EditionChip } from "../components/editionArt";
 import LiveRegion from "../components/LiveRegion";
 import Screen, { ScreenHeading } from "../components/Screen";
 import Sleeve from "../components/Sleeve";
@@ -67,7 +66,7 @@ function DiskCard({
         />
       </div>
       <div className="-mt-3 bg-paper px-4 py-3 text-ink shadow-lg">
-        <EditionChip edition={editionFromColors(disk.colors)} className="mb-2" />
+        {editionFromColors(disk.colors) === "kiro" && <p className="sr-only">Kiro Edition</p>}
         <p className="font-mono text-[10px] uppercase tracking-widest text-ink/70">{counts}</p>
         <p className="mt-0.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
           <span
@@ -231,7 +230,7 @@ export default function MyDisks() {
       <LiveRegion message={notice} />
 
       {status === "error" && errorCode !== "UNAUTHORIZED" && (
-        <div role="alert" className="mt-10 max-w-prose bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">
+        <div role="alert" className="on-paper mt-10 max-w-prose bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">
           <p>{messageFor(errorCode ?? "")}</p>
           <p className="mt-3">
             <Btn variant="primary" onClick={() => void loadDisks()}>

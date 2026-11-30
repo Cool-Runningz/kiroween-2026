@@ -54,6 +54,16 @@ export const PLASTIC_HEX: Record<CuratedColor, string> = {
   kiro: "#8F46FF",
 };
 
+/** Swatch names, used for the editor swatches and any spoken or written plastic name. */
+export const COLOR_LABELS: Record<CuratedColor, string> = {
+  tomato: "Tomato",
+  blue: "Blue",
+  mustard: "Mustard",
+  black: "Black",
+  green: "Green",
+  kiro: "Kiro purple",
+};
+
 const BACKEND_TO_COLOR = Object.fromEntries(
   CURATED_COLORS.map((c) => [COLOR_TO_BACKEND[c], c]),
 ) as Partial<Record<string, CuratedColor>>;

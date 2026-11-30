@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
-import Btn from "./Btn";
+import DialogBtn from "./DialogBtn";
 import LiveRegion from "./LiveRegion";
 
-// Visual pattern: the "Your private edit link" dashed box in the Disk Editor frame
-// (Magic Patterns sBtAkRAJiUC7vLncS5dcQs, Send step). The link itself is never rendered.
+// Markup and copy from the Private link notice frame (Magic Patterns uzN5hc4P7oBABa4gD5tzSv).
+// The link itself is never rendered.
 
 const mono = "font-mono text-xs uppercase tracking-widest";
 
@@ -19,6 +19,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [announcement, setAnnouncement] = useState("");
   const [copyFailed, setCopyFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -42,65 +43,70 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/#t=${encodeURIComponent(token)}`);
       setCopyFailed(false);
-      setAnnouncement("Private edit link copied. Keep it somewhere safe.");
+      setCopied(true);
+      setAnnouncement("Edit link copied to your clipboard.");
     } catch {
       setCopyFailed(true);
+      setCopied(false);
       setAnnouncement("");
     }
   };
 
   return (
-    <div className="flex-1 space-y-6 p-5 lg:p-8">
+    <div className="flex flex-1 flex-col">
       <LiveRegion message={announcement} />
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        className="font-display text-4xl font-extrabold leading-none tracking-tight outline-offset-4 lg:text-5xl"
-      >
-        Keep your way back.
-      </h2>
-      <p className="text-xl">Your disk is made. There are no accounts here, so one private link is how you come back.</p>
-
-      <div className="border-2 border-dashed border-ink p-5">
-        <p className={mono}>Your private edit link</p>
-        <p className="mt-1 text-sm">
-          Keep this to yourself. It is the only way back to change or delete your disks, along with this browser.
-          Anyone who has the link can manage all of your disks. Copy it somewhere safe.
-        </p>
-        <button
-          type="button"
-          onClick={copy}
-          className={`mt-2 inline-flex min-h-11 items-center text-[#a8321c] underline underline-offset-4 ${mono}`}
+      <div className="flex-1 p-5 lg:p-8">
+        <p className={mono}>Disk created</p>
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="mt-2 text-balance font-display text-4xl font-extrabold leading-none tracking-tight outline-offset-4 lg:text-5xl"
         >
-          Copy edit link
-        </button>
-        {copyFailed && (
-          <p role="alert" className="mt-2 border-l-4 border-tomato bg-tomato/10 px-3 py-2 text-sm">
-            We couldn't copy the link. Try again, or use a browser that allows copying.
+          Keep your private link.
+        </h2>
+
+        <div className="mt-7 border-2 border-dashed border-ink p-5">
+          <p className={mono}>Your private edit link</p>
+          <p className="mt-2 text-base leading-snug">
+            This link and this browser are the only way back to your disks. Anyone with the link can manage them,
+            so keep it to yourself.
           </p>
-        )}
+          <div className="mt-4">
+            <DialogBtn variant="ghost" onClick={copy}>
+              Copy edit link
+            </DialogBtn>
+          </div>
+          <p className="mt-3 min-h-5 text-sm font-medium">{copied ? "Edit link copied to your clipboard." : ""}</p>
+          {copyFailed && (
+            <p role="alert" className="mt-2 border-l-4 border-[#a8321c] bg-[#a8321c]/10 px-3 py-2 text-sm">
+              The link didn't copy. Your browser may have blocked it. Press Copy edit link to try again.
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="checkbox"
+              checked={remembered}
+              onChange={(e) => onRemember(e.target.checked)}
+              aria-describedby="remember-help"
+              className="h-5 w-5 shrink-0 accent-[#2b2118]"
+            />
+            <span className={mono}>Remember this browser</span>
+          </label>
+          <p id="remember-help" className="ml-8 text-sm leading-snug text-ink/80">
+            Keeps you signed in on this computer. Leave it off on shared computers.
+          </p>
+          <p className="ml-8 mt-1 min-h-5 text-sm font-medium">{remembered ? "On for this browser." : ""}</p>
+        </div>
       </div>
 
-      <label className={`flex min-h-11 items-start gap-3 ${mono}`}>
-        <input
-          type="checkbox"
-          checked={remembered}
-          onChange={(e) => onRemember(e.target.checked)}
-          className="mt-0.5 h-6 w-6 shrink-0 accent-[#2b2118]"
-          aria-describedby="remember-help"
-        />
-        Remember this browser
-      </label>
-      <p id="remember-help" className="text-sm">
-        Off: this browser forgets your access when you close the tab. On: it keeps your access after you close
-        it. Leave it off on a shared or public computer.
-      </p>
-
-      <div className="border-t-2 border-ink pt-5">
-        <Btn variant="primary" onClick={onContinue} className="min-h-11">
+      <footer className="flex items-center justify-end border-t-2 border-ink p-5">
+        <DialogBtn variant="primary" onClick={onContinue}>
           Continue to my disk
-        </Btn>
-      </div>
+        </DialogBtn>
+      </footer>
     </div>
   );
 }

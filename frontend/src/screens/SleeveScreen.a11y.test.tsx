@@ -155,7 +155,7 @@ describe("SleeveScreen", () => {
     vi.mocked(getDisk).mockResolvedValue({ ...disk, colors: ["ghost-white"] });
     const { container } = setup();
     await screen.findByRole("button", { name: "Open it" });
-    expect(screen.getByText("Kiro Edition", { selector: "span" })).toBeTruthy();
+    expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
     expect(screen.getByText(/Kiro purple plastic, Kiro Edition\./)).toBeTruthy();
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);

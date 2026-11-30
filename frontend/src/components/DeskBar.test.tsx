@@ -56,7 +56,11 @@ describe("DeskBar", () => {
   it("keeps one persistent status region that reports each save state", () => {
     const { rerender, props } = setup({ saveState: "clean" });
     const region = screen.getByRole("status");
-    expect(region.textContent).toBe("");
+    expect(region.textContent).toBe("Saved");
+    rerender(<DeskBar {...props} saveState="clean" savedAt="2026-01-02T12:00:00Z" />);
+    expect(region.textContent).toMatch(/^Saved .*2026/);
+    rerender(<DeskBar {...props} saveState="unknown" />);
+    expect(region.textContent).toBe("Never saved");
     for (const [state, text] of [
       ["unsaved", "Unsaved changes"],
       ["saving", "Saving…"],
@@ -68,6 +72,10 @@ describe("DeskBar", () => {
     }
   });
 
+  it("links back to My Disks with a real href", () => {
+    setup();
+    expect(screen.getByRole("link", { name: /My disks/ }).getAttribute("href")).toBe("/disks");
+  });
   it("disables Save with a stated reason while uploads are pending", () => {
     setup({ uploadsPending: true });
     const save = screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement;
@@ -100,6 +108,8 @@ describe("DeskBar", () => {
         addSlot={<button type="button">Add letter</button>}
       />,
     );
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: /My disks/ }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add letter" }));
     await user.tab();

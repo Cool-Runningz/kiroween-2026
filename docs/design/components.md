@@ -12,6 +12,10 @@ SVG disk. Props: `color` (plastic), `title` (disk name), `subtitle` (label line)
 - Label text is clipped to the label area. Truncate long names; the 21px title fits about 12 characters.
 - Disks in lists and My Disks are rotated slightly and drop-shadowed with `filter: drop-shadow(...)`.
 
+## Paper panels
+
+`reference/dialogs.tsx` has `DialogBtn` for cream paper panels (dialogs and the editor's paper panel). Its primary uses `#a8321c`: white on the shared `Btn` primary tomato (`#d8452a`) is 4.4:1, below the 4.5:1 AA minimum for 12px text, and white on `#a8321c` is 6.7:1. Wrap a paper panel in `.on-paper` (see `tokens.css`) so focus rings are ink instead of mustard. Mustard on paper is 1.9:1. Error text on paper uses `#a8321c` (5.7:1), not tomato.
+
 ## Kiro Edition
 
 `reference/ghostArt.tsx` exports `Edition`, `EDITIONS` (name, plastic, chip and sleeve colours), `StickerArt` (die-cut Kiro ghost, works standalone or nested in an SVG), `EditionChip` and `SPARKLE`. The artwork is the official Kiro SVG (`assets/kiro-ghost.svg`, three paths). The reference inlines its paths so the sticker can be nested in the disk SVG; the app can import the file instead, keeping the 64 x 64 sticker frame. `Sleeve` takes `edition` and prints the sleeve to match.

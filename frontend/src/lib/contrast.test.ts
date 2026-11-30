@@ -43,14 +43,15 @@ for (const [s, bg] of Object.entries({ paper, "paper-2": tok("paper-2"), beige: 
   rows.push({ name: `#a8321c on ${s}`, fg: "#a8321c", alpha: 1, bg, min: AA });
 }
 rows.push(
+  { name: "white on #a8321c (primary Btn / DialogBtn)", fg: "#ffffff", alpha: 1, bg: "#a8321c", min: AA },
+  { name: "paper on ink (DeskBar Save disk)", fg: paper, alpha: 1, bg: ink, min: AA },
   { name: "#a8321c on white", fg: "#a8321c", alpha: 1, bg: "#ffffff", min: AA },
   { name: "tomato-dark #a8321c on paper (Delete / Copy edit link)", fg: "#a8321c", alpha: 1, bg: paper, min: AA },
   { name: "phos-dim on CRT bg", fg: tok("phos-dim"), alpha: 1, bg: tok("crt-bg"), min: AA },
   { name: "phos on CRT bg", fg: tok("phos"), alpha: 1, bg: tok("crt-bg"), min: AA },
   { name: "amber #ffb52e on CRT bg", fg: "#ffb52e", alpha: 1, bg: tok("crt-bg"), min: AA },
   { name: "ink on mustard (button text)", fg: ink, alpha: 1, bg: tok("mustard"), min: AA },
-  { name: "edition chip white on Kiro purple #8F46FF", fg: "#ffffff", alpha: 1, bg: "#8F46FF", min: AA },
-  { name: "edition chip ink on lavender sleeve #efe3ff (sleeve label)", fg: ink, alpha: 0.8, bg: "#efe3ff", min: AA },
+  { name: "ink on lavender sleeve #efe3ff (sleeve label)", fg: ink, alpha: 0.8, bg: "#efe3ff", min: AA },
   { name: "paper/90 on felt (Desk From line)", fg: paper, alpha: 0.9, bg: surfaces.felt, min: AA },
   { name: "paper on felt (button text)", fg: paper, alpha: 1, bg: surfaces.felt, min: AA },
   // Focus ring: mustard outline (non-text, 3:1) on dark surfaces, ink halo on light ones.
@@ -72,6 +73,12 @@ describe("WCAG 2.2 AA contrast (Req 15.2)", () => {
   it("tomato text on paper is not used (3.7:1 fails AA)", () => {
     expect(contrastOn(tok("tomato"), 1, paper)).toBeLessThan(AA);
     expect(srcFiles().filter((f) => /text-tomato\b/.test(f.text))).toEqual([]);
+  });
+
+  it("white on tomato fails AA, and no source puts white or paper text on bg-tomato", () => {
+    expect(contrastOn("#ffffff", 1, tok("tomato"))).toBeLessThan(AA);
+    const bad = srcFiles().filter((f) => /bg-tomato(?!\/)[^"'`]*\btext-(white|paper)\b|\btext-(white|paper)\b[^"'`]*bg-tomato(?!\/)/.test(f.text));
+    expect(bad.map((f) => f.path)).toEqual([]);
   });
 
   it("no text uses an opacity below ink/70 or paper/80", () => {

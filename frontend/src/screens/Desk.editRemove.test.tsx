@@ -69,6 +69,17 @@ describe("Remove", () => {
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
   });
 
+  it("clears the removal message when the next action starts", async () => {
+    const user = userEvent.setup({ delay: null });
+    custom = (m, p) => (m === "DELETE" && p === "/disks/d1/files/l1" ? json(200, { fileId: "l1" }) : undefined);
+    await ready([note, link]);
+    const remove = screen.getByRole("button", { name: /^Remove link: Our trip/ });
+    remove.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByText(/Link removed\./, { selector: "[role='status']" });
+    await user.click(screen.getByRole("button", { name: "Add letter" }));
+    await waitFor(() => expect(screen.queryByText(/Link removed\./)).toBeNull());
+  });
   it("moves focus to the add controls when the last object is removed", async () => {
     const user = userEvent.setup({ delay: null });
     custom = (m) => (m === "DELETE" ? json(200, { fileId: "p1" }) : undefined);

@@ -101,7 +101,7 @@ describe("Disk Editor, Look step", () => {
     await user.click(screen.getByRole("radio", { name: "Kiro purple" }));
     await user.click(screen.getByRole("button", { name: "Create disk" }));
 
-    const heading = await screen.findByRole("heading", { name: "Keep your way back." });
+    const heading = await screen.findByRole("heading", { name: "Keep your private link." });
     expect(useStore.getState().managementToken).toBe("issued-token");
     expect(JSON.parse(String(fetchFn.mock.calls[0][1].body))).toEqual({
       name: "Summer",
@@ -112,7 +112,7 @@ describe("Disk Editor, Look step", () => {
     expect(document.activeElement).toBe(heading);
     expect(window.location.pathname).toBe("/disks/new");
     expect(screen.getAllByRole("status").some((r) => /only way back/.test(r.textContent ?? ""))).toBe(true);
-    expect(container.textContent).toMatch(/Anyone who has the link can manage all of your disks/);
+    expect(container.textContent).toMatch(/Anyone with the link can manage them/);
     expect(container.textContent).not.toContain("issued-token");
     expect(container.innerHTML).not.toContain("issued-token");
     expect(log).not.toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe("Disk Editor, Look step", () => {
       expect(screen.getAllByRole("status").some((r) => /copied/.test(r.textContent ?? ""))).toBe(true),
     );
     await user.click(copy);
-    expect((await screen.findByRole("alert")).textContent).toMatch(/couldn't copy/);
+    expect((await screen.findByRole("alert")).textContent).toMatch(/didn't copy/);
   });
 
   it("goes straight to the Sleeve when a token already exists", async () => {
@@ -186,7 +186,7 @@ describe("Disk Editor, Look step", () => {
     await user.click(screen.getByRole("button", { name: "Create disk" }));
     await waitFor(() => expect(window.location.pathname).toBe("/disks/d1"));
     expect((fetchFn.mock.calls[0][1].headers as Record<string, string>).Authorization).toBe("Bearer t");
-    expect(screen.queryByRole("heading", { name: "Keep your way back." })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Keep your private link." })).toBeNull();
   });
 
   it("explains DISK_LIMIT_REACHED with a link to My Disks and keeps input", async () => {

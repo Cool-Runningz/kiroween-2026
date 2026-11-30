@@ -1,4 +1,6 @@
 import type { ReactNode, Ref } from "react";
+import Link from "../router/Link";
+import { routePaths } from "../router/routes";
 import { MuteButton } from "./MuteToggle";
 
 export type DeskSaveState = "clean" | "unknown" | "unsaved" | "saving" | "saved";
@@ -7,6 +9,8 @@ export interface DeskBarProps {
   /** Full disk name. Shown truncated by CSS; the whole text stays in the DOM. */
   diskName: string;
   saveState: DeskSaveState;
+  /** When the disk was last saved (ISO). Shown as "Saved <date>" when nothing has changed since. */
+  savedAt?: string;
   /** True while photo uploads are pending or confirming. Save is disabled and says why. */
   uploadsPending?: boolean;
   muted: boolean;
@@ -26,12 +30,20 @@ export interface DeskBarProps {
 const UPLOADS_NOTE_ID = "deskbar-save-note";
 
 export const SAVE_STATUS_TEXT: Record<DeskSaveState, string> = {
-  clean: "",
-  unknown: "May have unsaved changes",
+  clean: "Saved",
+  unknown: "Never saved",
   unsaved: "Unsaved changes",
   saving: "Saving…",
   saved: "Saved",
 };
+
+/** The one status line for a save state. A clean, reloaded disk says when it was last saved. */
+export function saveStatusText(state: DeskSaveState, savedAt?: string): string {
+  if (state !== "clean") return SAVE_STATUS_TEXT[state];
+  const at = savedAt ? new Date(savedAt) : null;
+  if (!at || Number.isNaN(at.getTime())) return SAVE_STATUS_TEXT.clean;
+  return `Saved ${at.toLocaleDateString(undefined, { dateStyle: "medium" })}`;
+}
 
 /**
  * Thin cream bar for the creator desk (ported from the Creator desk frame header).
@@ -41,6 +53,7 @@ export const SAVE_STATUS_TEXT: Record<DeskSaveState, string> = {
 export default function DeskBar({
   diskName,
   saveState,
+  savedAt,
   uploadsPending = false,
   muted,
   onToggleMute,
@@ -58,6 +71,9 @@ export default function DeskBar({
     >
       <div className="flex min-w-0 items-center gap-4">
         <span className="font-display text-base font-extrabold tracking-tight">Floppygram</span>
+        <Link to={routePaths.disks()} className="inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest underline underline-offset-4">
+          <span aria-hidden="true">←&nbsp;</span>My disks
+        </Link>
         <span aria-hidden="true" className="h-5 w-px bg-ink/40" />
         <span title={diskName} className="min-w-0 max-w-[24ch] truncate font-mono text-xs uppercase tracking-widest">
           {diskName}
@@ -69,7 +85,7 @@ export default function DeskBar({
         <span role="status" aria-live="polite" aria-atomic="true" className="flex min-w-[9rem] items-center gap-2 font-mono text-xs uppercase tracking-widest">
           {saveState === "unsaved" && <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#a8321c]" />}
           {saveState === "saved" && <span aria-hidden="true">✓</span>}
-          {SAVE_STATUS_TEXT[saveState]}
+          {saveStatusText(saveState, savedAt)}
         </span>
         <button
           type="button"

@@ -14,7 +14,6 @@ import LeaveDialog from "../components/LeaveDialog";
 import LiveRegion from "../components/LiveRegion";
 import Letter from "../components/Letter";
 import { DeskPolaroid } from "../components/Polaroid";
-import { EditionChip, StickerArt } from "../components/editionArt";
 import Screen, { ScreenHeading } from "../components/Screen";
 import StaleBanner from "../components/StaleBanner";
 import Notice from "../components/Notice";
@@ -136,6 +135,7 @@ export default function Desk({
   const reloadBtnRef = useRef<HTMLButtonElement>(null);
   const focusAfterReloadRef = useRef(false);
   const [announcement, setAnnouncement] = useState({ text: "", n: 0 });
+  const [clearTick, setClearTick] = useState(0);
   const focusNewRef = useRef<string | null>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
   const deskRef = useRef<HTMLElement>(null);
@@ -206,6 +206,11 @@ export default function Desk({
   }, [retryable]);
 
   const announce = useCallback((text: string) => setAnnouncement((a) => ({ text, n: a.n + 1 })), []);
+  // The next action or a successful Save makes an earlier message ("Letter removed…") stale.
+  const clearStale = useCallback(() => {
+    announce("");
+    setClearTick((n) => n + 1);
+  }, [announce]);
 
   // Re-read the disk so counts and capacity reflect an add. Failures are ignored; the add succeeded.
   const refreshDisk = useCallback(() => {
@@ -231,7 +236,10 @@ export default function Desk({
     diskId,
     disk,
     setDisk,
-    onSaved: onSave,
+    onSaved: () => {
+      clearStale();
+      onSave();
+    },
     onUploadsInFlight,
   });
 
@@ -399,6 +407,7 @@ export default function Desk({
       return;
     }
     setItemError(null);
+    clearStale();
     setOpenItem(null);
     setEditingId(fileId);
     onEditItem(fileId);
@@ -414,13 +423,15 @@ export default function Desk({
           ? "clean"
           : "unknown";
   const crtStatus: [string, boolean] = capacity.full ? ["DISK FULL", true] : dirty ? ["NOT SAVED", true] : ["DISK READY", false];
-  const kiroEdition = editionFromColors(disk.colors) === "kiro";
   const single = ordered.length === 1 && uploadRows.length === 0;
   const uploadsPending = pendingCount(uploads, diskId) > 0;
   const uploadNote = uploadStatusNote(uploads, diskId);
   const chooseFiles = (list: FileList | readonly File[] | null | undefined) => {
     const chosen = Array.from(list ?? []);
-    if (chosen.length > 0 && !addPhotosDisabled) startUploads(diskId, chosen);
+    if (chosen.length > 0 && !addPhotosDisabled) {
+      announce("");
+      startUploads(diskId, chosen);
+    }
   };
 
   return (
@@ -434,6 +445,7 @@ export default function Desk({
       <DeskBar
         diskName={disk.name}
         saveState={saveState}
+        savedAt={disk.savedAt}
         saveError={saveError}
         saveButtonRef={saveBtnRef}
         uploadsPending={uploadsPending}
@@ -455,20 +467,17 @@ export default function Desk({
               labelStyle={labelStyleFromBackend(disk.labelStyle)}
               edition={editionFromColors(disk.colors)}
             />
-            {kiroEdition && <StickerArt edition="kiro" size={56} className="-rotate-12" />}
           </div>
           <div className="mb-6 flex flex-col items-center gap-2">
             {disk.creatorLabel.trim() && (
               <p className="font-mono text-xs uppercase tracking-widest text-paper/90">From {disk.creatorLabel.trim()}</p>
             )}
-            <EditionChip edition={editionFromColors(disk.colors)} />
           </div>
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic} tone={crtStatus[1] ? "warn" : "ready"}>
             <div className="glow text-[22px] leading-[1.1]">
               <p className="break-words">{`A:\\${disk.name}`}</p>
               <p className="text-phos-dim">{itemCountText(itemCount)}</p>
               <p className={crtStatus[1] ? "glow-amber text-[#ffb52e]" : ""}>{crtStatus[0]}</p>
-              {kiroEdition && <p className="text-phos-dim">KIRO EDITION</p>}
             </div>
           </Crt>
 
@@ -485,13 +494,16 @@ export default function Desk({
             othersReason={reasons.others}
             itemLimitMessage={itemLimitReached ? messageFor("ITEM_LIMIT_REACHED") : ""}
             uploadNote={uploadNote}
-            onChooseFiles={(list) => startUploads(diskId, list)}
+            clearNoticesKey={clearTick}
+            onChooseFiles={(list) => chooseFiles(list)}
             onAddPhotos={onAddPhotos}
             onAddLetter={() => {
+              clearStale();
               setAdding("letter");
               onAddLetter();
             }}
             onAddLink={() => {
+              clearStale();
               setAdding("link");
               onAddLink();
             }}

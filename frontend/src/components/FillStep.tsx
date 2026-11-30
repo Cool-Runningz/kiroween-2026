@@ -27,6 +27,8 @@ export interface FillStepProps {
   focusReload: () => void;
   /** Id the Save button points `aria-describedby` at while uploads are pending. */
   uploadNoteId: string;
+  /** Changes after each successful Save, which clears earlier messages and notices. */
+  savedTick?: number;
 }
 
 const NO_FILES: PublicFile[] = [];
@@ -44,7 +46,7 @@ function titleOf(file: PublicFile): string {
  * list "On the disk". The list is in creator order from `orderDeskItems`; it has no reorder controls.
  * It sits in the page flow, so a long list scrolls with the page and is never clipped.
  */
-export default function FillStep({ diskId, disk, stale, refreshDisk, announce, focusReload, uploadNoteId }: FillStepProps) {
+export default function FillStep({ diskId, disk, stale, refreshDisk, announce, focusReload, uploadNoteId, savedTick = 0 }: FillStepProps) {
   const loadFiles = useStore((s) => s.loadFiles);
   const filesStatus = useStore((s) => s.filesStatusByDisk[diskId] ?? "idle");
   const filesError = useStore((s) => s.filesErrorByDisk[diskId] ?? null);
@@ -57,12 +59,23 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
   const [dragging, setDragging] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [clearTick, setClearTick] = useState(0);
   const focusNewRef = useRef<string | null>(null);
   const removedRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (useStore.getState().filesStatusByDisk[diskId] !== "ready") void loadFiles(diskId);
   }, [diskId, loadFiles]);
+
+  // The next action or a successful Save makes an earlier message ("Letter removed…") stale.
+  const clearStale = useCallback(() => {
+    announce("");
+    setClearTick((n) => n + 1);
+  }, [announce]);
+  const firstSave = useRef(savedTick);
+  useEffect(() => {
+    if (savedTick !== firstSave.current) clearStale();
+  }, [savedTick, clearStale]);
 
   const ordered = useMemo(() => orderDeskItems(files), [files]);
   const uploadRows = useMemo(() => Object.values(uploads).filter((u) => u.diskId === diskId), [uploads, diskId]);
@@ -111,9 +124,12 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
 
   const chooseFiles = useCallback(
     (list: readonly File[]) => {
-      if (list.length > 0 && !photosDisabled) startUploads(diskId, [...list]);
+      if (list.length > 0 && !photosDisabled) {
+        announce(""); // notices from this batch arrive right away, so only the message is cleared
+        startUploads(diskId, [...list]);
+      }
     },
-    [diskId, photosDisabled],
+    [diskId, photosDisabled, announce],
   );
 
   const editItem = (fileId: string) => {
@@ -122,6 +138,7 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
       return;
     }
     setItemError(null);
+    clearStale();
     setEditingId(fileId);
   };
   const editingFile = editingId ? ordered.find((f) => f.fileId === editingId) : undefined;
@@ -156,11 +173,18 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
           itemLimitMessage={itemLimitReached ? messageFor("ITEM_LIMIT_REACHED") : ""}
           uploadNote={uploadStatusNote(uploads, diskId)}
           uploadNoteId={uploadNoteId}
+          clearNoticesKey={clearTick}
           hint="Choose files, or drop them anywhere on this panel."
           textClassName="text-ink"
           onChooseFiles={chooseFiles}
-          onAddLetter={() => setAdding("letter")}
-          onAddLink={() => setAdding("link")}
+          onAddLetter={() => {
+            clearStale();
+            setAdding("letter");
+          }}
+          onAddLink={() => {
+            clearStale();
+            setAdding("link");
+          }}
         />
       </div>
 

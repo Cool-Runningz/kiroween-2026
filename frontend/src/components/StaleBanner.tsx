@@ -21,7 +21,7 @@ const StaleBanner = forwardRef<HTMLButtonElement, StaleBannerProps>(function Sta
   return (
     <div
       role="alert"
-      className={`flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-tomato bg-paper px-6 py-3 text-sm text-ink ${className}`.trim()}
+      className={`on-paper flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-tomato bg-paper px-6 py-3 text-sm text-ink ${className}`.trim()}
     >
       <div className="min-w-0 flex-1">
         <p>{messageFor("STALE_WRITE")}</p>

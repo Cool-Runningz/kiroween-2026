@@ -91,3 +91,9 @@ body { font-family: 'Fraunces', Georgia, serif; color: #2b2118; }
   outline-color: var(--color-ink);
   box-shadow: none;
 }
+
+/* On cream paper the mustard outline is 1.9:1, so panels wrapped in .on-paper use an ink outline.
+   The ink halo above stays. */
+.on-paper :focus-visible {
+  outline-color: #2b2118;
+}

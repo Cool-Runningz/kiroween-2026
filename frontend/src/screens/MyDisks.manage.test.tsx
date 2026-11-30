@@ -88,10 +88,18 @@ describe("My Disks rename", () => {
     const opener = screen.getByRole("button", { name: "Rename Summer" });
     await user.click(opener);
 
-    const dialog = screen.getByRole("dialog", { name: "Rename this disk" });
+    const dialog = screen.getByRole("dialog", { name: "Rename Summer" });
     const input = within(dialog).getByRole("textbox", { name: "Disk name" });
     expect(document.activeElement).toBe(input);
     expect(dialog.textContent).toContain("after you save");
+    expect(dialog.classList.contains("on-paper")).toBe(true);
+    expect(within(dialog).getByText("6 / 50")).toBeTruthy();
+    await user.tab();
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
+    await user.tab();
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Rename" }));
+    await user.tab();
+    expect(document.activeElement).toBe(input);
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
 
     await user.clear(input);
@@ -146,7 +154,7 @@ describe("My Disks delete", () => {
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     const dialog = screen.getByRole("alertdialog", { name: "Throw away Summer?" });
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Keep it" }));
-    expect(dialog.textContent).toContain("Its 4 items are deleted for good.");
+    expect(dialog.textContent).toContain("Everything on it is deleted for good.");
     expect(dialog.textContent).not.toMatch(/share|link|download/i);
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
 

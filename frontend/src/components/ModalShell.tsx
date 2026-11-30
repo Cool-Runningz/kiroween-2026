@@ -177,7 +177,7 @@ export default function ModalShell({
   const backdropCloses = dismissOnBackdrop ?? role === "dialog";
   const fade = reduced ? "" : `transition-opacity duration-150 ${shown ? "opacity-100" : "opacity-0"}`;
   const surface =
-    panel === "paper" ? `${widthClass} max-h-[90vh] overflow-y-auto bg-paper p-8 text-ink shadow-[0_30px_60px_rgba(0,0,0,.6)]` : "";
+    panel === "paper" ? `on-paper ${widthClass} max-h-[90vh] overflow-y-auto bg-paper p-8 text-ink shadow-[0_30px_60px_rgba(0,0,0,.6)]` : "";
 
   return createPortal(
     <div
