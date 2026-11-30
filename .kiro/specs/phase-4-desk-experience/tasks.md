@@ -98,24 +98,24 @@ Rules that apply to every task:
     - Radio-group arrow-key behavior, validation messages tied to fields, `DISK_LIMIT_REACHED` message, token never present in the DOM or console during the create flow.
     - _Requirements: 8.7, 8.8, 21.2, 21.4_
 
-- [-] 6. Checkpoint - My Disks and Look step milestone, and commit
+- [x] 6. Checkpoint - My Disks and Look step milestone, and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 
-- [~] 7. Checkpoint - Magic Patterns brief for the creator desk (user action)
+- [x] 7. Checkpoint - Magic Patterns brief for the creator desk (user action)
   - Stop and ask the user to run the Magic Patterns briefs from design.md ("Magic Patterns briefs needed") BEFORE any desk work starts: (1) the creator desk with edit controls (add photo/letter/link, Capacity, Save and status, per-object Edit and Remove outside the open button; states for 0, 1, a few and 100 items, an upload row, and near-full/full capacity), and (2) the Ghost Edition treatment on the Desk, shelf and Sleeve. The third brief (mobile My Disks) is needed only if the user brings mobile layouts into scope (Open Decision 10 is assumed A, so it is not needed now).
   - Ask for the project or file link to the results. Do not invent these designs in code.
 
-- [ ] 8. Import the Magic Patterns results
-  - [~] 8.1 Read the new designs, read-only
+- [x] 8. Import the Magic Patterns results
+  - [x] 8.1 Read the new designs, read-only
     - Using the `magic-patterns` MCP read tools only (never write tools), read the creator desk and Ghost Edition files the user created. Record their ids and the live differences from `docs/design/` in `docs/design/README.md`.
     - _Requirements: 16.7, 5.1, 5.12_
-  - [~] 8.2 Update the snapshot and the reuse notes
+  - [x] 8.2 Update the snapshot and the reuse notes
     - Save the new reference code under `docs/design/reference/` and update `design.md`'s Component Reuse Plan rows for Desk, `Polaroid`, `Letter`, `Tag` and `Floppy` where the new designs change them. Do not change any other design content.
     - _Requirements: 16.7_
 
-- [ ] 9. Pure desk libraries and the remaining ported components
-  - [~] 9.1 Pure libraries
+- [x] 9. Pure desk libraries and the remaining ported components
+  - [x] 9.1 Pure libraries
     - Create `lib/capacity.ts` (used and total MB to percent, color state and "almost full" label, `aria-valuetext`), `lib/accessibleNames.ts` (kind plus file name, first note line up to 60 characters with "Note" fallback, link label plus host), `lib/deskLayout.ts` (`computeDeskLayout`: zone grid, jitter and rotation from a `fileId`-seeded PRNG, rotation clamped to -6..6, output already in visual order, ordering by type then `addedInGeneration` then `fileId`), and `lib/links.ts` (`isNavigableUrl`: only `http:` and `https:`, plus `hostOf`).
     - _Requirements: 5.4, 5.5, 5.7, 5.8, 6.1, 6.2, 13.1, 13.2, 17.4_
   - [ ]* 9.2 Write property test for layout determinism
@@ -142,47 +142,47 @@ Rules that apply to every task:
     - **Property 10: Only http/https links render as navigable**
     - File `frontend/src/lib/links.property.test.ts`.
     - **Validates: Requirements 17.4**
-  - [~] 9.8 Port `Capacity`
+  - [x] 9.8 Port `Capacity`
     - Read `reference/hybrid.tsx` (and the imported creator desk) live, read-only. Port the 25-block meter with `role="progressbar"`, `aria-valuemin`, `aria-valuemax`, `aria-valuetext` from `lib/capacity.ts`. Mustard at 70%, tomato and "almost full" at 90%, never color alone.
     - _Requirements: 13.1, 13.2, 15.6_
-  - [~] 9.9 Port `Polaroid`, `Letter` and `Tag` with separate controls
+  - [x] 9.9 Port `Polaroid`, `Letter` and `Tag` with separate controls
     - Port from the live reference, refactored so each object exposes one single "Open" control (a `button` for Polaroid and Letter, an `a` for Tag with `target="_blank"` and `rel="noopener noreferrer"`, host only, rendered only when `isNavigableUrl`), plus separate sibling Edit (notes and links only) and Remove buttons. Actions are always rendered and visible on focus and hover, never hover-only. Accessible names from `lib/accessibleNames.ts`. Decorative tape and shadows are `aria-hidden`. Photos use `object-cover` with the file name as the Caveat caption. Rotation props limited to -6..6. No `dangerouslySetInnerHTML`.
     - Display components take data and handlers by props only.
     - _Requirements: 5.2, 5.13, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 16.1, 17.3, 17.4, 17.5, 19.5_
-  - [~] 9.10 Port `Crt`
+  - [x] 9.10 Port `Crt`
     - Port from the live reference. All decoration (scanlines, glow, drive slot, LED) `aria-hidden`. Every CRT text at least 12px and no dimmer than `ink/70` equivalent for dim phosphor text (replace the reference's `text-[10px]` and `text-[9px]`). Phosphor green and VT323 only here. Accepts only system text as children.
     - _Requirements: 4.7, 4.8, 4.9, 15.2, 16.1, 16.5_
-  - [~] 9.11 Port `Sleeve`
+  - [x] 9.11 Port `Sleeve`
     - Port from the live reference. Decorative disk and sleeve `aria-hidden`, rise animation guarded by reduced motion (disk already risen when set). Minimum text size 12px.
     - _Requirements: 3.5, 3.7, 15.1_
-  - [~] 9.12 Port `DeskBar`
+  - [x] 9.12 Port `DeskBar`
     - Port the thin cream bar with no clock. Include a "Skip to content" target, slots for Add, Save, status and a mute `button` with `aria-pressed` (state wired in task 18).
     - _Requirements: 1.3, 14.3_
 
-- [ ] 10. Sleeve, CRT reading screen and read-only Desk
-  - [~] 10.1 Files slice, UI slice and dirty tracking
+- [x] 10. Sleeve, CRT reading screen and read-only Desk
+  - [x] 10.1 Files slice, UI slice and dirty tracking
     - Create `store/filesSlice.ts` (`filesByDisk`, `pendingUploadsByDisk`, `uploads`), `store/uiSlice.ts` (`openItemFileId`, `activeDialog`, `editorStep`, `dirtyByDisk`, `staleDisk`, `muted`, `playSounds`), and the pure `lib/dirtyTracking.ts` reducer (`write` and `save` events per disk).
     - _Requirements: 12.4, 12.5, 12.13_
-  - [~] 10.2 Sleeve screen
+  - [x] 10.2 Sleeve screen
     - Create `screens/SleeveScreen.tsx`: creator-appropriate headline naming the disk (not "<creator> sent you something"), "Open it" button, clicking the sleeve and Enter also open, "Play sounds" checkbox, "Skip the intro" control, one-line privacy statement, one accessible description of the disk, no innuendo wording. Store the "Play sounds" choice in the UI slice for task 18.
     - Add the axe test and a reduced-motion test.
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.9_
-  - [~] 10.3 CRT reading screen
+  - [x] 10.3 CRT reading screen
     - Create `screens/CrtReadingScreen.tsx`: fetch the disk and working files, boot-style log and progress bar, "DISK READY." with a polite "Disk ready" announcement and an "Open the disk" button. 404 shows "NO DISK FOUND" with a link to My Disks. Other failures show a retryable error and move focus to "Try again". Reduced motion shows the ready state immediately. Show only system text.
     - Add the axe test and a reduced-motion test.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 13.13_
-  - [~] 10.4 Desk screen (read-only)
+  - [x] 10.4 Desk screen (read-only)
     - Create `screens/Desk.tsx`: felt surface, `Floppy`, CRT summary (name, item count, status), `DeskBar`, `Capacity`, objects laid out by `computeDeskLayout` and rendered by mapping the result (DOM order equals visual order, no second sort). Zero-file state (dashed outline and sticky note), single-file state (centered and larger), vertical scroll, 100 items usable. Show Ghost Edition per the imported design. Preview_URL refresh on window focus and on image error (replace URLs once, memory only, placeholder with file name while loading).
     - Add the axe test and a tab-order test with 100 items.
     - _Requirements: 5.1, 5.3, 5.4, 5.6, 5.7, 5.9, 5.10, 5.11, 5.12, 6.5, 19.1, 19.2, 19.4_
-  - [~] 10.5 Wire the disk flow into the router
+  - [x] 10.5 Wire the disk flow into the router
     - Connect `/disks/:diskId` through arrival, reading and desk (internal screen state), the Look step's create success, My Disks "Edit", and direct URL entry. Back from the Desk returns without losing state.
     - _Requirements: 1.6, 1.7, 3.1, 8.9, 9.5_
   - [ ]* 10.6 Write keyboard-flow tests for the arrival flow
     - Open a disk from My Disks to the Desk by keyboard, "Skip the intro" path, and reduced-motion check that no animation class is present.
     - _Requirements: 21.2, 21.3_
 
-- [~] 11. Checkpoint - Desk milestone and commit
+- [-] 11. Checkpoint - Desk milestone and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Then commit.
 

@@ -2,12 +2,16 @@ import { lazy, Suspense, useEffect, useMemo, useState, type MouseEvent, type Rea
 import LiveRegion from "../components/LiveRegion";
 import Screen, { MAIN_ID, ShellContext } from "../components/Screen";
 import { messageFor } from "../lib/errorMessages";
+import CrtReadingScreen from "../screens/CrtReadingScreen";
+import Desk from "../screens/Desk";
 import DiskEditor from "../screens/DiskEditor";
 import Landing from "../screens/Landing";
 import MyDisks from "../screens/MyDisks";
+import SleeveScreen from "../screens/SleeveScreen";
 import { useStore } from "../store";
+import type { DeskStage } from "../store/uiSlice";
 import Link from "./Link";
-import { hasNavigatedYet, navigate, usePathname } from "./navigation";
+import { hasNavigatedYet, markNavigated, navigate, usePathname } from "./navigation";
 import { matchRoute, routeNeedsToken, routePaths, screenTitles } from "./routes";
 import { clearUnauthorized, useUnauthorized } from "./unauthorized";
 
@@ -17,11 +21,6 @@ const buttonClass =
 // Only referenced under import.meta.env.DEV, so the dev page is dropped from production builds.
 const DevPage = import.meta.env.DEV ? lazy(() => import("../dev/DevPage")) : null;
 const DEV_PATH = "/dev";
-
-function Placeholder({ title }: { title: string }) {
-  // Real screens replace these in later tasks.
-  return <Screen title={title} />;
-}
 
 function NotFound() {
   return (
@@ -54,6 +53,44 @@ function UnauthorizedAlert() {
   );
 }
 
+const STAGE_NAMES: Record<DeskStage, string> = {
+  arrival: "Your disk",
+  reading: "Reading your disk",
+  desk: "Desk",
+};
+
+/**
+ * `/disks/:diskId`: sleeve, then reading, then desk. The step lives in the UI slice, not in
+ * the URL, so Back leaves the disk instead of walking through the steps, and nothing is lost:
+ * files and unsaved state stay in the store. With no stored step (a reload, or a fresh
+ * navigation into the disk, which clears it) the flow starts at the sleeve (Req 3.1).
+ */
+function DiskFlow({ diskId }: { diskId: string }) {
+  const stored = useStore((s) => s.deskStageByDisk[diskId]);
+  const setDeskStage = useStore((s) => s.setDeskStage);
+  const stage: DeskStage = stored ?? "arrival";
+  const [announcement, setAnnouncement] = useState("");
+
+  const go = (next: DeskStage) => {
+    markNavigated();
+    setDeskStage(diskId, next);
+    setAnnouncement(`${STAGE_NAMES[next]} page`);
+  };
+
+  return (
+    <>
+      <LiveRegion message={announcement} />
+      {stage === "arrival" ? (
+        <SleeveScreen diskId={diskId} onOpen={() => go("reading")} onSkip={() => go("desk")} />
+      ) : stage === "reading" ? (
+        <CrtReadingScreen diskId={diskId} onOpen={() => go("desk")} />
+      ) : (
+        <Desk diskId={diskId} />
+      )}
+    </>
+  );
+}
+
 function renderRoute(pathname: string, hasToken: boolean): ReactNode {
   if (import.meta.env.DEV && DevPage && pathname === DEV_PATH) {
     return (
@@ -78,7 +115,7 @@ function renderRoute(pathname: string, hasToken: boolean): ReactNode {
     case "diskEdit":
       return <DiskEditor diskId={route.params.diskId} />;
     case "disk":
-      return <Placeholder title={screenTitles[route.name]} />;
+      return <DiskFlow diskId={route.params.diskId!} />;
     default:
       return <NotFound />;
   }

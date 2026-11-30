@@ -3,6 +3,7 @@
 // is computed from real items (see docs/design/screens.md, "Desk layout").
 import React from 'react'
 import { Floppy } from './Floppy'
+import { EDITIONS, StickerArt, type Edition } from './ghostArt'
 
 export type DeskKind = 'felt' | 'walnut' | 'slate'
 export const deskClass = (d: DeskKind) => (d === 'walnut' ? 'desk-walnut' : d === 'slate' ? 'desk-slate' : 'desk-felt')
@@ -65,16 +66,23 @@ export function Sticky({ children, width = 210, rotate = 0, className = '', styl
 
 /* ---------- disk in a sleeve ---------- */
 
-export function Sleeve({ color = '#d8452a', title = 'SUMMER_24', subtitle = 'for Maya', rise = false, ghost = false, empty = false }: { color?: string; title?: string; subtitle?: string; rise?: boolean; ghost?: boolean; empty?: boolean }) {
+export function Sleeve({ color = '#d8452a', title = 'SUMMER_24', subtitle = 'for Maya', rise = false, ghost = false, empty = false, edition = 'none' }: { color?: string; title?: string; subtitle?: string; rise?: boolean; ghost?: boolean; empty?: boolean; edition?: Edition }) {
+  /* The Kiro edition prints the sleeve itself: a lavender sleeve, a stamp, and a readable edition line. */
+  const ed = empty ? 'none' : edition
   return (
     <div className="relative h-[250px] w-[460px]">
       {!empty && (
         <div className={`absolute left-1/2 top-[-130px] -translate-x-1/2 ${rise ? 'rise' : ''}`} style={{ filter: 'drop-shadow(0 18px 20px rgba(0,0,0,.45))' }}>
-          <Floppy size={270} color={color} font={HAND} title={title} subtitle={subtitle} ghost={ghost} />
+          <Floppy size={270} color={color} font={HAND} title={title} subtitle={subtitle} ghost={ghost} edition={ed} />
         </div>
       )}
-      <div className="absolute inset-x-0 bottom-0 flex h-[170px] items-end justify-center bg-kraft pb-6 shadow-[0_24px_36px_rgba(0,0,0,.45)]" style={{ clipPath: 'polygon(0 22%, 18% 22%, 24% 0, 76% 0, 82% 22%, 100% 22%, 100% 100%, 0 100%)' }}>
-        <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-ink/70">{empty ? 'Nothing in here' : 'Handle with care · 3½"'}</p>
+      <div className={`absolute inset-x-0 bottom-0 flex h-[170px] items-end pb-6 shadow-[0_24px_36px_rgba(0,0,0,.45)] ${ed === 'none' ? 'justify-center' : 'justify-start pl-8'}`} style={{ background: ed === 'none' ? '#d9bf8c' : EDITIONS[ed].sleeve, clipPath: 'polygon(0 22%, 18% 22%, 24% 0, 76% 0, 82% 22%, 100% 22%, 100% 100%, 0 100%)' }}>
+        <p className={`font-mono uppercase tracking-[0.25em] ${ed === 'none' ? 'text-[11px] text-ink/70' : 'text-xs text-ink/80'}`}>{empty ? 'Nothing in here' : ed === 'none' ? 'Handle with care · 3½"' : `${EDITIONS[ed].name} · Handle with care`}</p>
+        {ed !== 'none' && (
+          <div aria-hidden className="absolute bottom-5 right-8 flex h-[68px] w-[56px] items-center justify-center border-[3px] border-dashed" style={{ background: EDITIONS[ed].stampBg, borderColor: '#ffffff', transform: 'rotate(5deg)' }}>
+            <StickerArt edition={ed} size={50} />
+          </div>
+        )}
       </div>
     </div>
   )
@@ -82,7 +90,9 @@ export function Sleeve({ color = '#d8452a', title = 'SUMMER_24', subtitle = 'for
 
 /* ---------- the machine: CRT + drive ---------- */
 
-export function Crt({ width = 300, children, inserted = true, diskColor = '#d8452a', diskName = 'SUMMER_24', className = '', style }: { width?: number; children: React.ReactNode; inserted?: boolean; diskColor?: string; diskName?: string; className?: string; style?: React.CSSProperties }) {
+export function Crt({ width = 300, children, inserted = true, diskColor = '#d8452a', diskName = 'SUMMER_24', legible = false, className = '', style }: { width?: number; children: React.ReactNode; inserted?: boolean; diskColor?: string; diskName?: string; legible?: boolean; className?: string; style?: React.CSSProperties }) {
+  /* legible: 12px drive labels at AA contrast, for screens that need small text to be readable */
+  const lab = `font-mono uppercase tracking-widest ${legible ? 'text-xs text-ink/80' : 'text-[9px] text-ink/60'}`
   return (
     <div className={className} style={{ width, ...style }}>
       <div className="rounded-md bg-beige p-[6%] shadow-[0_20px_34px_rgba(0,0,0,.5)]">
@@ -91,10 +101,10 @@ export function Crt({ width = 300, children, inserted = true, diskColor = '#d845
           <div className="relative h-3 flex-1 rounded-sm bg-black">
             {inserted && <span className="absolute -top-1 left-1/2 h-2 w-3/4 -translate-x-1/2 rounded-t-sm" style={{ background: diskColor }} />}
           </div>
-          <span className="font-mono text-[9px] uppercase tracking-widest text-ink/60">A:</span>
+          <span className={lab}>A:</span>
           <span className="h-2 w-2 rounded-full bg-tomato shadow-[0_0_6px_#d8452a]" />
         </div>
-        {inserted && <p className="mt-1 font-mono text-[9px] uppercase tracking-widest text-ink/60">{diskName}</p>}
+        {inserted && <p className={`mt-1 ${lab}`}>{diskName}</p>}
       </div>
       <div className="mx-auto h-3 w-3/4 rounded-b-md bg-[#cfc3a6] shadow-[0_8px_10px_rgba(0,0,0,.4)]" />
     </div>

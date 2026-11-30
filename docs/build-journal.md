@@ -4,6 +4,101 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: Sleeve, CRT reading screen and the read-only Desk
+
+**Covers:** phase-4-desk-experience, tasks 10.1-10.5 (completes top-level task 10; optional keyboard-flow test 10.6 not yet written)
+
+**What was built:**
+- `store/filesSlice.ts`, `store/uiSlice.ts` and `lib/dirtyTracking.ts`: the files in memory, UI state (open item, dialogs, mute) and a per-disk "has unsaved changes" flag.
+- Three screens: the Sleeve ("Open it", "Skip the intro", "Play sounds"), the CRT reading screen with a real progress bar, and the Desk with the CRT, capacity meter, Add buttons and objects laid out in reading order.
+- `DiskFlow` in the router: Sleeve, then reading, then Desk, with Back and Forward returning to the step you were on.
+
+**Concepts explained:**
+- **State kept in the store, not the URL:** the current step (sleeve, reading or desk) is stored in the app, so it is not a different web address. That keeps Back and Forward simple and avoids putting anything private in a link.
+- **Dirty flag:** a per-disk flag set when you change something and cleared when a Save succeeds. The backend only returns the draft values, so after a reload the app cannot know whether changes are unsaved. That is why the status can only say "may have unsaved changes" then.
+- **Stale async result:** a slow request that finishes after a newer one must not overwrite fresh data, so each load checks it is still the latest.
+
+**Decisions:**
+- Requirement 3.1 wins over a convenience: opening a disk from My Disks, after creating it, or after a reload always shows the Sleeve. Back and Forward keep your step.
+- The CRT shows only fixed system text, never the disk name or file names (Requirement 4.7). The sub-agent removed the frame's sample lines for that reason.
+- A misleading line ("Your files stay in this browser tab") was replaced, because files are stored on the server.
+
+**Challenges:** After loading finished, keyboard focus fell to the page body, because the loading screen and the loaded screen were the same component instance. Giving the two states different keys makes the loaded screen remount and take focus.
+
+**Takeaways:**
+- Not checked in a browser: layout at 320px and 200% zoom, and contrast.
+- Open for you: the Ghost Edition look on the Desk. The Magic Patterns Creator Desk frame has no disk and no Ghost treatment, so the Desk shows only the small ghost mark. Letters show a fixed "LETTER.TXT" label because the API stores no letter file names.
+
+**Who did what:**
+- You provided the Creator Desk design and the requirements the screens follow.
+- Kiro implemented all five tasks. Understanding not confirmed.
+- Check yourself: (1) Why is the current step stored in the app and not in the URL? (2) Why can the app not tell after a reload whether a disk has unsaved changes?
+
+---
+
+## 2026-11-29 - Phase 4: Desk libraries and the ported desk components
+
+**Covers:** phase-4-desk-experience, tasks 9.1, 9.8-9.12 (completes top-level task 9; optional property tests 9.2-9.7 not yet written)
+
+**What was built:**
+- Pure functions in `frontend/src/lib/`: `deskLayout.ts` (where each object sits and how it is rotated), `capacity.ts`, `accessibleNames.ts` and `links.ts`.
+- Components: `Capacity`, `Letter`, `Tag`, `DeskActions`, `DeskPolaroid` (in `Polaroid.tsx`), an extended `Crt`, a `Sleeve` with a rising disk, and `DeskBar` with mute, save status and Save.
+- Typecheck is clean and all 131 tests in 21 files pass.
+
+**Concepts explained:**
+- **Deterministic layout:** the offset and tilt of each object come from a hash of its `fileId`, so the same item sits in the same place on every render and reload. Random values would make the desk shuffle.
+- **Pure function:** a function that only turns inputs into outputs, with no network or screen access. That makes it easy to test and why the layout and capacity logic are separate from the components.
+- **Siblings, not nesting:** a button inside a button is invalid HTML and confuses screen readers, so Open, Edit and Remove are separate sibling controls inside one list item.
+
+**Decisions:**
+- Capacity colors use the unrounded percentage, so the meter turns mustard exactly at 70%, not at 69.5%.
+- The mute button follows Requirement 14.3 as written (`aria-pressed` plus a name stating the state). The Magic Patterns frame uses a changing name only. This is open for you.
+- `DeskBar` has no skip link of its own, because the router already provides the first one.
+- Save is disabled only while saving or while uploads are pending, not when nothing changed (Requirement 12.11).
+
+**Challenges:** None hit. Five components were built in parallel, each limited to its own files, and the combined build passed.
+
+**Takeaways:**
+- Not checked in a browser yet: how these components look together, and their contrast.
+- `Crt`'s `tone` and `status` props have no caller until the Desk screen exists.
+
+**Who did what:**
+- You provided the Creator Desk design these components follow.
+- Kiro implemented all of it. Understanding not confirmed.
+- Check yourself: (1) Why is the layout derived from `fileId` instead of a random number? (2) Why are Edit and Remove not inside the Open button?
+
+---
+
+## 2026-11-29 - Phase 4: The Creator Desk design arrives from Magic Patterns
+
+**Covers:** phase-4-desk-experience, tasks 7 and 8 (8.1 and 8.2)
+
+**What was built:**
+- You built a Creator Desk frame in Magic Patterns from the brief: a top bar with Save and status, a CRT, a capacity meter, Add buttons, desk objects with separate Edit and Remove buttons, and upload cards.
+- Kiro read the frame read-only, wrote a review of it against our rules, and saved a copy as `docs/design/reference/CreatorDesk.tsx`. Kiro also updated the reuse table in `design.md`.
+
+**Concepts explained:**
+- **Single source of truth for design:** the design lives in Magic Patterns and a snapshot lives in `docs/design/reference/`. Code is ported from the snapshot, so the design and the app cannot drift silently.
+- **Label in name (WCAG 2.5.3):** if a button shows the word "Remove", its accessible name must start with that word, for example "Remove photo: The dock". The frame follows this.
+
+**Decisions:**
+- Port the frame's markup, but follow the requirements where they differ: a real link address instead of `href="#"`, capacity messages in the mono font instead of Caveat sentences, and the full-disk rules from Requirement 13 (the frame disables all Add buttons when full).
+- Open for you: the frame uses a mute button whose name changes ("Mute"/"Unmute"), while Requirement 14 says `aria-pressed` plus a name stating the state. Until you decide, the build follows the requirement.
+- Open for you: the desk frame has no disk (Floppy) and no Ghost Edition treatment.
+
+**Challenges:** None hit. Your uncommitted edits to `docs/design/` were left untouched on purpose.
+
+**Takeaways:**
+- A design review against written rules catches problems before they are copied into code.
+- Not checked in a browser: the frame's one-item, near-full and saving states were not previewed in Magic Patterns, per your note.
+
+**Who did what:**
+- You wrote the brief results in Magic Patterns, including the shared `Crt` change for 12px labels.
+- Kiro reviewed and snapshotted the design. Understanding not confirmed.
+- Check yourself: (1) Why must a button's accessible name contain its visible text? (2) Why keep a snapshot in the repo instead of only the Magic Patterns link?
+
+---
+
 ## 2026-11-29 - Phase 4: The Look step and the first-disk token notice
 
 **Covers:** phase-4-desk-experience, tasks 5.3 and 5.4 (completes top-level task 5; optional tests 5.2 and 5.5 not yet written)

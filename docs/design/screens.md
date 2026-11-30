@@ -80,6 +80,25 @@ Left: the live disk on the desk, always visible, plus a status card (saved state
   - Failed: the file shows a `role="alert"` row with a plain message, "Try again" and "Remove". The rest of the disk is unaffected, and a failed upload does not count toward capacity.
   - Announce start, completion and failure through a live region, not only visually.
 
+### Creator desk
+The owner's view of the disk, on the same felt desk as the recipient desk. Top bar: product name, disk name, Mute/Unmute, a status (`role="status"`: "Unsaved changes", "Saving…", "Saved") and Save. Left column: CRT (item count and "NOT SAVED" / "WRITING…" / "DISK READY" / "DISK FULL"), the 25-block capacity meter with "18.4 / 50 MB", and "Add photos", "Add letter", "Add link" (all disabled when the disk is full). The desk holds Polaroids, Letters and Tags.
+- Per object: separate Edit and Remove buttons sit above the object, outside the button or link that opens it. They show on hover, on keyboard focus within the object, and always on touch devices (`hover: none`). Letters and Tags have Edit and Remove. Photos have Remove only. Accessible names include the item (for example "Remove photo: The dock, 6:40am").
+- Upload cards appear first on the desk. In progress: file name, progress bar (`role="progressbar"`), percent, Cancel. Failed: red border, `role="alert"` message, "Try again" and "Remove". Save is disabled while any upload is in progress, with the reason in a status line (`pendingUploadCount > 0`).
+- States (frame controls): `contents` = empty | one | eight | hundred; `capacity` = normal (18.4 MB) | near (45.2 MB, 90%) | full (50 MB); `uploads` = none | uploading | failed | both; `saveState`; `muted`; `desk`.
+- Layout: a wrapping flow, not fixed positions. Rotation is deterministic per index and within -6 to +6 degrees. The desk region scrolls vertically (100 items). DOM order is the tab order.
+- Rules: no taskbar, clock, "Keep this" or Share button on this screen. All small mono labels are at least 12px. Share lives on My Disks and the Send step.
+- Desk layout here is the reference for the computed layout described under "Recipient desk".
+
+### Kiro Edition
+A state of the disk, not a separate screen. Frames that show a disk take an `edition` control: none | kiro (Sleeve arrival, Recipient desk, Disk editor). My Disks shows it per disk.
+- **Disk:** Kiro purple plastic (`#8F46FF`). A die-cut Kiro ghost sticker overlaps the label's top-right corner, three white sparkles sit on the plastic, the label's top bar reads "KIRO EDITION", and the disk's accessible name includes the edition.
+- **Sleeve arrival:** a lavender printed sleeve with a purple postage-style stamp and the line "Kiro Edition · Handle with care". An edition chip sits at the top right of the screen.
+- **Recipient desk:** a larger disk, the edition chip under "From <creator>", a spare sticker beside the disk, and "KIRO EDITION" on the CRT.
+- **My Disks shelf card:** an edition chip and a purple top rule on the caption card.
+- **Editor, Look step:** an Edition radio group (Standard, Kiro) replaces the old Ghost checkbox. Choosing Kiro disables the plastic swatches.
+- **Data:** an `edition` value is needed on the disk. Add it as a draft and published field like `colors` and `labelStyle`, or encode it in `labelStyle`. Decide before the editor is built. Until then, treat `edition` as a front-end value.
+- The ghost is the official Kiro SVG (`docs/design/assets/kiro-ghost.svg`).
+
 ### Share dialog
 Modal opened from "Share" on My Disks and from the Send step. Shows the share link in a read-only field with "Copy link" (a polite live region confirms "Link copied to your clipboard"), two plain-language bullets (recipients see the last saved version, no account, read-only), and a sharing switch: "Turn link off" / "Turn link on".
 - States: `sharing` = on | off, `copied`.
@@ -114,4 +133,4 @@ Items the design touched that the data model or MVP scope does not support, with
 5. **Preview (recommended, needs spec).** Recipients only see published state. Recommendation: Preview shows the **last saved version** through the normal recipient flow, with a visible "Preview" banner and a way back to the editor. If the disk has unsaved changes, the banner says "Showing your last saved version. Save to include recent changes." Previewing unsaved work needs a creator-authenticated working view and is a stretch goal.
 6. **Where edit links live (needs spec).** The design says "this browser keeps the private edit links", but browser storage of management tokens is not specified. Specify it in the My Disks spec (for example localStorage keyed by identity, never in a URL, never logged) before building My Disks.
 7. **Taskbar, Start menu, windows.** Not in the design and removed from steering.
-8. **Not designed yet:** mobile My Disks, the rename flow, a dedicated Ghost Edition treatment beyond the editor toggle and the ghost mark on a disk, the unsaved-changes navigation warning, and a first-run state on the landing page.
+8. **Not designed yet:** mobile My Disks, the rename flow, mobile editor edition picker, the unsaved-changes navigation warning, and a first-run state on the landing page.

@@ -26,6 +26,7 @@ Frame ids:
 | Disk editor | `sBtAkRAJiUC7vLncS5dcQs` |
 | My disks | `bn5yPNEEqeyuB6NrjFPRxD` |
 | Mobile desk | `eS4eEeTbTDHDJ4fcPuvuME` |
+| Creator desk | `7RvDQkgzijsYKhpJoDVdxs` |
 | Share dialog | `mKPu9TjDn2kgpohwgc4aLg` |
 | Mobile editor | `tC6Gn8FPENL1nKu6RJcDyK` |
 | Design system sheet | `hTZ1g9AtnEccpHhrgatZTt` |
@@ -35,7 +36,7 @@ Frame ids:
 - `tokens.css`: Tailwind v4 theme, desk surfaces, CRT effects, motion, focus ring.
 - `components.md`: each reusable piece, its props, and rules for using it.
 - `screens.md`: every screen and state, mapped to routes and to the data model, plus open questions.
-- `reference/Floppy.tsx` and `reference/hybrid.tsx`: working component code to port. They are reference, not compiled, and use hard-coded layout that the app must replace with computed layout.
+- `reference/Floppy.tsx`, `reference/hybrid.tsx` and `reference/ghostArt.tsx`: working component code to port. They are reference, not compiled, and use hard-coded layout that the app must replace with computed layout.
 
 ## Before building: three things to settle
 

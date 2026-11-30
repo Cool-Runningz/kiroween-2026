@@ -7,9 +7,14 @@ Reference code: `reference/hybrid.tsx` and `reference/Floppy.tsx`. Port these in
 SVG disk. Props: `color` (plastic), `title` (disk name), `subtitle` (label line), `font`, `ghost`, `size`. Use only the `solid` variant in the MVP. Ghost Edition adds the ghost mark on the label (the artwork must be original).
 
 - Has `role="img"` and an `aria-label`. When a Floppy sits next to text that already names the disk, wrap it in `aria-hidden`.
+- `edition` (`none` | `kiro`) sets the plastic to Kiro purple and adds the sticker, sparkles and label line. See `reference/ghostArt.tsx`. The `ghost` boolean is the older small label mark and is only kept for the archived explorations.
 - Color values come from the curated `PLASTIC` list (six colors). Do not allow free color input.
 - Label text is clipped to the label area. Truncate long names; the 21px title fits about 12 characters.
 - Disks in lists and My Disks are rotated slightly and drop-shadowed with `filter: drop-shadow(...)`.
+
+## Kiro Edition
+
+`reference/ghostArt.tsx` exports `Edition`, `EDITIONS` (name, plastic, chip and sleeve colours), `StickerArt` (die-cut Kiro ghost, works standalone or nested in an SVG), `EditionChip` and `SPARKLE`. The artwork is the official Kiro SVG (`assets/kiro-ghost.svg`, three paths). The reference inlines its paths so the sticker can be nested in the disk SVG; the app can import the file instead, keeping the 64 x 64 sticker frame. `Sleeve` takes `edition` and prints the sleeve to match.
 
 ## Desk objects
 
@@ -24,7 +29,7 @@ Rotation (`rotate` prop) is part of the look. Keep it between -6 and 6 degrees o
 
 ## Machine
 
-- `Crt`: beige monitor with drive slot and activity LED. Children render inside the screen in VT323 phosphor green. `inserted` shows the disk edge in the slot and the disk name. Use it for: reading the disk, status ("DISK READY"), errors ("NO DISK FOUND"). Do not put user content inside it.
+- `Crt`: beige monitor with drive slot and activity LED. Pass `legible` for 12px drive labels at AA contrast (used on the creator desk); the default 9px labels are decorative only and should not carry information. Children render inside the screen in VT323 phosphor green. `inserted` shows the disk edge in the slot and the disk name. Use it for: reading the disk, status ("DISK READY"), errors ("NO DISK FOUND"). Do not put user content inside it.
 - `Sleeve`: kraft paper sleeve with the disk rising out of it. `rise` plays the entrance animation (disabled by reduced motion). Used on the arrival screen.
 
 ## Controls

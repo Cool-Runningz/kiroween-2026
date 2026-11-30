@@ -1,0 +1,90 @@
+import type { ReactNode } from "react";
+
+export type DeskSaveState = "clean" | "unsaved" | "saving" | "saved";
+
+export interface DeskBarProps {
+  /** Full disk name. Shown truncated by CSS; the whole text stays in the DOM. */
+  diskName: string;
+  saveState: DeskSaveState;
+  /** True while photo uploads are pending or confirming. Save is disabled and says why. */
+  uploadsPending?: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  onSave: () => void;
+  /** Slot for the Add controls (rendered before the status). */
+  addSlot?: ReactNode;
+  className?: string;
+}
+
+const UPLOADS_NOTE_ID = "deskbar-save-note";
+
+const STATUS_TEXT: Record<DeskSaveState, string> = {
+  clean: "",
+  unsaved: "Unsaved changes",
+  saving: "Saving…",
+  saved: "Saved",
+};
+
+/**
+ * Thin cream bar for the creator desk (ported from the Creator desk frame header).
+ * No clock. The shell already supplies the "Skip to content" link as the first
+ * focusable element (Requirement 1.3), so the bar does not add a second one.
+ */
+export default function DeskBar({
+  diskName,
+  saveState,
+  uploadsPending = false,
+  muted,
+  onToggleMute,
+  onSave,
+  addSlot,
+  className = "",
+}: DeskBarProps) {
+  const saveDisabled = saveState === "saving" || uploadsPending;
+  return (
+    <header
+      className={`relative z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-paper/95 px-6 py-2.5 text-ink shadow-md ${className}`.trim()}
+    >
+      <div className="flex min-w-0 items-center gap-4">
+        <span className="font-display text-base font-extrabold tracking-tight">Floppygram</span>
+        <span aria-hidden="true" className="h-5 w-px bg-ink/40" />
+        <span title={diskName} className="min-w-0 max-w-[24ch] truncate font-mono text-xs uppercase tracking-widest">
+          {diskName}
+        </span>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {addSlot}
+        {/* Name states the current state and aria-pressed carries "muted". The name stays
+            the same word for both on/off pairs so a screen reader does not hear it twice. */}
+        <button
+          type="button"
+          aria-pressed={muted}
+          onClick={onToggleMute}
+          className="min-h-8 font-mono text-xs uppercase tracking-widest underline underline-offset-4"
+        >
+          <span aria-hidden="true">♪ </span>
+          {muted ? "Sound muted" : "Sound on"}
+        </button>
+        <span role="status" aria-live="polite" aria-atomic="true" className="flex min-w-[9rem] items-center gap-2 font-mono text-xs uppercase tracking-widest">
+          {saveState === "unsaved" && <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#a8321c]" />}
+          {saveState === "saved" && <span aria-hidden="true">✓</span>}
+          {STATUS_TEXT[saveState]}
+        </span>
+        <button
+          type="button"
+          onClick={onSave}
+          disabled={saveDisabled}
+          aria-describedby={uploadsPending ? UPLOADS_NOTE_ID : undefined}
+          className="min-h-10 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] transition enabled:hover:translate-x-[2px] enabled:hover:translate-y-[2px] enabled:hover:shadow-[2px_2px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Save disk
+        </button>
+        {uploadsPending && (
+          <span id={UPLOADS_NOTE_ID} className="font-mono text-xs uppercase tracking-widest">
+            Save is paused until uploads finish.
+          </span>
+        )}
+      </div>
+    </header>
+  );
+}

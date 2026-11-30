@@ -130,6 +130,11 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004754907
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004781655
       }
     ],
     "4.1 Disk options translation table": [
@@ -137,6 +142,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082663
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004785173
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004827195
       }
     ],
     "4.2 Port `Btn`, `Field`, `Floppy` and `Sticky`": [
@@ -144,6 +159,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082696
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004834940
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004918419
       }
     ],
     "4.3 Disks slice and My Disks list": [
@@ -151,6 +176,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082732
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004920930
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005085904
       }
     ],
     "5.1 Client-side validation module": [
@@ -158,6 +193,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082764
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004785211
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796004827989
       }
     ],
     "5.3 Look step screen": [
@@ -165,6 +210,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082794
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005095658
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005307202
       }
     ],
     "5.4 First-disk token notice": [
@@ -172,6 +227,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082825
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005309731
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005401040
       }
     ],
     "6. Checkpoint - My Disks and Look step milestone, and commit": [
@@ -179,6 +244,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082855
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005410382
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796007344799
       }
     ],
     "7. Checkpoint - Magic Patterns brief for the creator desk (user action)": [
@@ -186,6 +261,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082888
+      },
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796007358478
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010024883
       }
     ],
     "8.1 Read the new designs, read-only": [
@@ -193,6 +278,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082921
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010030698
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010119037
       }
     ],
     "8.2 Update the snapshot and the reuse notes": [
@@ -200,6 +295,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082953
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010119085
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010217208
       }
     ],
     "9.1 Pure libraries": [
@@ -207,6 +312,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004082986
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010225994
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010337385
       }
     ],
     "9.8 Port `Capacity`": [
@@ -214,6 +329,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083023
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010342965
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010440218
       }
     ],
     "9.9 Port `Polaroid`, `Letter` and `Tag` with separate controls": [
@@ -221,6 +346,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083054
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010344010
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010440059
       }
     ],
     "9.10 Port `Crt`": [
@@ -228,6 +363,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083089
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010344821
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010441018
       }
     ],
     "9.11 Port `Sleeve`": [
@@ -235,6 +380,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083137
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010345918
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010442126
       }
     ],
     "9.12 Port `DeskBar`": [
@@ -242,6 +397,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083165
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010346660
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010443171
       }
     ],
     "10.1 Files slice, UI slice and dirty tracking": [
@@ -249,6 +414,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083200
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010455683
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010527009
       }
     ],
     "10.2 Sleeve screen": [
@@ -256,6 +431,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083230
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010531703
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010812612
       }
     ],
     "10.3 CRT reading screen": [
@@ -263,6 +448,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083265
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010531783
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010812728
       }
     ],
     "10.4 Desk screen (read-only)": [
@@ -270,6 +465,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083297
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010814937
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011127777
       }
     ],
     "10.5 Wire the disk flow into the router": [
@@ -277,6 +482,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083330
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011128489
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011321095
       }
     ],
     "11. Checkpoint - Desk milestone and commit": [
@@ -284,6 +499,11 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083363
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011332374
       }
     ],
     "12.1 Modal shell": [
@@ -473,6 +693,41 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004735833
+      }
+    ],
+    "4. Shared primitives and My Disks list": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005086017
+      }
+    ],
+    "5. Disk Editor, Look step": [
+      {
+        "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796005401112
+      }
+    ],
+    "8. Import the Magic Patterns results": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010217299
+      }
+    ],
+    "9. Pure desk libraries and the remaining ported components": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796010443219
+      }
+    ],
+    "10. Sleeve, CRT reading screen and read-only Desk": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011321177
       }
     ]
   }
