@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useMemo, useState, type MouseEvent, type Rea
 import LiveRegion from "../components/LiveRegion";
 import Screen, { MAIN_ID, ShellContext } from "../components/Screen";
 import { messageFor } from "../lib/errorMessages";
+import DiskEditor from "../screens/DiskEditor";
 import Landing from "../screens/Landing";
+import MyDisks from "../screens/MyDisks";
 import { useStore } from "../store";
 import Link from "./Link";
 import { hasNavigatedYet, navigate, usePathname } from "./navigation";
@@ -70,8 +72,11 @@ function renderRoute(pathname: string, hasToken: boolean): ReactNode {
     case "landing":
       return <Landing />;
     case "disks":
+      return <MyDisks />;
     case "diskNew":
+      return <DiskEditor />;
     case "diskEdit":
+      return <DiskEditor diskId={route.params.diskId} />;
     case "disk":
       return <Placeholder title={screenTitles[route.name]} />;
     default:

@@ -1,32 +1,54 @@
 import type { ReactNode } from "react";
 import Link from "../router/Link";
 
+export type BtnVariant = "primary" | "paper" | "ghost" | "danger";
+
 interface BtnProps {
   children: ReactNode;
+  /** Defaults to "paper" (cream, for dark surfaces). */
+  variant?: BtnVariant;
   /** Renders a router link instead of a button. */
   to?: string;
   onClick?: () => void;
   disabled?: boolean;
   type?: "button" | "submit";
   className?: string;
+  ariaLabel?: string;
 }
 
-// Flat, square-cornered, hard offset shadow. Only the "paper" variant exists so far;
-// add the others (primary, ghost, danger) when a screen needs them.
+// Flat, square-cornered, hard offset shadow, no gradients (ported from reference/hybrid.tsx).
 const base =
-  "inline-block bg-paper px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest text-ink shadow-[4px_4px_0_#e6a92b] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#e6a92b] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-block px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest transition disabled:cursor-not-allowed disabled:opacity-50";
 
-export default function Btn({ children, to, onClick, disabled, type = "button", className = "" }: BtnProps) {
-  const classes = `${base} ${className}`.trim();
+const variants: Record<BtnVariant, string> = {
+  primary:
+    "bg-tomato text-white shadow-[4px_4px_0_#2b2118] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2b2118]",
+  paper:
+    "bg-paper text-ink shadow-[4px_4px_0_#e6a92b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#e6a92b]",
+  ghost: "border-2 border-current bg-transparent hover:bg-ink hover:text-paper",
+  danger: "bg-ink text-paper shadow-[4px_4px_0_#d8452a]",
+};
+
+export default function Btn({
+  children,
+  variant = "paper",
+  to,
+  onClick,
+  disabled,
+  type = "button",
+  className = "",
+  ariaLabel,
+}: BtnProps) {
+  const classes = `${base} ${variants[variant]} ${className}`.trim();
   if (to !== undefined) {
     return (
-      <Link to={to} className={classes}>
+      <Link to={to} className={classes} aria-label={ariaLabel}>
         {children}
       </Link>
     );
   }
   return (
-    <button type={type} disabled={disabled} onClick={onClick} className={classes}>
+    <button type={type} aria-label={ariaLabel} disabled={disabled} onClick={onClick} className={classes}>
       {children}
     </button>
   );

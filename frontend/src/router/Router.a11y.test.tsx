@@ -56,7 +56,7 @@ describe("shell", () => {
     const h1 = screen.getByRole("heading", { level: 1, name: "New disk" });
     expect(document.activeElement).toBe(h1);
     expect(document.title).toBe("New disk · Floppygram");
-    expect(screen.getByRole("status").textContent).toContain("New disk page");
+    expect(screen.getAllByRole("status").some((r) => r.textContent?.includes("New disk page"))).toBe(true);
   });
 
   it("follows Back through popstate", async () => {

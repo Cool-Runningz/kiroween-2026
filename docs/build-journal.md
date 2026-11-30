@@ -4,6 +4,71 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: The Look step and the first-disk token notice
+
+**Covers:** phase-4-desk-experience, tasks 5.3 and 5.4 (completes top-level task 5; optional tests 5.2 and 5.5 not yet written)
+
+**What was built:**
+- `screens/DiskEditor.tsx`: the Look step (name, "From", plastic color, label style, Ghost Edition) for creating and editing a disk, with live preview, validation and error messages.
+- `components/RadioGroup.tsx`: a radio group where arrow keys move the choice and only the chosen option is a Tab stop.
+- `components/FirstDiskNotice.tsx`: after the first disk is created, a notice explains that the private link is the only way back, with a "Remember this browser" option and a copy-link button.
+
+**Concepts explained:**
+- **Management token returned once:** the backend creates the token on the first disk and returns it only in that response, storing just a hash. If the frontend loses it, nobody can recover it. That is why the notice appears before the app moves on.
+- **Roving tabindex:** in a group of related options, one Tab press enters the group and arrow keys move inside it, so a keyboard user does not tab through every option.
+- **Copy without rendering:** the edit link is built only inside the copy click handler and sent to the clipboard, so it is never in the page, in state, or in a log.
+
+**Decisions:**
+- The editor's h1 stays "New disk" or "Edit disk" (the Magic Patterns heading "Dress the disk." is an h2), because the router tests rely on those names.
+- The editor leaves the page after a create instead of staying in place, so the notice is not skipped.
+- The "Remember this browser" checkbox is not in the Magic Patterns frame. It was added in the same style as the Ghost checkbox and may need a design check.
+
+**Challenges:** None hit. Nothing was checked in a browser yet, including the 44px targets.
+
+**Takeaways:**
+- Anything shown only once (the token) needs a deliberate "you have seen this" step.
+- Keyboard behavior for custom controls has to be built by hand and tested.
+
+**Who did what:**
+- You approved the token approach in the design.
+- Kiro implemented both tasks. Understanding not confirmed.
+- Check yourself: (1) Why must the app show the token notice before moving on? (2) What does roving tabindex do for a keyboard user?
+
+---
+
+## 2026-11-29 - Phase 4: Disk options table, shared components and the My Disks list
+
+**Covers:** phase-4-desk-experience, tasks 4.1, 4.2, 4.3 and 5.1 (completes top-level task 4; optional tests 4.4 and 5.2 not yet written)
+
+**What was built:**
+- `lib/diskOptions.ts`: a translation table between the design's six plastic colors and four label styles and the words the backend accepts.
+- `lib/validation.ts`: client-side checks that mirror the backend limits (name lengths, link URL must be http or https, photo type and 10 MB size).
+- `Btn` (four variants), `Floppy` (label fonts, ghost mark, truncation), `Field`, `Sticky` and an empty `Sleeve`, ported from Magic Patterns.
+- `store/disksSlice.ts` and the My Disks screen with search, sort, empty and error states.
+
+**Concepts explained:**
+- **Translation table (anti-corruption layer):** a small module that converts between two vocabularies. The UI says "tomato", the backend says "cherry-red". If the backend words change, only this file changes, which keeps the frontend from being tightly coupled to the backend.
+- **Validating on both sides:** the browser checks input to give instant feedback, but the backend repeats every check because anyone can call the API without the browser. The frontend checks are a courtesy, not security.
+- **Stale response guard:** when a list request finishes after a newer one started, the slice ignores it, so an old answer cannot overwrite a fresher one.
+
+**Decisions:**
+- Search matches disk names only, not the "for Maya" line, because the label line is not stored (Open Decision 9).
+- Cards show a shortened label on the disk and a screen-reader-only full name. If you want the full name visible, that is a visual decision for Magic Patterns.
+- The My Disks sort and "Forget this browser" controls were not in the Magic Patterns frame, so they follow its underlined-button style.
+
+**Challenges:** None hit.
+
+**Takeaways:**
+- Validation rules now live in two places (frontend and backend), so changes must be made in both.
+- Contrast on the My Disks screen was adjusted by hand and still needs the task 20 check.
+
+**Who did what:**
+- You approved the translation table and the design.
+- Kiro implemented all of it. Understanding not confirmed.
+- Check yourself: (1) Why does the backend keep its own validation if the frontend already validates? (2) What bug does the stale-response guard prevent?
+
+---
+
 ## 2026-11-29 - Phase 4: App shell, token handling and the Landing screen
 
 **Covers:** phase-4-desk-experience, tasks 2.1, 2.3, 2.5 and 2.6 (completes top-level task 2; optional tests 2.2 and 2.4 not yet written)

@@ -58,18 +58,18 @@ Rules that apply to every task:
     - Add the axe test for Landing and a keyboard check that the skip link is the first tab stop.
     - _Requirements: 1.1, 1.3, 8.1, 16.3, 17.6_
 
-- [-] 3. Checkpoint - shell milestone and commit
+- [x] 3. Checkpoint - shell milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs, `node_modules`, or build output). Then commit with a message for the shell milestone.
 
-- [ ] 4. Shared primitives and My Disks list
-  - [~] 4.1 Disk options translation table
+- [x] 4. Shared primitives and My Disks list
+  - [x] 4.1 Disk options translation table
     - Create `frontend/src/lib/diskOptions.ts` (user-approved, no backend change): curated colors (tomato, blue, mustard, black, green, grape) and label styles (plain, handwritten, typed, stickers) mapped to the backend's allowed words, duplicated here rather than imported. Add Ghost Edition helpers (`colors = [plasticColor, "ghost-white"]` when on, first element always the plastic color) and `truncateLabel()`.
     - _Requirements: 5.12, 8.3, 8.4, 8.10_
-  - [~] 4.2 Port `Btn`, `Field`, `Floppy` and `Sticky`
+  - [x] 4.2 Port `Btn`, `Field`, `Floppy` and `Sticky`
     - Read `reference/hybrid.tsx` and `reference/Floppy.tsx` live via the magic-patterns MCP (read-only) and port into `frontend/src/components/`, one file each. `Floppy`: solid variant only, `aria-hidden` on decorative copies, label font from the label style, long names truncated. `Btn`: flat, square, hard offset shadow, no gradients. `Field`: labeled input, textarea and select wrapper with `aria-describedby` for errors.
     - _Requirements: 6.4, 8.13, 16.1, 16.2, 16.3_
-  - [~] 4.3 Disks slice and My Disks list
+  - [x] 4.3 Disks slice and My Disks list
     - Create `store/disksSlice.ts` and `screens/MyDisks.tsx` from the My Disks frame `bn5yPNEEqeyuB6NrjFPRxD`: `listDisks`, shelf with paper caption cards (name, `activeItemCount`, `totalWorkingSize`, "Never saved" or "Saved" with date), case-insensitive name search, sort by name and date with a visible active state, loading state in a `role="status"` region, empty shelf and "No disks match" states, the access-model line, "Forget this browser", "New disk", "Edit" (links to the disk route).
     - Do not show sharing statuses or a Share action. Display counts and sizes exactly as returned.
     - Add the axe test for My Disks.
@@ -78,27 +78,27 @@ Rules that apply to every task:
     - Filter and sort functions with concrete examples, `diskOptions` mapping covers every curated value and only yields backend-allowed words, `truncateLabel`, and a keyboard flow that reaches "Edit" and activates it.
     - _Requirements: 8.4, 9.3, 9.4, 21.2_
 
-- [ ] 5. Disk Editor, Look step
-  - [~] 5.1 Client-side validation module
+- [x] 5. Disk Editor, Look step
+  - [x] 5.1 Client-side validation module
     - Create `frontend/src/lib/validation.ts`: disk name (1 to 50 trimmed), "From" (0 to 50 trimmed), photo (JPEG/PNG/WebP by MIME type and matching extension, 1 byte to 10 MB), note (1 to 10,000 trimmed), link (valid `http`/`https`, at most 2,048 characters, label 1 to 100 trimmed). Pure functions, no I/O.
     - _Requirements: 8.2, 10.4, 10.5, 10.9, 10.10, 10.11_
   - [ ]* 5.2 Write property test for client validation
     - **Property 7: Client-side validation matches the documented bounds exactly**
     - Put it in `frontend/src/lib/validation.property.test.ts`.
     - **Validates: Requirements 10.9, 10.10, 10.11**
-  - [~] 5.3 Look step screen
+  - [x] 5.3 Look step screen
     - Create `screens/DiskEditor.tsx` (Look step only for now) from the Disk Editor frame `sBtAkRAJiUC7vLncS5dcQs`, with only the steps `Look` and `Fill` (the frame's Send step is Phase 5). Name and From fields, six plastic colors and four label styles as `role="radiogroup"` with arrow-key navigation, Ghost Edition toggle, live `Floppy` beside the form, targets at least 24 by 24 px.
     - Submit calls `createDisk` (new) or `updateDisk` (existing). Inline errors tied with `aria-describedby`, announced in a `role="alert"` region, input kept. Handle `VALIDATION_ERROR` and `DISK_LIMIT_REACHED` (with a link to My Disks). Show "Saved" or "Not saved yet" and say that name and look changes reach recipients only after Save. Omit the label line.
     - Add the axe test for the Look step.
     - _Requirements: 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 8.11, 8.12, 15.5_
-  - [~] 5.4 First-disk token notice
+  - [x] 5.4 First-disk token notice
     - After the first `createDisk` without a token succeeds, keep the returned `managementToken` via `tokenSlice`, show a plain-words notice that the private link or this browser is the only way back and that anyone holding it can manage the disks, and offer the "Remember this browser" checkbox (default off, tab-only storage). Later `createDisk` calls send the existing token. On success go to the Sleeve route.
     - _Requirements: 2.3, 2.4, 8.9_
   - [ ]* 5.5 Write unit tests for the Look step
     - Radio-group arrow-key behavior, validation messages tied to fields, `DISK_LIMIT_REACHED` message, token never present in the DOM or console during the create flow.
     - _Requirements: 8.7, 8.8, 21.2, 21.4_
 
-- [~] 6. Checkpoint - My Disks and Look step milestone, and commit
+- [-] 6. Checkpoint - My Disks and Look step milestone, and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 

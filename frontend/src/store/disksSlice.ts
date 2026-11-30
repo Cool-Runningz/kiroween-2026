@@ -1,0 +1,56 @@
+import type { StateCreator } from "zustand";
+import { listDisks, type PublicDisk } from "../api/disks";
+import { ApiError } from "../api/client";
+import { NETWORK_ERROR } from "../lib/errorMessages";
+import { handleUnauthorized } from "../router/unauthorized";
+
+export type DisksStatus = "idle" | "loading" | "ready" | "error";
+
+export interface DisksSlice {
+  disks: PublicDisk[];
+  disksStatus: DisksStatus;
+  /** Backend error code (or NETWORK_ERROR) of the last failed load, for `messageFor`. */
+  disksError: string | null;
+  /** Calls `listDisks` with the current token. A 401 raises the global alert (handleUnauthorized). */
+  loadDisks(): Promise<void>;
+  clearDisks(): void;
+}
+
+// Only the newest request may write its result.
+let latestLoad = 0;
+
+/** The slice reads the token from the store it is composed into. */
+export const createDisksSlice: StateCreator<
+  { managementToken: string | null } & DisksSlice,
+  [],
+  [],
+  DisksSlice
+> = (set, get) => ({
+  disks: [],
+  disksStatus: "idle",
+  disksError: null,
+  async loadDisks() {
+    const token = get().managementToken;
+    if (!token) {
+      set({ disks: [], disksStatus: "idle", disksError: null });
+      return;
+    }
+    const mine = ++latestLoad;
+    set({ disksStatus: "loading", disksError: null });
+    try {
+      const { disks } = await listDisks(token);
+      if (mine === latestLoad) set({ disks, disksStatus: "ready" });
+    } catch (error) {
+      if (mine !== latestLoad) return;
+      handleUnauthorized(error);
+      set({
+        disksStatus: "error",
+        disksError: error instanceof ApiError ? error.code : NETWORK_ERROR,
+      });
+    }
+  },
+  clearDisks() {
+    latestLoad++;
+    set({ disks: [], disksStatus: "idle", disksError: null });
+  },
+});
