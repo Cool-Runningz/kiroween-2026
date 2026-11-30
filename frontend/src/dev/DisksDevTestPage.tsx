@@ -9,6 +9,7 @@ import {
   updateDisk,
   type DiskMetadataInput,
 } from "../api/disks";
+import FilesDevSection from "./FilesDevSection";
 
 // Mirrors backend/src/lib/diskOptions.ts. Dev tool only; kept local so the
 // frontend does not import backend source.
@@ -124,8 +125,34 @@ export default function DisksDevTestPage() {
       (d) => setExpectedGeneration(String(d.publishedGeneration)),
     );
 
-  const handleDelete = () =>
-    run("Delete", 200, () => deleteDisk(diskId, token), (r) => `Deleted disk ${shortId(r.diskId)}`);
+  // Delete sweeps files first; while another operation holds the disk the backend answers
+  // OPERATION_IN_PROGRESS with Retry-After. Repeat the request after that delay.
+  async function handleDelete() {
+    for (let attempt = 1; attempt <= 10; attempt += 1) {
+      try {
+        const result = await deleteDisk(diskId, token);
+        setOutput(`Status: 200\n${JSON.stringify(result, null, 2)}`);
+        announce(`Deleted disk ${shortId(result.diskId)} — 200`);
+        return;
+      } catch (error) {
+        if (error instanceof ApiError && error.code === "OPERATION_IN_PROGRESS" && attempt < 10) {
+          const seconds = error.retryAfterSeconds ?? 1;
+          setOutput(`Status: ${error.status}\nCode: ${error.code}\nRetrying in ${seconds}s (attempt ${attempt})`);
+          announce(`Delete in progress; retrying in ${seconds} seconds`);
+          await new Promise((resolve) => window.setTimeout(resolve, seconds * 1000));
+          continue;
+        }
+        if (error instanceof ApiError) {
+          setOutput(`Status: ${error.status}\nCode: ${error.code}\nMessage: ${error.message}`);
+          announce(`Delete failed: ${error.code} — ${error.status}`);
+        } else {
+          setOutput("Request failed before a response was received (network or CORS error).");
+          announce("Delete failed: network error");
+        }
+        return;
+      }
+    }
+  }
 
   return (
     <section aria-labelledby="dev-test-heading">
@@ -231,6 +258,8 @@ export default function DisksDevTestPage() {
           Delete disk
         </button>
       </fieldset>
+
+      <FilesDevSection diskId={diskId} token={token} />
 
       <h3 id="dev-output-heading">Latest response</h3>
       {/* A named, focusable region so screen readers announce its name and

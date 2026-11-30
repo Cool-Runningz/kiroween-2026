@@ -223,14 +223,14 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - **Validates: Requirements 20.1, 20.2, 20.3**
     - _Requirements: 20.1, 20.2, 20.3_
 
-- [-] 14. Checkpoint — backend complete, then commit
+- [x] 14. Checkpoint — backend complete, then commit
   - Run `npx vitest --run` and `npx tsc --noEmit` in `backend/`, and `sam build`; confirm `template.yaml` changed only by the two endpoint parameters and variables
   - Ensure all tests pass, ask the user if questions arise
   - Before committing, check nothing sensitive is staged (same procedure as task 6: stage by name, `git diff --cached --name-only`, search the staged diff for `X-Amz-Signature`, `Bearer `, `MINIO_ROOT`, and confirm `backend/env.json` is not staged). Ask the user to confirm before running `git commit`
   - _Requirements: 11.1, 14.3, 14.5, 16.1_
 
-- [ ] 15. Frontend API client and Dev_Test_Page
-  - [~] 15.1 Create `frontend/src/api/files.ts` and expose `Retry-After`
+- [x] 15. Frontend API client and Dev_Test_Page
+  - [x] 15.1 Create `frontend/src/api/files.ts` and expose `Retry-After`
     - Typed functions for request upload, confirm, retry, cancel, list, add note, add link, edit note or link (returns the new file), remove; all use the existing `request()` helper with the token option. `ApiError` gains an optional `retryAfterSeconds` read from the `Retry-After` header
     - `uploadToUrl(uploadUrl, file, onProgress)` uses `XMLHttpRequest` for `upload.onprogress`, sets `Content-Type` to the declared MIME type, sends no `Authorization` header, and throws a distinct `UploadTransferError` on a network failure or non-2xx from S3
     - Keep upload and download URLs in memory only
@@ -241,47 +241,47 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - Mocked `fetch` and `XMLHttpRequest`: `Authorization` attached to Backend calls and absent on the S3 `PUT`; progress callback receives fractions; non-2xx throws `ApiError` with `status`, `code`, `retryAfterSeconds`; a failed S3 transfer throws `UploadTransferError`; edit returns the new `fileId`
     - _Requirements: 13.4, 13.6, 13.7, 16.11_
 
-  - [~] 15.3 Extend `frontend/src/dev/DisksDevTestPage.tsx` with a files section
+  - [x] 15.3 Extend `frontend/src/dev/DisksDevTestPage.tsx` with a files section
     - Labeled native file input (`accept` the three types), no drag and drop; per-file `progress` element with an accessible name; native retry, cancel and remove buttons whose accessible names include the file name; previews as `img` with the file name as alt text; labeled controls to add a note, add a link, edit and remove either; counters shown as numbers (`pendingUploadCount`, `totalWorkingSize` of 50 MB, `activeItemCount` of 100); `role="alert"` for Backend rejections; an `aria-live="polite"` region announcing upload start, progress milestones, completion, failure and item changes; a delete-disk control that repeats on `OPERATION_IN_PROGRESS` using `Retry-After`
     - Dev-only (`import.meta.env.DEV`), plain styling, no retro or gallery layout, fully keyboard-operable with visible focus; URLs and tokens are held in component state only and never logged
     - _Requirements: 8.8, 11.6, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11_
 
-  - [~] 15.4 Run automated accessibility and keyboard checks on the page
+  - [x] 15.4 Run automated accessibility and keyboard checks on the page
     - Add an axe check (`axe-core` through a vitest and jsdom test, adding dev dependencies and a jsdom environment only if they are missing; say so in the commit notes) that renders the page with a populated state and asserts no violations. Record a manual keyboard pass (file input, upload, retry, cancel, remove, note and link forms, focus visible, live regions) and a short screen-reader check of the upload flow in `docs/build-journal.md`
     - _Requirements: 15.2, 15.3, 15.4, 15.10_
 
-- [ ] 16. Journey and CORS scripts
-  - [~] 16.1 Create `backend/scripts/phase3-journey.sh`
+- [x] 16. Journey and CORS scripts
+  - [x] 16.1 Create `backend/scripts/phase3-journey.sh`
     - Bash with `curl` and the AWS-free helpers already used by `phase2-journey.sh`; takes `API_URL` and an optional SAM Local log file; must not start Docker, DynamoDB Local, MinIO, SAM Local or Vite. Prints PASS or FAIL per step and exits non-zero on failure; every `GET /disks` assertion uses the same bounded-retry helper as Phase 2
     - Steps: create disk; request upload; `PUT` bytes to the signed URL (a real tiny JPEG, PNG and WebP); confirm; list shows a preview URL that fetches the bytes; remove; cancel a second pending upload; capacity rejection (declare sizes past 50 MB across uploads); item-limit rejection (fill to 100 with notes); type rejection; note and link add and edit and remove; HEAD of a missing key surfaces as `UPLOAD_NOT_FOUND` and a forced 403 case surfaces as `INTERNAL_ERROR` where it can be produced; Save copies `totalPublishedSize`; a confirmation paused after its claim while DELETE runs returns `OPERATION_IN_PROGRESS`, and after the lease expires DELETE completes with nothing left under either prefix (pause by seeding an unexpired lease through a small helper against DynamoDB Local); DELETE sweeps every object
     - With a log file argument, fail if a management token or `X-Amz-Signature` appears in it
     - _Requirements: 4.13, 4.14, 10.7, 10.17, 11.1, 14.9, 14.10, 14.11, 14.12, 14.16_
 
-  - [~] 16.2 Extend `backend/scripts/check-cors.sh` for the new routes
+  - [x] 16.2 Extend `backend/scripts/check-cors.sh` for the new routes
     - Add preflight checks for `/disks/{diskId}/files`, `/disks/{diskId}/files/uploads`, `/disks/{diskId}/files/{fileId}` and `/disks/{diskId}/files/uploads/{fileId}/confirm` with `Origin: http://localhost:5173`, asserting the allowed origin, `Authorization` and `Content-Type` headers, and `GET`, `POST`, `PUT`, `DELETE`; assert the CORS headers on a 409 with `Retry-After` and that `Retry-After` is exposed. Add a MinIO preflight for `PUT` on a signed URL
     - If a check fails, limit the fix to CORS headers or OPTIONS handling
     - _Requirements: 3.2, 17.5, 17.6, 14.8_
 
-- [~] 17. Checkpoint — local stack journey and browser run (user-run)
+- [x] 17. Checkpoint — local stack journey and browser run (user-run)
   - Repeat the process and port check from task 1.1 first, and reuse whatever is already running. The user starts the long-running pieces in their own terminals: DynamoDB Local, MinIO (task 1.2 command), `node scripts/create-local-table.mjs`, `node scripts/create-local-bucket.mjs`, `sam local start-api --port 3000 --env-vars env.json`, and `npm run dev` in `frontend/`. Tasks must not start these servers
   - Run `scripts/phase3-journey.sh` (passing the SAM Local log file if captured) and `scripts/check-cors.sh` and confirm every step passes
   - In the browser at `http://localhost:5173`, through the Dev_Test_Page: upload each of the three types with progress, retry after stopping MinIO briefly, cancel, preview (this settles whether a `Content-Disposition: attachment` response renders in an `img`; if it does not, report it and ask the user before building the `inline` variant), note and link add and edit, remove, capacity and item-limit messages, Save, and delete the disk. Confirm no CORS errors in the console and that 4xx and 409 bodies are readable on the page
   - Ensure all tests pass, ask the user if questions arise
   - _Requirements: 8.8, 14.8, 14.9, 14.10, 14.11, 14.16, 15.10_
 
-- [ ] 18. Build journal and README
-  - [~] 18.1 Update `docs/build-journal.md`
+- [x] 18. Build journal and README
+  - [x] 18.1 Update `docs/build-journal.md`
     - Add a dated Phase 3 entry covering: the MinIO image tag and registry that worked, the enforcement and HEAD results (if not already complete from 1.4), the MinIO CORS difference, the `img` and `attachment` result from task 17, the keyboard and screen-reader pass from 15.4, and what remains unverified against a real bucket
     - _Requirements: 14.9, 14.14, 14.15, 18.3_
 
-  - [~] 18.2 Document the Phase 3 local workflow and limitations in `README.md`
+  - [x] 18.2 Document the Phase 3 local workflow and limitations in `README.md`
     - Local setup: DynamoDB Local, MinIO (pinned image, credentials via local environment variables, server-wide CORS variable), `create-local-bucket.mjs`, `env.json` keys, SAM Local, Vite, then the journey and CORS scripts; state that no AWS account is needed
     - State the constants in one place (10 MB per file, 50 MB per disk, 100 items, 15-minute upload URLs, 5-minute download URLs)
     - List the known limitations from Requirement 18.2 in full, including that the 50 MB cap is a reservation cap and not a physical storage bound, that presigned `PUT` is provisional with presigned POST and `content-length-range` as the documented fallback, and that MinIO and S3 CORS configuration differ
     - State that Phase 3 is not deployed and that one real-bucket check (signing, CORS, HEAD 404, signed-header enforcement) is deferred until an AWS account exists
     - _Requirements: 13.1, 14.13, 14.15, 18.1, 18.2, 18.3, 18.4_
 
-- [~] 19. Final checkpoint — Phase 3 complete, then commit
+- [-] 19. Final checkpoint — Phase 3 complete, then commit
   - Repeat the process and port check from task 1.1. Run `npx vitest --run` and `npx tsc --noEmit` in `backend/` and `frontend/`; confirm `template.yaml` changed only by the two endpoint parameters and variables, no AWS account or credentials were needed, and no recipient endpoint, `GSI2PK` write or Phase 4 styling was added
   - Before committing, check nothing sensitive is staged: stage files by name, run `git diff --cached --name-only`, confirm no `backend/env.json`, `.aws-sam/`, `node_modules/`, MinIO credentials, signed URLs, or management tokens, and search the staged diff for `X-Amz-Signature`, `Bearer `, `MINIO_ROOT`. Ask the user to confirm before running `git commit`
   - Ensure all tests pass, ask the user if questions arise

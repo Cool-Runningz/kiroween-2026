@@ -4,6 +4,100 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 3: Local verification summary and what is still unverified
+
+**Covers:** phase-3-file-uploads, task 18.1 (summarizes tasks 1.2-1.4, 15.4 and 17)
+
+**What was built:** Nothing new. This entry collects the Phase 3 results from local MinIO and the browser, and lists what has not been checked against a real bucket.
+
+**MinIO image that worked:** `ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z`, a community rebuild on GitHub Container Registry. The official `minio/minio` (Docker Hub) and `quay.io/minio/minio` images could not be pulled. Local use only.
+
+**Enforcement and HEAD (task 1.4, local MinIO):**
+- A 2000-byte and a 500-byte body against a signed length of 1000: HTTP 403 `SignatureDoesNotMatch`.
+- `text/html` against a signed `image/png`: HTTP 403 `SignatureDoesNotMatch`.
+- Matching length and type: HTTP 200. The signed URL had no checksum parameters.
+- `HeadObject` on a missing key: HTTP 404, using MinIO root credentials.
+
+**CORS difference:** MinIO Community has no per-bucket `PutBucketCors`, so local CORS is the server-wide `MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173`. The deployed bucket uses per-bucket `CorsRules` in `template.yaml`. The two are configured differently and the deployed one has not been exercised.
+
+**Local stack journey and browser run (task 17):**
+- `phase3-journey.sh`: 109 PASS, 1 SKIP. `check-cors.sh` passed.
+- An `img` does render a response served with `Content-Disposition: attachment`.
+- Retry after stopping MinIO mid-upload worked.
+- No CORS errors in the browser.
+
+**Automated accessibility and keyboard results (task 15.4):** 17 axe and keyboard tests in `FilesDevSection.a11y.test.tsx` pass. See the entry "Phase 3: Dev test page file section and automated accessibility checks". Contrast and visible focus cannot be judged in jsdom.
+
+**Not done (task 15.4):**
+- The manual screen-reader pass was not done.
+- The focus and contrast check was only a visual look at the browser's default focus ring. Contrast was not measured.
+
+**Still unverified against a real bucket (Requirement 14.15):**
+- Exact-size and type enforcement of the signed `PUT` on real S3.
+- Whether `HeadObject` on a missing key returns 404 rather than 403 under the Lambda's role (`S3CrudPolicy` includes `ListBucket`, so 404 is expected).
+- CORS on the real bucket, including preflight and the `Retry-After` header on API Gateway responses.
+- Phase 3 is not deployed.
+
+**Related entries:** backend invariants are in "Phase 3: Counter invariant tests and the resumable DELETE sweep". Deleting guards are in "Phase 3: Phase 2 writes now refuse a disk that is being deleted" and "Phase 3: Delete tests catch a disk that was still readable while deleting".
+
+**Who did what:** Kiro wrote this summary from the earlier entries and the task 17 results you reported. Understanding not confirmed.
+
+---
+
+## 2026-11-29 - Phase 3: Dev test page file section and automated accessibility checks
+
+**Covers:** phase-3-file-uploads, tasks 15.3 and 15.4 (completes top-level task 15)
+
+**What was built:**
+- `FilesDevSection.tsx`, rendered inside the dev test page: a labeled file picker, a progress element per upload, retry and cancel, previews as `img`, note and link add/edit/remove, counters, an alert region for rejections and a polite status region for progress. No drag and drop, no gallery.
+- 17 accessibility tests (axe, labels, live regions, tab order, keyboard use) in `FilesDevSection.a11y.test.tsx`.
+- Five dev dependencies, which you approved: jsdom 31.0.1, axe-core 4.14.1, @testing-library/react 16.3.3, @testing-library/dom 10.4.2, @testing-library/user-event 14.6.13.
+
+**Concepts explained:**
+- **axe:** a library that scans rendered HTML for accessibility rule violations such as missing labels. It catches structural problems but not everything, and in jsdom it cannot judge colour contrast or visible focus.
+- **Live region:** an element that screen readers announce when its text changes, so a user who cannot see the progress bar still hears "upload complete". `role="alert"` interrupts, `role="status"` waits politely.
+- **Focus loss:** when the button you pressed is removed from the page, the browser drops focus to the page body and a keyboard user loses their place.
+
+**Decisions:** The test tooling was only added after you approved it. Color contrast is excluded from the automated check and stays in the manual pass.
+
+**Challenges:** The keyboard test found a real defect: focus fell to the page body after Remove, Cancel, Retry and upload completion. A `keepFocus()` helper now moves it to a stable element (such as the items heading or the file input). Only the Remove case is covered by a test.
+
+**Takeaways:**
+- The page has not been run in a browser yet. Whether the `img` preview renders with `Content-Disposition: attachment` is settled in task 17.
+- The manual keyboard and screen-reader pass for task 15.4 is still owed, and will be recorded after your browser run.
+
+**Who did what:** You approved the dependencies. Kiro built the page, the tests and the focus fix. Understanding not confirmed.
+Check yourself: (1) What does a keyboard user lose when a focused button is removed? (2) Why can axe in jsdom not check contrast?
+
+---
+
+## 2026-11-29 - Phase 3: Browser upload client and the journey and CORS scripts
+
+**Covers:** phase-3-file-uploads, tasks 15.1, 16.1 and 16.2 (completes top-level task 16)
+
+**What was built:**
+- `frontend/src/api/files.ts` wraps the file routes and uploads with an XHR `PUT` that reports progress and can be aborted. `ApiError` now carries `retryAfterSeconds` from the `Retry-After` header.
+- `backend/scripts/phase3-journey.sh` walks the whole flow (photos, notes, links, limits, Save, a delete blocked by a live lease, the sweep). It was syntax-checked but not run, because you run the stack in task 17.
+- `check-cors.sh` checks the new routes and that `Retry-After` is exposed to browsers, plus a MinIO preflight.
+
+**Concepts explained:**
+- **Why XHR for the upload:** `fetch` cannot report upload progress, so a progress bar needs `XMLHttpRequest`. The browser sends the file straight to storage, and the management token is never sent there.
+- **CORS preflight:** before a cross-origin `PUT`, the browser asks the server which origins, methods and headers are allowed. MinIO needs this answered for `http://localhost:5173` as well as the API.
+- **Exposed headers:** a browser hides most response headers from page code unless the server lists them in `Access-Control-Expose-Headers`. Without that, the frontend could not read `Retry-After`.
+
+**Decisions:** API Gateway's own CORS block does not expose `Retry-After`. The Lambda sets it on every real response, so nothing is broken, and I did not change `template.yaml`. Adding `ExposeHeaders` there would only make Gateway-generated responses consistent, and needs your approval first.
+
+**Challenges:** A real 409 with `Retry-After` cannot be produced by a stateless CORS script, so it checks the exposure on 401 and 404 responses. The journey script writes a tiny JPEG from memory and assumes `GET /disks/{id}` returns the disk at the top level. Neither is verified until it runs.
+
+**Takeaways:**
+- A script that was never run is a draft. Task 17 is where it is really tested.
+- The client has no tests yet (task 15.2 is optional).
+
+**Who did what:** Kiro implemented all of it. Understanding not confirmed.
+Check yourself: (1) Why can the browser not use `fetch` for a progress bar? (2) What does `Access-Control-Expose-Headers` change?
+
+---
+
 ## 2026-11-29 - Phase 3: Delete tests catch a disk that was still readable while deleting
 
 **Covers:** phase-3-file-uploads, task 12.3 (completes top-level task 12)

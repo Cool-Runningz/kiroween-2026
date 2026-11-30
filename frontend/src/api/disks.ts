@@ -12,6 +12,7 @@ export interface PublicDisk {
   sharingEnabled: boolean;
   totalWorkingSize: number;
   totalPublishedSize: number;
+  activeItemCount?: number;
   createdAt: string;
 }
 

@@ -548,6 +548,11 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795995771709
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995792406
       }
     ],
     "15.1 Create `frontend/src/api/files.ts` and expose `Retry-After`": [
@@ -555,6 +560,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370339
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995797523
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795996834944
       }
     ],
     "15.3 Extend `frontend/src/dev/DisksDevTestPage.tsx` with a files section": [
@@ -562,6 +577,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370373
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795996848365
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795997584313
       }
     ],
     "15.4 Run automated accessibility and keyboard checks on the page": [
@@ -569,6 +594,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370407
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795997589569
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795997842374
       }
     ],
     "16.1 Create `backend/scripts/phase3-journey.sh`": [
@@ -576,6 +611,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370441
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995797578
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795996835083
       }
     ],
     "16.2 Extend `backend/scripts/check-cors.sh` for the new routes": [
@@ -583,6 +628,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370473
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795995797668
+      },
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795996835784
       }
     ],
     "17. Checkpoint — local stack journey and browser run (user-run)": [
@@ -590,6 +645,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370509
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795997979760
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998757492
       }
     ],
     "18.1 Update `docs/build-journal.md`": [
@@ -597,6 +662,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370544
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998760753
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998800198
       }
     ],
     "18.2 Document the Phase 3 local workflow and limitations in `README.md`": [
@@ -604,6 +679,16 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370582
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998760840
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998799573
       }
     ],
     "19. Final checkpoint — Phase 3 complete, then commit": [
@@ -611,6 +696,11 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795993370624
+      },
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998822198
       }
     ],
     "1. Pre-flight checks and local S3 feasibility (riskiest unknowns first)": [
@@ -688,6 +778,27 @@
         "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
         "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
         "timestamp": 1795995417455
+      }
+    ],
+    "16. Journey and CORS scripts": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795996835832
+      }
+    ],
+    "15. Frontend API client and Dev_Test_Page": [
+      {
+        "executionId": "14e4c132-9e93-435b-8e5b-b7e28138ffaf",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795997842462
+      }
+    ],
+    "18. Build journal and README": [
+      {
+        "executionId": "43e5c179-e493-4d3e-9e39-1f031dcf4259",
+        "chatSessionId": "sess_41cb92c0-ad4e-45c4-9391-da212c064146",
+        "timestamp": 1795998800234
       }
     ]
   }

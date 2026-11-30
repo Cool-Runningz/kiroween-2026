@@ -8,11 +8,17 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
 
-  constructor(status: number, code: string, message: string) {
+  /** Whole seconds from the `Retry-After` response header, when present and valid. */
+  readonly retryAfterSeconds?: number;
+
+  constructor(status: number, code: string, message: string, retryAfterSeconds?: number) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    if (retryAfterSeconds !== undefined) {
+      this.retryAfterSeconds = retryAfterSeconds;
+    }
   }
 }
 
@@ -30,6 +36,11 @@ async function readJson(response: Response): Promise<unknown> {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function parseRetryAfter(value: string | null): number | undefined {
+  if (value === null || !/^\d+$/.test(value.trim())) return undefined;
+  return Number.parseInt(value.trim(), 10);
 }
 
 export interface RequestOptions {
@@ -66,7 +77,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       isRecord(responseBody) && typeof responseBody.error === "string"
         ? responseBody.error
         : `Request failed with status ${response.status}`;
-    throw new ApiError(response.status, code, message);
+    throw new ApiError(
+      response.status,
+      code,
+      message,
+      parseRetryAfter(response.headers.get("Retry-After")),
+    );
   }
 
   return responseBody as T;

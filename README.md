@@ -105,3 +105,74 @@ These gaps are deliberate. Later phases and the Phase 4 UI are expected to handl
 - **Eventually consistent list.** `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent on AWS, so a just-created disk can be briefly missing from a list. DynamoDB Local does not reproduce this. The journey script retries list checks to allow for it.
 - **Draft versus published.** Edits (`PUT /disks/{diskId}`) change only the draft. Save copies the draft into the published fields (`name`, `creatorLabel`, `colors`, `labelStyle`) and increments `publishedGeneration`. Phase 2 responses show the draft values. Phase 5 recipient views are expected to read the published fields and treat a disk with no `savedAt` as not yet shared.
 - **Not deployed.** The Phase 1 deployment tasks remain on hold, and Phase 2 has not been deployed to AWS.
+
+## Phase 3: file uploads, run and verify locally
+
+Phase 3 (photos, notes, links) also runs entirely on your machine. It needs no AWS account, AWS credentials, or AWS CLI, and nothing is deployed. MinIO stands in for S3. Run each long-running command in its own terminal.
+
+1. **DynamoDB Local** and the **table**: same as Phase 2.
+2. **MinIO** (requires Docker). The official MinIO images can no longer be pulled, so this uses a pinned community rebuild of the last release. Choose your own local-only root credentials and do not commit them. Do not publish the ports beyond your machine.
+
+   ```bash
+   docker run -d --name floppygram-minio -p 9000:9000 -p 9001:9001 \
+     -e MINIO_ROOT_USER=<your local user> \
+     -e MINIO_ROOT_PASSWORD=<your local password> \
+     -e MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173 \
+     ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z \
+     server /data --console-address ":9001"
+   ```
+
+   MinIO needs a few seconds to start. Check it with `curl http://localhost:9000/minio/health/live`.
+
+3. **Create the bucket**, from `backend/`. The script reads `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` from your environment, so export the same values you gave the container.
+
+   ```bash
+   node scripts/create-local-bucket.mjs
+   ```
+
+   It creates `floppygram-local-bucket` and a 7-day expiration rule on `uploads/pending/` only, then reads the rule back. It is safe to re-run. Override the defaults with `S3_LOCAL_ENDPOINT` or `BUCKET_NAME`. It does not set CORS (see the limitations below).
+
+4. **Set `env.json`**, in `backend/`. Copy `env.json.example` if you have not already, and fill in the MinIO keys. `env.json` is gitignored; never commit real values.
+
+   | Key | Value |
+   | --- | --- |
+   | `S3_ENDPOINT` | `http://host.docker.internal:9000`. How the Lambda container reaches MinIO. |
+   | `S3_PUBLIC_ENDPOINT` | `http://localhost:9000`. The host that goes into signed URLs, so the browser can reach MinIO. |
+   | `S3_ACCESS_KEY_ID` | `<your local MinIO access key>` (the root user above) |
+   | `S3_SECRET_ACCESS_KEY` | `<your local MinIO secret key>` (the root password above) |
+
+5. **SAM Local** and **Vite**: same commands as Phase 2.
+6. **Run the checks**, from `backend/`, in another terminal:
+
+   ```bash
+   scripts/phase3-journey.sh
+   scripts/check-cors.sh
+   ```
+
+   `phase3-journey.sh` walks photos, notes, links, limits, save and delete with `curl`. Like the Phase 2 script it reads `API_URL` and takes an optional SAM Local log file to scan for leaked tokens and signed-URL text. It also talks to DynamoDB Local for one step, so `DYNAMODB_LOCAL_ENDPOINT` and `TABLE_NAME` apply. `check-cors.sh` sends preflight requests from `http://localhost:5173` to the API.
+
+### Phase 3 constants
+
+| Limit | Value |
+| --- | --- |
+| Per file | 10 MB |
+| Per disk | 50 MB |
+| Items per disk | 100 |
+| Upload URL lifetime | 15 minutes |
+| Download URL lifetime | 5 minutes |
+
+## Phase 3 known limitations
+
+- **Upload-time size enforcement is unproven on real S3.** MinIO rejected a mismatched length and type in the local check. Real S3 has not been tested. Presigned `PUT` is kept provisionally; presigned POST with `content-length-range` is the documented fallback. `HeadObject` at confirmation is the authority either way.
+- **The 50 MB cap is a reservation cap, not a physical bound.** An oversized object can be stored temporarily under `uploads/pending/`. It is never promoted, and is deleted on failed verification or expires after 7 days.
+- **Signed URLs stay valid until they expire.** This includes download URLs after a share revoke or disk delete, and an upload URL issued before a disk delete. A late upload is removed by the 7-day lifecycle rule.
+- **Orphans and leftovers.**
+  - A copy made by a confirmation that crashed before finalizing stays until the creator retries, cancels, or deletes the disk.
+  - Removed and replaced photos keep their S3 objects until the disk is deleted, so storage no longer counted toward capacity can accumulate.
+  - Superseded and removed items stay as rows until the disk is deleted, so stored rows can exceed 100.
+  - Abandoned pending objects expire after 7 days, but their photo items stay until cancelled.
+- **Delete can ask you to retry.** After a crashed confirmation, `DELETE` can return a retryable `409` for a short lease period. A disk being deleted is hidden until the delete completes.
+- **No rate limiting** on upload requests.
+- **MinIO and S3 CORS differ.** MinIO Community has no per-bucket CORS. Local CORS is the server-wide `MINIO_API_CORS_ALLOW_ORIGIN` variable set on the container, while the deployed bucket uses per-bucket `CorsRules` in `template.yaml`. A passing local CORS check does not prove the deployed rules.
+- **No real-bucket check yet.** Signing, CORS, the `HeadObject` 404 on a missing key, and signed-header enforcement have only been checked against MinIO. One real-bucket check is deferred until an AWS account exists.
+- **Not deployed.** Phase 3 has not been deployed to AWS.
