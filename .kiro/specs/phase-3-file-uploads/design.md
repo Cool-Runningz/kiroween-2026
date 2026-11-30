@@ -746,12 +746,19 @@ await doc.send(new TransactWriteCommand({
         UpdateExpression:
           "SET activeItemCount = if_not_exists(activeItemCount, :zero) + :one" +
           (isPhoto ? ", totalWorkingSize = totalWorkingSize + :size, pendingUploadCount = pendingUploadCount + :one" : ""),
+        // DynamoDB condition expressions can only compare values: no arithmetic and no
+        // if_not_exists. Arithmetic is done in code (maxBefore = capacity - size) and
+        // passed in as a value. if_not_exists is valid only in the UpdateExpression.
         ConditionExpression:
-          "attribute_not_exists(deleting) " +
+          "attribute_exists(PK) AND GSI1PK = :mgmt " +
+          "AND (attribute_not_exists(deleting) OR deleting = :false) " +
           "AND publishedGeneration = :expectedGen " +
-          "AND if_not_exists(activeItemCount, :zero) < :limit" +
-          (isPhoto ? " AND totalWorkingSize + :size <= :capacity" : ""),
-        ExpressionAttributeValues: { ":zero": 0, ":one": 1, ":limit": 100, ...(isPhoto ? { ":size": declaredSize, ":capacity": CAPACITY_LIMIT_BYTES } : {}) },
+          "AND (attribute_not_exists(activeItemCount) OR activeItemCount < :limit)" +
+          (isPhoto ? " AND totalWorkingSize <= :maxBefore" : ""),
+        ExpressionAttributeValues: {
+          ":mgmt": mgmtKey, ":false": false, ":zero": 0, ":one": 1, ":limit": 100, ":expectedGen": expectedGeneration,
+          ...(isPhoto ? { ":size": declaredSize, ":maxBefore": CAPACITY_LIMIT_BYTES - declaredSize } : {}),
+        },
       },
     },
     {
@@ -774,7 +781,7 @@ On a `TransactionCanceledException`, the handler re-reads the Disk_Item (a plain
 | `activeItemCount >= 100` | 409 `ITEM_LIMIT_REACHED` |
 | `totalWorkingSize + size > capacity` (photos only) | 409 `DISK_FULL` |
 
-`if_not_exists(activeItemCount, :zero)` means a disk created before Phase 3 (no `activeItemCount` attribute yet) is treated as 0 without any migration step (Requirement 2.20) — the very first Phase 3 write on such a disk simply starts the attribute at 1.
+A disk created before Phase 3 has no `activeItemCount` attribute. The condition `attribute_not_exists(activeItemCount) OR activeItemCount < :limit` treats it as 0, and `if_not_exists(activeItemCount, :zero)` in the update starts it at 1, so no migration step is needed (Requirement 2.20). The capacity check is written as `totalWorkingSize <= :maxBefore`, where `:maxBefore` is `CAPACITY_LIMIT_BYTES - declaredSize` computed in code, because DynamoDB conditions cannot add numbers (found while implementing task 7.2 and confirmed against DynamoDB Local).
 
 **Type/size validation happens before any of this, and before any S3 call:** `mimeType` must be exactly one of the three allowed values; the file name's extension (case-insensitive) must match that MIME type's allowed extensions; `sizeBytes` must be an integer from 1 to `FILE_SIZE_LIMIT_BYTES`. All three are checked in `modules/files.ts` before calling `fileStore.reservePhotoUpload`, so a bad type or an oversized declaration never reaches DynamoDB or S3 (Requirement 2.7).
 
