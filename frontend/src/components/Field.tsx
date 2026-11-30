@@ -4,7 +4,7 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 // Underlined control from the Disk Editor frame (sBtAkRAJiUC7vLncS5dcQs): mono uppercase label,
 // Fraunces value, ink bottom border that turns tomato on focus.
 const control =
-  "mt-1 w-full border-b-2 border-ink bg-transparent py-1 font-display text-2xl outline-none focus:border-tomato aria-[invalid=true]:border-tomato";
+  "mt-1 w-full border-b-2 border-ink bg-transparent py-1 font-display text-2xl focus:border-tomato aria-[invalid=true]:border-tomato";
 
 interface CommonProps {
   label: string;

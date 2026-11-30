@@ -13,6 +13,7 @@ Each phase gets its own focused spec instead of one large spec for the whole pro
 - **Phase 1, Technical Foundation** ([`.kiro/specs/phase-1-technical-foundation/`](.kiro/specs/phase-1-technical-foundation/)) used the design-first workflow. Most architecture decisions were settled during planning, so the [design](.kiro/specs/phase-1-technical-foundation/design.md) came first, the [requirements](.kiro/specs/phase-1-technical-foundation/requirements.md) were derived from it, and the [task plan](.kiro/specs/phase-1-technical-foundation/tasks.md) followed. Each document went through review rounds before the next one started. The task plan maps every task to the requirements it satisfies.
 - **Phase 2, Disk Persistence** ([`.kiro/specs/phase-2-disk-persistence/`](.kiro/specs/phase-2-disk-persistence/)) used the requirements-first workflow. Three open decisions were settled with the developer before the [requirements](.kiro/specs/phase-2-disk-persistence/requirements.md) were written: the management token is created on the first disk save, it travels in the `Authorization` header, and the frontend is limited to API client functions plus a dev-only test page.
 - **Phase 3, File Uploads and Storage** ([`.kiro/specs/phase-3-file-uploads/`](.kiro/specs/phase-3-file-uploads/)) used the requirements-first workflow. The [requirements](.kiro/specs/phase-3-file-uploads/requirements.md) were written with four decisions deliberately left open for the developer: how S3 is tested without an AWS account, whether notes and links ship alongside photos, how much frontend the phase includes, and how edits and removals are exposed in the API. Each is recorded with options, tradeoffs and a recommendation, and the affected requirements stay conditional until it is answered.
+- **Phase 4, Desk Experience** ([`.kiro/specs/phase-4-desk-experience/`](.kiro/specs/phase-4-desk-experience/)) used the requirements-first workflow. The [requirements](.kiro/specs/phase-4-desk-experience/requirements.md) left fourteen open decisions for the developer, each with options, tradeoffs and a recommendation, and the [design](.kiro/specs/phase-4-desk-experience/design.md) records the recommended default for each, which the developer accepted. The developer approved adding `fast-check` and kept a frontend translation table from the curated colors and label styles to the existing backend values, so the backend did not change. The Magic Patterns project was the single source of truth for the visuals, read live and read-only through MCP. The developer built the Creator Desk frame in Magic Patterns from a brief Kiro wrote, and Kiro then ported it to React components.
 
 ### Steering
 
@@ -176,3 +177,29 @@ Phase 3 (photos, notes, links) also runs entirely on your machine. It needs no A
 - **MinIO and S3 CORS differ.** MinIO Community has no per-bucket CORS. Local CORS is the server-wide `MINIO_API_CORS_ALLOW_ORIGIN` variable set on the container, while the deployed bucket uses per-bucket `CorsRules` in `template.yaml`. A passing local CORS check does not prove the deployed rules.
 - **No real-bucket check yet.** Signing, CORS, the `HeadObject` 404 on a missing key, and signed-header enforcement have only been checked against MinIO. One real-bucket check is deferred until an AWS account exists.
 - **Not deployed.** Phase 3 has not been deployed to AWS.
+
+## Phase 4: the creator desk, run and verify locally
+
+Phase 4 is the creator-facing interface in `frontend/`. It uses the same local stack as Phases 2 and 3: DynamoDB Local, the table script, MinIO, the bucket script, `env.json`, SAM Local and the Vite dev server. Use the commands from those sections. No AWS account is needed and nothing is deployed.
+
+From `frontend/`:
+
+```bash
+npm run dev        # Vite dev server at http://localhost:5173
+npm run typecheck
+npm test           # vitest --run
+```
+
+The manual accessibility checklist is [docs/a11y-manual-checklist.md](docs/a11y-manual-checklist.md).
+
+## Phase 4 known limitations
+
+- **No item reordering.** The backend returns no creation order, so the desk orders items by type, then `addedInGeneration`, then `fileId`. There are no reorder controls (Open Decision 6, Option A). An edited note or link gets a new `fileId`, so it can move position.
+- **No `labelLine`.** The second label line from the design is omitted. The label shows the disk name only (Open Decision 9, Option A).
+- **Ghost Edition is only the ghost mark on the disk label.** It is stored as a marker in the `colors` array. The desk, the My Disks shelf and the sleeve do not treat it as a separate look.
+- **Mute control wording is open.** The mute button uses `aria-pressed` and a name that states the current state, as Requirement 14.3 says. The Magic Patterns frame changes only the name. The developer has not decided between them.
+- **Unsaved state is unknown after a reload.** Unsaved changes are tracked for the current browser session only. After a reload the app cannot tell whether the working state differs from the saved one.
+- **Nothing is verified against real S3.** Uploads and previews were only run against MinIO.
+- **The manual checklist has not been run.** [docs/a11y-manual-checklist.md](docs/a11y-manual-checklist.md) (contrast, 320 px, VoiceOver) is still unchecked. The jsdom axe tests cannot judge color contrast.
+- **No mobile layouts.** Desktop and tablet only, with no horizontal scrolling at 320 px (Open Decision 10, Option A).
+- **Not deployed.** Phase 4 has not been deployed.

@@ -4,6 +4,8 @@ import { ApiError } from "../api/client";
 import Btn from "../components/Btn";
 import Crt from "../components/Crt";
 import Floppy from "../components/Floppy";
+import MuteToggle from "../components/MuteToggle";
+import { playReading } from "../lib/soundEngine";
 import Screen, { ScreenHeading } from "../components/Screen";
 import { isGhostEdition, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 import { NETWORK_ERROR } from "../lib/errorMessages";
@@ -80,6 +82,11 @@ export default function CrtReadingScreen({ diskId, onOpen }: CrtReadingScreenPro
   useEffect(() => {
     if (failed) actionsRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [failed]);
+
+  // The drive whirr plays once when the reading screen appears (silent unless "Open it" started the engine).
+  useEffect(() => {
+    playReading();
+  }, []);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
@@ -179,6 +186,7 @@ export default function CrtReadingScreen({ diskId, onOpen }: CrtReadingScreenPro
         )}
       </div>
       <p className="mt-4 font-mono text-xs text-paper/80">Nothing is installed. This disk is private to you.</p>
+      <MuteToggle className="mt-2 text-paper/90" />
     </Screen>
   );
 }

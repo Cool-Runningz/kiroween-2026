@@ -4,6 +4,100 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: Summary of contrast changes, known limits and what is still unverified
+
+**Covers:** phase-4-desk-experience, task 21.2 (summarizes tasks 1.2, 15, 13, 16 and 20.3)
+
+**What was built:** Nothing new in the app. This entry gathers the contrast and focus-ring changes and the known limits that are spread across the earlier Phase 4 entries, as Requirement 15.3 asks.
+
+**Concepts explained:** See "Phase 4: Tailwind v4, design tokens and a font-loading bug" for the two-tone focus ring, and "Phase 4: Accessibility sweep for motion, contrast and focus" for contrast ratios.
+
+**Decisions:**
+- Adjusted from the approved design: the focus ring is a 3px mustard outline plus a 2px ink halo (task 1.2). Two small tomato links failed at 3.73:1 and now use `#a8321c`. The Landing step numbers grew from `text-lg` to `text-xl` (task 20.3).
+- Open Decisions already settled in earlier entries: 5 (synthesized sound), 9 (search matches names only), 10 (no 44px target rule, since mobile is out of scope). Others are in their own entries.
+
+**Challenges:** Known limits, all in code or earlier entries:
+- After a reload the app cannot know about unsaved changes, so the status says "may have unsaved changes".
+- A Back press blocked by the leave guard leaves one extra history entry.
+- A change made while a save is in flight can be marked as saved.
+- Photos use the short-lived Preview_URL. If an image fails to load (for example, an expired URL), the Desk shows a placeholder and the item modal shows "Preview unavailable". A refreshed list brings new URLs.
+- `Retry-After` is read as whole seconds only. If it is missing or not a number, waits fall back to 2 seconds, and waits are limited to 1-30 seconds. The same rule covers confirm, cancel and delete retries.
+- Two uploads finishing together announce only the last "Uploaded" message.
+
+**Takeaways:**
+- Still unverified: everything in `docs/a11y-manual-checklist.md` (real-browser contrast, 320px, 200% zoom, VoiceOver), real S3 behavior (size enforcement, HEAD 404 versus 403, CORS), and the modal, dialogs and focus in a browser. Earlier checks use jsdom and mocks.
+- Optional tests marked "not yet written" in earlier entries are still open, including the cross-flow secrets test (20.5).
+
+**Who did what:**
+- Kiro wrote this summary from the repo and earlier entries. Understanding not confirmed.
+- Check yourself: (1) Which checks can only be done in a real browser? (2) Why is a fallback delay needed when `Retry-After` is missing?
+
+---
+
+## 2026-11-29 - Phase 4: Accessibility sweep for motion, contrast and focus
+
+**Covers:** phase-4-desk-experience, tasks 20.1-20.4 (completes top-level task 20; optional test 20.5 not yet written)
+
+**What was built:**
+- Reduced motion: hover lifts and transitions that were unguarded now use `motion-safe:`, and the Landing CRT cursor stops blinking. A test renders key screens with reduced motion on.
+- Contrast: `lib/contrast.ts` computes WCAG contrast ratios, and a test checks 37 color pairings. Two small tomato links failed (3.73:1) and now use the darker `#a8321c`. The Landing step numbers grew from `text-lg` to `text-xl` so mustard on felt counts as large text.
+- Focus: form fields and the My Disks search box no longer hide the focus ring. A new test scans every screen for nested controls, focusable content inside hidden areas, missing names and removed outlines.
+- `docs/a11y-manual-checklist.md`: steps for a browser contrast pass, 320px, 200% zoom, keyboard-only and VoiceOver checks. None of it has been run.
+
+**Concepts explained:**
+- **Contrast ratio:** a number from 1 to 21 comparing the brightness of text and its background. WCAG AA needs 4.5:1 for normal text and 3:1 for large text and for UI parts such as a focus ring. Semi-transparent colors are blended with the background first.
+- **`motion-safe:`:** a Tailwind prefix that applies a class only when the user has not asked for reduced motion.
+- **Automated versus manual checks:** jsdom cannot measure real contrast or screen-reader speech, so the tests check token pairings and markup rules, and the manual checklist covers what only a person in a browser can confirm.
+
+**Decisions:**
+- The contrast test copies the token colors instead of reading `index.css`, because the Tailwind plugin rewrites that file during tests. If a token changes, both must be updated.
+- The 44px minimum target size is not enforced, because mobile layouts are out of scope (Open Decision 10).
+
+**Challenges:** The motion and contrast sweeps ran at the same time. Partway through, 3 contrast tests failed and the typecheck errored on Node imports in the new test. After both sweeps finished, the typecheck was clean and all 360 tests passed.
+
+**Takeaways:**
+- The token pairings pass, but textured desk surfaces and real rendering still need the manual pass.
+- Three small visual changes came from contrast fixes: two link colors and the Landing step-number size.
+
+**Who did what:**
+- You set the accessibility rules in the steering files.
+- Kiro implemented the sweeps and wrote the checklist. Understanding not confirmed.
+- Check yourself: (1) Why does a focus ring need 3:1 against its background? (2) What can the jsdom tests not tell you about accessibility?
+
+---
+
+## 2026-11-29 - Phase 4: Synthesized sound effects and the mute control
+
+**Covers:** phase-4-desk-experience, tasks 18.1 and 18.2 (completes top-level task 18; optional test 18.3 not yet written)
+
+**What was built:**
+- `lib/soundEngine.ts`: four short cues (opening the disk, reading it, an upload completing, Save succeeding) made from tones in the browser. There are no audio files.
+- The engine starts only when "Open it" or "Skip the intro" is pressed. The "Play sounds" checkbox reflects the stored mute choice, and clearing it keeps sound off.
+- `MuteToggle` on the reading screen and the Fill step, plus the existing mute button on the Desk. Muting stops a playing sound at once and is remembered in `localStorage`.
+
+**Concepts explained:**
+- **Web Audio API:** the browser can generate sound from oscillators (tone generators) and gain (volume) envelopes, so the app needs no sound files, no downloads and no licensing.
+- **Autoplay policy:** browsers block sound until the user interacts with the page. That is why the engine is created inside the "Open it" click handler.
+- **`localStorage` for a preference:** a mute flag is harmless to store long term, unlike the management token.
+
+**Decisions:**
+- Sounds are synthesized (Open Decision 5), so there are no assets to license.
+- Clearing "Play sounds" on the sleeve saves the muted choice for later visits, which keeps Requirements 14.2 and 14.4 consistent.
+- Every sound-linked moment already has visible and spoken text, so no event relies on sound alone.
+
+**Challenges:** Two tests assumed the checkbox starts unchecked. It now follows the stored preference, so those tests set the muted state first.
+
+**Takeaways:**
+- Not checked in a browser yet: how the cues actually sound.
+- The cue call sites in the upload controller and reading screen have no direct tests.
+
+**Who did what:**
+- You approved synthesized sound and the mute behavior through the design.
+- Kiro implemented both tasks. Understanding not confirmed.
+- Check yourself: (1) Why must the audio engine be created inside a click handler? (2) Why is it fine to keep the mute flag in `localStorage` but not the token?
+
+---
+
 ## 2026-11-29 - Phase 4: Capacity reasons and error notices beside the controls
 
 **Covers:** phase-4-desk-experience, tasks 16.1 and 16.2 (completes top-level task 16; optional test 16.3 not yet written)

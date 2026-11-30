@@ -68,6 +68,11 @@ export default function SleeveScreen({ diskId, onOpen, onSkip, onGesture }: Slee
   const [fetched, setFetched] = useState<PublicDisk | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const descId = useId();
+
+  // "Play sounds" starts from the stored preference: checked unless sound was muted before (Req 14.2, 14.4).
+  useEffect(() => {
+    setPlaySounds(!useStore.getState().muted);
+  }, [setPlaySounds]);
   const disk = cached ?? (fetched?.diskId === diskId ? fetched : null);
 
   useEffect(() => {
@@ -167,7 +172,7 @@ export default function SleeveScreen({ diskId, onOpen, onSkip, onGesture }: Slee
         type="button"
         aria-describedby={descId}
         onClick={() => choose("open")}
-        className="mt-12 bg-mustard px-9 py-4 font-display text-2xl font-extrabold text-ink shadow-[5px_5px_0_#2b2118] motion-safe:transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2b2118]"
+        className="mt-12 bg-mustard px-9 py-4 font-display text-2xl font-extrabold text-ink shadow-[5px_5px_0_#2b2118] motion-safe:transition motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2b2118]"
       >
         Open it
       </button>

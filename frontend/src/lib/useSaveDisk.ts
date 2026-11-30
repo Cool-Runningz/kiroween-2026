@@ -4,6 +4,7 @@ import { saveDisk, type PublicDisk } from "../api/disks";
 import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
 import { messageFor, NETWORK_ERROR } from "./errorMessages";
+import { playSaveSuccess } from "./soundEngine";
 import { noteStaleWrite } from "./staleGuard";
 import { pendingCount } from "./uploadMachine";
 
@@ -44,6 +45,7 @@ export function useSaveDisk({ diskId, disk, setDisk, onSaved, onUploadsInFlight 
       setDisk(saved);
       useStore.getState().markSaved(diskId);
       setJustSaved(true);
+      playSaveSuccess(); // the visible "Saved" status already carries the same news
       onSaved?.();
       return true;
     } catch (error) {

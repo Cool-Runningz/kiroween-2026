@@ -5,6 +5,7 @@ import Floppy from "../components/Floppy";
 import Polaroid from "../components/Polaroid";
 import Screen, { APP_NAME, ScreenHeading } from "../components/Screen";
 import Sticky from "../components/Sticky";
+import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 import Link from "../router/Link";
 import { routePaths } from "../router/routes";
 
@@ -39,6 +40,7 @@ function PancakesArt() {
 }
 
 export default function Landing({ notice }: { notice?: string }) {
+  const reduced = usePrefersReducedMotion();
   const showSteps = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     const steps = document.getElementById(STEPS_ID);
@@ -88,13 +90,13 @@ export default function Landing({ notice }: { notice?: string }) {
           className="mt-14 flex flex-wrap gap-x-10 gap-y-3 font-mono text-xs uppercase tracking-widest text-paper/80"
         >
           <li>
-            <b className="mr-2 text-lg text-mustard">01</b>Fill it
+            <b className="mr-2 text-xl text-mustard">01</b>Fill it
           </li>
           <li>
-            <b className="mr-2 text-lg text-mustard">02</b>Label it
+            <b className="mr-2 text-xl text-mustard">02</b>Label it
           </li>
           <li>
-            <b className="mr-2 text-lg text-mustard">03</b>Hand it over
+            <b className="mr-2 text-xl text-mustard">03</b>Hand it over
           </li>
         </ol>
       </section>
@@ -112,7 +114,7 @@ export default function Landing({ notice }: { notice?: string }) {
             <br />
             <span className="text-phos-dim">8 ITEMS</span>
             <br />
-            DISK READY<span className="blink">█</span>
+            DISK READY<span className={reduced ? undefined : "blink"}>█</span>
           </p>
         </Crt>
         <Sticky rotate={5} width={190} className="absolute right-12 top-24">

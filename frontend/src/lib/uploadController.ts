@@ -23,6 +23,7 @@ import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
 import { bytesToMb, TOTAL_MB } from "./capacity";
 import { messageFor, type ErrorContext } from "./errorMessages";
+import { playUploadComplete } from "./soundEngine";
 import { isDiskStale, noteStaleWrite } from "./staleGuard";
 import {
   isAbort,
@@ -190,6 +191,7 @@ async function confirmLoop(diskId: string, fileId: string, fileName: string, sig
       localFiles.delete(fileId);
       await settleCommitted(diskId, file);
       notify("status", `Uploaded ${fileName}`);
+      playUploadComplete();
       return;
     } catch (error) {
       if (signal.aborted) return; // the user cancelled; cancel() owns the row now

@@ -19,13 +19,13 @@ interface BtnProps {
 
 // Flat, square-cornered, hard offset shadow, no gradients (ported from reference/hybrid.tsx).
 const base =
-  "inline-block px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-block px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<BtnVariant, string> = {
   primary:
-    "bg-tomato text-white shadow-[4px_4px_0_#2b2118] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2b2118]",
+    "bg-tomato text-white shadow-[4px_4px_0_#2b2118] motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[2px_2px_0_#2b2118]",
   paper:
-    "bg-paper text-ink shadow-[4px_4px_0_#e6a92b] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#e6a92b]",
+    "bg-paper text-ink shadow-[4px_4px_0_#e6a92b] motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[2px_2px_0_#e6a92b]",
   ghost: "border-2 border-current bg-transparent hover:bg-ink hover:text-paper",
   danger: "bg-ink text-paper shadow-[4px_4px_0_#d8452a]",
 };

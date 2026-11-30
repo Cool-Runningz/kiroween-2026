@@ -263,15 +263,15 @@ Rules that apply to every task:
     - An add that returns `DISK_FULL` keeps the rest of the Desk usable, 100-item state disables adds, generic errors show no status codes or response bodies.
     - _Requirements: 13.3, 13.4, 13.5, 13.14, 21.4_
 
-- [-] 17. Checkpoint - editing, saving and messaging milestone, and commit
+- [x] 17. Checkpoint - editing, saving and messaging milestone, and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Then commit.
 
-- [ ] 18. Sound effects
-  - [~] 18.1 Sound engine
+- [x] 18. Sound effects
+  - [x] 18.1 Sound engine
     - Create `lib/soundEngine.ts`: Web Audio synthesis (no files, no dependency) with four triggers (open, reading, upload complete, save success), lazy `AudioContext` created only by `init()`, mute preference read from `localStorage` (`floppygram:muted`, a boolean) before anything plays, `setMuted` stopping sounds at once, and every play wrapped so failures are silent.
     - _Requirements: 14.1, 14.4, 14.5, 14.6, 14.8_
-  - [~] 18.2 Wire sound and the mute control
+  - [x] 18.2 Wire sound and the mute control
     - Call `init()` only from "Open it" and "Skip the intro", staying muted when "Play sounds" is cleared. Wire the `DeskBar` mute `button` (`aria-pressed`, name states the current state) and a mute control on the Sleeve screen. Trigger the four sounds at their moments, each with a visible and live-region signal that does not depend on sound.
     - _Requirements: 3.6, 14.1, 14.2, 14.3, 14.7_
   - [ ]* 18.3 Write tests for the sound engine
@@ -286,32 +286,32 @@ Rules that apply to every task:
     - Arrow keys, Esc, focus on open and close, disabled ends.
     - _Requirements: 18.2, 21.2_
 
-- [ ] 20. Accessibility and quality polish
-  - [~] 20.1 Reduced-motion sweep
+- [x] 20. Accessibility and quality polish
+  - [x] 20.1 Reduced-motion sweep
     - Add one shared test that mocks `prefers-reduced-motion: reduce` and asserts no animation or transition class is applied on the Sleeve, CRT, Desk objects, modals and upload rows. Fix any gaps found, including hover transforms.
     - _Requirements: 15.1, 21.3_
-  - [~] 20.2 Focus, order and single-control sweep
+  - [x] 20.2 Focus, order and single-control sweep
     - Verify and fix: every interactive control shows the two-tone focus ring, each Desk object has exactly one Open control, Edit and Remove are separate, DOM order equals visual order for 0, 1, a few and 100 items, and no state is conveyed by color alone.
     - _Requirements: 6.5, 5.7, 15.4, 15.6_
-  - [~] 20.3 Contrast check as a unit test
+  - [x] 20.3 Contrast check as a unit test
     - Add a small pure contrast-ratio test over the exact pairings in Requirement 15.2 using values from `index.css`: `ink/60`, `ink/70`, `paper/80` labels on felt, walnut and slate, mustard text on felt, dim phosphor text on the CRT, and the mustard focus ring against paper. Adjust any failing pairing in `index.css`.
     - _Requirements: 15.2, 15.3_
-  - [~] 20.4 Manual checklists
+  - [x] 20.4 Manual checklists
     - Write `docs/a11y-manual-checklist.md` with two parts. (1) Browser pass, since jsdom axe disables color-contrast: run axe or DevTools contrast on Landing, My Disks, Look step, Sleeve, CRT, Desk and each dialog in a real browser, plus focus visibility on every surface, 320 px width with no horizontal scroll, and 200% text zoom. (2) Screen-reader checklist (VoiceOver) for arrival, reading, opening an item, uploading, saving and deleting.
     - _Requirements: 15.2, 20.3, 20.4, 21.5_
   - [ ]* 20.5 Write a cross-flow secrets test
     - Run the create, upload, save and delete flows with a spy on `console.*` and on `fetch` origins. Fail if the token, an Upload_URL, a Preview_URL, note text or a link URL or label appears in console output or in a URL, or if any origin other than the configured API, the upload and preview hosts and the font host is called.
     - _Requirements: 17.1, 17.2, 17.6, 21.4_
 
-- [ ] 21. Documentation
-  - [~] 21.1 README update
+- [x] 21. Documentation
+  - [x] 21.1 README update
     - In `README.md`, under "How we used Kiro" then "Specs", add a Phase 4 bullet after the Phase 3 bullet: link `.kiro/specs/phase-4-desk-experience/`, state it used the requirements-first workflow, that the requirements left fourteen open decisions for the developer, that Magic Patterns (read live via MCP) was the visual source, and that the developer approved `fast-check` and the frontend translation table for colors. Add a short note that item order has no reordering (Open Decision 6, Option A).
     - _Requirements: 5.8, 10.13_
-  - [~] 21.2 Build journal
+  - [x] 21.2 Build journal
     - Add a Phase 4 entry to `docs/build-journal.md`: the contrast and focus-ring adjustments from 1.2 and 20.3, decisions taken, and known limits (no unsaved-change detection after reload, preview URL expiry handling, `Retry-After` fallback).
     - _Requirements: 15.3_
 
-- [~] 22. Final checkpoint - full verification and commit
+- [-] 22. Final checkpoint - full verification and commit
   - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Confirm no backend or `template.yaml` file changed (`git status`). Ask the user to run `docs/a11y-manual-checklist.md` in a browser (contrast, 320 px, VoiceOver) and report results. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 

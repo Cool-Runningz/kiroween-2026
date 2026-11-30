@@ -49,7 +49,7 @@ function DiskCard({
     <li>
       <h2 className="sr-only">{disk.name}</h2>
       <div
-        className="transition hover:-translate-y-2"
+        className="motion-safe:transition motion-safe:hover:-translate-y-2"
         style={{
           transform: `rotate(${ROTATIONS[index % ROTATIONS.length]}deg)`,
           filter: "drop-shadow(0 14px 14px rgba(0,0,0,.45))",
@@ -90,7 +90,7 @@ function DiskCard({
             type="button"
             aria-label={`Delete ${disk.name}`}
             onClick={() => onDelete(disk)}
-            className={`ml-auto text-tomato ${linkButton}`}
+            className={`ml-auto text-[#a8321c] ${linkButton}`}
           >
             Delete
           </button>
@@ -204,7 +204,7 @@ export default function MyDisks() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="disk name"
-              className="w-44 bg-transparent normal-case outline-none placeholder:text-paper/80"
+              className="w-44 bg-transparent normal-case placeholder:text-paper/80"
             />
           </label>
           <div role="group" aria-label="Sort by" className="flex items-center gap-3">

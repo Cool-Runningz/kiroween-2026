@@ -132,7 +132,7 @@ export default function DeleteDialog({ disk, onClose, onDeleted }: DeleteDialogP
           type="button"
           onClick={onClose}
           disabled={busy}
-          className="inline-block border-2 border-current bg-transparent px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest transition hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-block border-2 border-current bg-transparent px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition hover:bg-ink hover:text-paper disabled:cursor-not-allowed disabled:opacity-50"
         >
           Keep it
         </button>

@@ -8,6 +8,7 @@ import DiskEditor from "../screens/DiskEditor";
 import Landing from "../screens/Landing";
 import MyDisks from "../screens/MyDisks";
 import SleeveScreen from "../screens/SleeveScreen";
+import { startSound } from "../lib/startSound";
 import { useStore } from "../store";
 import type { DeskStage } from "../store/uiSlice";
 import Link from "./Link";
@@ -81,7 +82,7 @@ function DiskFlow({ diskId }: { diskId: string }) {
     <>
       <LiveRegion message={announcement} />
       {stage === "arrival" ? (
-        <SleeveScreen diskId={diskId} onOpen={() => go("reading")} onSkip={() => go("desk")} />
+        <SleeveScreen diskId={diskId} onOpen={() => go("reading")} onSkip={() => go("desk")} onGesture={startSound} />
       ) : stage === "reading" ? (
         <CrtReadingScreen diskId={diskId} onOpen={() => go("desk")} />
       ) : (

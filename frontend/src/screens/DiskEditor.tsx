@@ -10,6 +10,7 @@ import Floppy from "../components/Floppy";
 import LeaveDialog from "../components/LeaveDialog";
 import { SAVE_STATUS_TEXT, type DeskSaveState } from "../components/DeskBar";
 import LiveRegion from "../components/LiveRegion";
+import MuteToggle from "../components/MuteToggle";
 import StaleBanner from "../components/StaleBanner";
 import RadioGroup, { type RadioOption } from "../components/RadioGroup";
 import Screen, { ScreenHeading } from "../components/Screen";
@@ -538,6 +539,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                   >
                     Save disk
                   </button>
+                  <MuteToggle />
                   {saveError ? (
                     <span role="alert" className="text-sm text-[#a8321c]">
                       {saveError}

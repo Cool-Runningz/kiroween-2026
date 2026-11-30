@@ -46,7 +46,7 @@ function setup() {
 
 beforeEach(() => {
   vi.mocked(getDisk).mockResolvedValue(disk);
-  useStore.setState({ managementToken: "test-token", disks: [], playSounds: false });
+  useStore.setState({ managementToken: "test-token", disks: [], playSounds: false, muted: true });
   stubMotion(false);
 });
 afterEach(() => {

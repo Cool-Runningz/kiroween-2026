@@ -70,7 +70,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
         <button
           type="button"
           onClick={copy}
-          className={`mt-2 inline-flex min-h-11 items-center text-tomato underline underline-offset-4 ${mono}`}
+          className={`mt-2 inline-flex min-h-11 items-center text-[#a8321c] underline underline-offset-4 ${mono}`}
         >
           Copy edit link
         </button>

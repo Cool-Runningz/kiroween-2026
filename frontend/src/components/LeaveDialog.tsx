@@ -19,7 +19,7 @@ export interface LeaveDialogProps {
 const HEADING_ID = "leave-dialog-title";
 const NOTE_ID = "leave-dialog-save-note";
 const button =
-  "min-h-11 px-5 py-2 font-mono text-xs font-medium uppercase tracking-widest transition disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
+  "min-h-11 px-5 py-2 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 const keep = `${button} bg-ink text-paper shadow-[4px_4px_0_#d8452a]`;
 const other = `${button} border-2 border-ink bg-transparent text-ink`;
 

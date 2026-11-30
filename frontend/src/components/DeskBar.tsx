@@ -86,7 +86,7 @@ export default function DeskBar({
           onClick={onSave}
           disabled={saveDisabled}
           aria-describedby={uploadsPending ? UPLOADS_NOTE_ID : undefined}
-          className="min-h-10 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] transition enabled:hover:translate-x-[2px] enabled:hover:translate-y-[2px] enabled:hover:shadow-[2px_2px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
+          className="min-h-10 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] motion-safe:transition motion-safe:enabled:hover:translate-x-[2px] motion-safe:enabled:hover:translate-y-[2px] enabled:hover:shadow-[2px_2px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
         >
           Save disk
         </button>

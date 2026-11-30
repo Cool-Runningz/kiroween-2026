@@ -180,6 +180,7 @@ describe("disk flow", () => {
 
   it("goes straight to the desk with Skip the intro and keeps the sound choice", async () => {
     const user = userEvent.setup();
+    useStore.setState({ muted: true });
     window.history.replaceState(null, "", "/disks");
     render(<Router />);
     go("/disks/d2");

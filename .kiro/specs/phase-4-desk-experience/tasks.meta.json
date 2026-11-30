@@ -776,6 +776,11 @@
         "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796014771479
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014810166
       }
     ],
     "18.1 Sound engine": [
@@ -783,6 +788,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083904
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014814344
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014892427
       }
     ],
     "18.2 Wire sound and the mute control": [
@@ -790,6 +805,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083939
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014892505
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015004840
       }
     ],
     "20.1 Reduced-motion sweep": [
@@ -797,6 +822,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083971
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015019063
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015147330
       }
     ],
     "20.2 Focus, order and single-control sweep": [
@@ -804,6 +839,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084005
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015154877
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015263154
       }
     ],
     "20.3 Contrast check as a unit test": [
@@ -811,6 +856,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084045
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015019445
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015148259
       }
     ],
     "20.4 Manual checklists": [
@@ -818,6 +873,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084081
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015155718
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015262235
       }
     ],
     "21.1 README update": [
@@ -825,6 +890,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084114
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015280622
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015326406
       }
     ],
     "21.2 Build journal": [
@@ -832,6 +907,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084154
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015281094
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015327979
       }
     ],
     "22. Final checkpoint - full verification and commit": [
@@ -839,6 +924,11 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004084192
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015332628
       }
     ],
     "1. Tailwind v4, design tokens and dependencies": [
@@ -916,6 +1006,27 @@
         "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796014753418
+      }
+    ],
+    "18. Sound effects": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015004939
+      }
+    ],
+    "20. Accessibility and quality polish": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015263203
+      }
+    ],
+    "21. Documentation": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796015328026
       }
     ]
   }

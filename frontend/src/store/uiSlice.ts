@@ -1,12 +1,13 @@
 import type { StateCreator } from "zustand";
 import { dirtyReducer } from "../lib/dirtyTracking";
+import { readStoredMuted, setMuted as persistMuted } from "../lib/soundEngine";
 
 export type ActiveDialog = "rename" | "delete" | "leave" | null;
 export type EditorStep = "look" | "fill";
 /** Where the creator is inside `/disks/:diskId`. Not part of the URL. */
 export type DeskStage = "arrival" | "reading" | "desk";
 
-/** UI-only state. Nothing here is persisted; `muted` is state only (the sound engine owns storage). */
+/** UI-only state. Nothing here is persisted except `muted`, which mirrors the sound engine's stored preference. */
 export interface UiSlice {
   openItemFileId: string | null;
   activeDialog: ActiveDialog;
@@ -40,7 +41,7 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
   editorStep: "look",
   dirtyByDisk: {},
   staleDisk: {},
-  muted: false,
+  muted: readStoredMuted(),
   playSounds: false,
   deskStageByDisk: {},
   setDeskStage: (diskId, stage) =>
@@ -54,6 +55,9 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
     set((s) => ({ dirtyByDisk: dirtyReducer(s.dirtyByDisk, { type: "save", diskId }) })),
   markStale: (diskId) => set((s) => ({ staleDisk: { ...s.staleDisk, [diskId]: true } })),
   clearStale: (diskId) => set((s) => ({ staleDisk: { ...s.staleDisk, [diskId]: false } })),
-  setMuted: (muted) => set({ muted }),
+  setMuted: (muted) => {
+    persistMuted(muted);
+    set({ muted });
+  },
   setPlaySounds: (playSounds) => set({ playSounds }),
 });
