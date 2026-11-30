@@ -281,7 +281,7 @@ Add photos, notes and links to disks, validated locally only (SAM Local, DynamoD
     - State that Phase 3 is not deployed and that one real-bucket check (signing, CORS, HEAD 404, signed-header enforcement) is deferred until an AWS account exists
     - _Requirements: 13.1, 14.13, 14.15, 18.1, 18.2, 18.3, 18.4_
 
-- [-] 19. Final checkpoint — Phase 3 complete, then commit
+- [x] 19. Final checkpoint — Phase 3 complete, then commit
   - Repeat the process and port check from task 1.1. Run `npx vitest --run` and `npx tsc --noEmit` in `backend/` and `frontend/`; confirm `template.yaml` changed only by the two endpoint parameters and variables, no AWS account or credentials were needed, and no recipient endpoint, `GSI2PK` write or Phase 4 styling was added
   - Before committing, check nothing sensitive is staged: stage files by name, run `git diff --cached --name-only`, confirm no `backend/env.json`, `.aws-sam/`, `node_modules/`, MinIO credentials, signed URLs, or management tokens, and search the staged diff for `X-Amz-Signature`, `Bearer `, `MINIO_ROOT`. Ask the user to confirm before running `git commit`
   - Ensure all tests pass, ask the user if questions arise
