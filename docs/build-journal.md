@@ -4,6 +4,30 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: Final checkpoint, all required tasks committed
+
+**Covers:** phase-4-desk-experience, task 22 (final checkpoint)
+
+**What was built:** Nothing new. The remaining Phase 4 changes were committed locally (`65e427d`, not pushed). For what is still unverified, see "Phase 4: Summary of contrast changes, known limits and what is still unverified".
+
+**Concepts explained:**
+- **Regression check across the stack:** even though Phase 4 changed only the frontend, the backend suite was run once to confirm nothing there broke, and `git status` confirmed `backend/` and `template.yaml` were untouched.
+
+**Decisions:** Optional tasks (property tests, extra keyboard tests, the guided tour) were left unbuilt. They are marked optional in `tasks.md`.
+
+**Challenges:** None hit at this checkpoint.
+
+**Takeaways:**
+- Frontend: typecheck clean, 367 tests in 45 files pass, build succeeds. Backend: 269 tests in 20 files pass.
+- No browser smoke test was run, and SAM Local was not started.
+
+**Who did what:**
+- You approved the spec and provided the Creator Desk design.
+- Kiro ran the checks and made the commit. Understanding not confirmed.
+- Check yourself: (1) Why run the backend tests when only the frontend changed?
+
+---
+
 ## 2026-11-29 - Phase 4: Summary of contrast changes, known limits and what is still unverified
 
 **Covers:** phase-4-desk-experience, task 21.2 (summarizes tasks 1.2, 15, 13, 16 and 20.3)

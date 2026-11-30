@@ -311,7 +311,7 @@ Rules that apply to every task:
     - Add a Phase 4 entry to `docs/build-journal.md`: the contrast and focus-ring adjustments from 1.2 and 20.3, decisions taken, and known limits (no unsaved-change detection after reload, preview URL expiry handling, `Retry-After` fallback).
     - _Requirements: 15.3_
 
-- [-] 22. Final checkpoint - full verification and commit
+- [x] 22. Final checkpoint - full verification and commit
   - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Confirm no backend or `template.yaml` file changed (`git status`). Ask the user to run `docs/a11y-manual-checklist.md` in a browser (contrast, 320 px, VoiceOver) and report results. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged (no `.env*`, `env.json`, tokens, signed URLs). Then commit.
 
