@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import DeleteDialog from "../components/DeleteDialog";
+import RenameDialog from "../components/RenameDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
 import LiveRegion from "../components/LiveRegion";
@@ -20,14 +22,23 @@ import { navigate } from "../router/navigation";
 import { routePaths } from "../router/routes";
 import { useStore } from "../store";
 
-// My Disks frame (bn5yPNEEqeyuB6NrjFPRxD). Share, Rename and Delete are not here yet:
-// Share is Phase 5, Rename and Delete arrive with task 15.3.
+// My Disks frame (bn5yPNEEqeyuB6NrjFPRxD). Share is Phase 5 and is not here yet.
 
 const ROTATIONS = [-2, 1.5, -1, 2];
 const mono = "font-mono text-xs uppercase tracking-widest";
 const linkButton = "underline underline-offset-4";
 
-function DiskCard({ disk, index }: { disk: PublicDisk; index: number }) {
+function DiskCard({
+  disk,
+  index,
+  onRename,
+  onDelete,
+}: {
+  disk: PublicDisk;
+  index: number;
+  onRename: (disk: PublicDisk) => void;
+  onDelete: (disk: PublicDisk) => void;
+}) {
   const counts = [
     disk.activeItemCount === undefined ? null : formatItemCount(disk.activeItemCount),
     formatBytes(disk.totalWorkingSize),
@@ -64,9 +75,25 @@ function DiskCard({ disk, index }: { disk: PublicDisk; index: number }) {
           {savedStatus(disk.savedAt)}
         </p>
         <div className="mt-3 flex gap-3 font-mono text-[11px] uppercase tracking-widest">
-          <Link to={routePaths.disk(disk.diskId)} aria-label={`Edit ${disk.name}`} className={linkButton}>
+          <Link
+            to={routePaths.disk(disk.diskId)}
+            aria-label={`Edit ${disk.name}`}
+            data-disk-edit={disk.diskId}
+            className={linkButton}
+          >
             Edit
           </Link>
+          <button type="button" aria-label={`Rename ${disk.name}`} onClick={() => onRename(disk)} className={linkButton}>
+            Rename
+          </button>
+          <button
+            type="button"
+            aria-label={`Delete ${disk.name}`}
+            onClick={() => onDelete(disk)}
+            className={`ml-auto text-tomato ${linkButton}`}
+          >
+            Delete
+          </button>
         </div>
       </div>
     </li>
@@ -83,6 +110,13 @@ export default function MyDisks() {
 
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<DiskSort>("date");
+  const [renaming, setRenaming] = useState<PublicDisk | null>(null);
+  const [deleting, setDeleting] = useState<PublicDisk | null>(null);
+  const replaceDisk = useStore((s) => s.replaceDisk);
+  const removeDisk = useStore((s) => s.removeDisk);
+  // Set when a dialog finishes. The effect below runs after the dialog (and its inert backdrop) is gone.
+  const [after, setAfter] = useState<{ notice: string; focusDiskId?: string | null } | null>(null);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     void loadDisks();
@@ -92,6 +126,37 @@ export default function MyDisks() {
   const loading = status === "idle" || status === "loading";
   const shelfEmpty = status === "ready" && disks.length === 0;
   const noMatch = status === "ready" && disks.length > 0 && shelf.length === 0;
+
+  useEffect(() => {
+    if (!after) return;
+    setNotice(after.notice);
+    if (after.focusDiskId !== undefined) {
+      const newDisk = document.querySelector<HTMLElement>('header a[href$="/disks/new"]');
+      const card = after.focusDiskId
+        ? document.querySelector<HTMLElement>(`[data-disk-edit="${CSS.escape(after.focusDiskId)}"]`)
+        : null;
+      (card ?? newDisk)?.focus();
+    }
+    setAfter(null);
+  }, [after]);
+
+  const finishRename = (updated: PublicDisk) => {
+    replaceDisk(updated);
+    setRenaming(null);
+    setAfter({ notice: `Renamed to ${updated.name}. Recipients see the new name after you save the disk.` });
+  };
+
+  const finishDelete = (diskId: string) => {
+    const gone = disks.find((d) => d.diskId === diskId);
+    const i = shelf.findIndex((d) => d.diskId === diskId);
+    const next = shelf[i + 1] ?? shelf[i - 1];
+    removeDisk(diskId);
+    setDeleting(null);
+    setAfter({
+      notice: gone ? `${gone.name} was deleted.` : "The disk was deleted.",
+      focusDiskId: next && next.diskId !== diskId ? next.diskId : null,
+    });
+  };
 
   const forgetBrowser = () => {
     forget();
@@ -161,6 +226,8 @@ export default function MyDisks() {
 
       <LiveRegion message={announcement} visible={loading} className="mt-10 font-mono text-sm uppercase tracking-widest" />
 
+      <LiveRegion message={notice} />
+
       {status === "error" && errorCode !== "UNAUTHORIZED" && (
         <div role="alert" className="mt-10 max-w-prose bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">
           <p>{messageFor(errorCode ?? "")}</p>
@@ -200,10 +267,13 @@ export default function MyDisks() {
       {shelf.length > 0 && (
         <ul aria-label="Your disks" className="mt-10 grid grid-cols-4 gap-x-8 gap-y-14">
           {shelf.map((disk, i) => (
-            <DiskCard key={disk.diskId} disk={disk} index={i} />
+            <DiskCard key={disk.diskId} disk={disk} index={i} onRename={setRenaming} onDelete={setDeleting} />
           ))}
         </ul>
       )}
+
+      {renaming && <RenameDialog disk={renaming} onClose={() => setRenaming(null)} onRenamed={finishRename} />}
+      {deleting && <DeleteDialog disk={deleting} onClose={() => setDeleting(null)} onDeleted={finishDelete} />}
     </Screen>
   );
 }

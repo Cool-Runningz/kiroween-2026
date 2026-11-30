@@ -182,66 +182,66 @@ Rules that apply to every task:
     - Open a disk from My Disks to the Desk by keyboard, "Skip the intro" path, and reduced-motion check that no animation class is present.
     - _Requirements: 21.2, 21.3_
 
-- [-] 11. Checkpoint - Desk milestone and commit
+- [x] 11. Checkpoint - Desk milestone and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Then commit.
 
-- [ ] 12. Item modal and notes and links (add, edit, remove)
-  - [~] 12.1 Modal shell
+- [x] 12. Item modal and notes and links (add, edit, remove)
+  - [x] 12.1 Modal shell
     - Create `components/ModalShell.tsx`: `role="dialog"` or `alertdialog`, `aria-modal`, required accessible name, focus to the first control or a given initial ref, Tab trap, background `inert`, Esc closes, focus returns to the opener (or a fallback id), no transitions under reduced motion.
     - _Requirements: 7.2, 7.3, 7.4, 7.5, 7.10_
   - [ ]* 12.2 Write unit tests for the modal shell
     - Focus trap both directions, Esc, focus return, fallback focus target, axe check.
     - _Requirements: 7.3, 7.4, 21.1_
-  - [~] 12.3 Item modal
+  - [x] 12.3 Item modal
     - Open from the single Open control. Photo with caption, file name and size. Letter in full in Courier Prime as plain text, rotation at most 1 degree. "Edit" for notes and links and "Remove" for all types. Wire openers on the Desk.
     - _Requirements: 7.1, 7.6, 7.7, 7.8, 7.9_
-  - [~] 12.4 Add letter and add link
+  - [x] 12.4 Add letter and add link
     - Forms in `ModalShell` using `Field` and `lib/validation.ts`; call `addNote` and `addLink`, refetch files, mark dirty. Add controls on the `DeskBar` with the limits text (50 MB, 10 MB, 100 items, JPEG/PNG/WebP). Inline errors with `role="alert"`.
     - _Requirements: 10.1, 10.4, 10.5, 10.12, 12.4_
-  - [~] 12.5 Edit and remove
+  - [x] 12.5 Edit and remove
     - Edit calls `editFile` and replaces the old object with the returned file (new `fileId`). Remove calls `removeFile`, removes the object, announces it, and moves focus to the next object or the add controls. Say that the earlier saved version stays visible to recipients until Save. If the opened item is removed or replaced, close the modal and move focus the same way.
     - _Requirements: 7.11, 10.6, 10.7, 10.8_
-  - [~] 12.6 Stale-write guard
+  - [x] 12.6 Stale-write guard
     - On `STALE_WRITE` mark the disk stale, block every further write for it in code (not only disabled buttons), show the `role="alert"` message and "Reload disk", which refetches the disk and files and clears the flag. Use for add, edit and remove now and for Save in task 15.
     - _Requirements: 12.9, 13.10_
   - [ ]* 12.7 Write keyboard-flow tests for items
     - Open and close the modal with focus return, add a letter by keyboard, remove with focus moving to the next object, plain-text rendering of `<script>`-like note text.
     - _Requirements: 7.4, 7.7, 21.2_
 
-- [ ] 13. Photo upload flow
-  - [~] 13.1 Upload state machine
+- [x] 13. Photo upload flow
+  - [x] 13.1 Upload state machine
     - Create `lib/uploadMachine.ts`, the pure reducer from design.md (statuses uploading, confirming, failed; bounded confirm attempts of 5; cancel removes the row for good).
     - _Requirements: 11.6, 11.7, 11.8, 11.9, 11.12, 11.14, 11.17_
   - [ ]* 13.2 Write property test for the upload state machine
     - **Property 5: Upload state machine stays consistent under any valid event sequence**
     - File `frontend/src/lib/uploadMachine.property.test.ts`.
     - **Validates: Requirements 11.6, 11.7, 11.8, 11.9, 11.12, 11.14, 11.17**
-  - [~] 13.3 Upload controller and `UploadRow`
+  - [x] 13.3 Upload controller and `UploadRow`
     - Create a controller that runs at most 2 uploads at a time through `requestUpload`, `uploadToUrl`, `confirmUpload`. Reuse the pattern (not the markup) of `frontend/src/dev/FilesDevSection.tsx`. `CONFIRMATION_IN_PROGRESS` waits `retryAfterSeconds` (2-second fallback when undefined). Handle `UPLOAD_NOT_FOUND` (offer retry), `UPLOAD_INVALID` (remove row, no same-file retry), `cancelUpload` conflicts (`ALREADY_COMMITTED` refreshes, `CONFIRMATION_IN_PROGRESS` retries cancel, bounded), `retryUpload` for a new URL. Upload_URLs live in memory only and are never logged.
     - Create `components/UploadRow.tsx`: file name, percent, `role="progressbar"` named with the file name, "Try again" and "Remove", failures in `role="alert"`.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.7, 11.8, 11.9, 11.10, 11.11, 11.12, 11.14, 11.17, 11.18_
-  - [~] 13.4 Add photos on the Desk
+  - [x] 13.4 Add photos on the Desk
     - File picker with a visible label (JPEG, PNG, WebP, multiple). Validate with `lib/validation.ts` before `requestUpload` and name the file and limit in a `role="alert"` message. Optional drag-and-drop onto the Desk only as an addition. Show `pendingUploads` from a reload as rows with "Try again" and "Remove". Show "N photos still uploading. Save is paused until they finish." and expose the pending count for task 15. After commit, refetch files to get the Preview_URL and move focus to the new Polaroid only if focus has not moved. Mark dirty on commit.
     - _Requirements: 10.2, 10.3, 10.9, 10.10, 10.11, 11.6, 11.13, 11.15, 11.16_
   - [ ]* 13.5 Write tests for the upload flows
     - Retry, cancel and remove by keyboard, every confirm and cancel 409 path with a mocked `api/files.ts`, a console spy that fails if an Upload_URL or Preview_URL is ever logged, and an axe check with rows visible.
     - _Requirements: 21.2, 21.4_
 
-- [~] 14. Checkpoint - content editing milestone
+- [x] 14. Checkpoint - content editing milestone
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 15. Save, unsaved changes, destructive prompts and the Fill step
-  - [~] 15.1 Save button and status
+- [x] 15. Save, unsaved changes, destructive prompts and the Fill step
+  - [x] 15.1 Save button and status
     - "Save disk" calls `saveDisk` with the last-seen generation, shows "Saving" and disables itself, stores the returned disk, clears dirty, announces "Saved". Disabled while pending uploads exist. Show a text "Unsaved changes" indicator (and "May have unsaved changes" after a reload when `savedAt` is absent). Handle `STALE_WRITE` (task 12.6) and `UPLOADS_IN_FLIGHT` (show the uploading message and refetch). Save is allowed with no changes.
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.9, 12.10, 12.11, 12.14_
-  - [~] 15.2 Leave guard
+  - [x] 15.2 Leave guard
     - Create `components/LeaveDialog.tsx` ("Keep editing" default focus, "Save and leave", "Leave without saving"), a `beforeunload` handler while dirty, and a router guard covering in-app navigation and the Back button. Pending uploads are listed and "Save and leave" is disabled while they exist.
     - _Requirements: 1.6, 12.6, 12.7, 12.8, 12.12_
-  - [~] 15.3 Rename and delete on My Disks
+  - [x] 15.3 Rename and delete on My Disks
     - `RenameDialog` (1 to 50 characters, `updateDisk` with the other three fields unchanged, announce that the new name reaches recipients after Save). `DeleteDialog` as `role="alertdialog"` naming the disk, "Keep it" default focus, "Delete forever". Handle `OPERATION_IN_PROGRESS` with "Still deleting" and bounded retries by `retryAfterSeconds`, then a manual "Try again". Treat a 404 after starting as deleted. Announce the result and move focus to the next card or "New disk".
     - _Requirements: 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 12.12_
-  - [~] 15.4 Fill step in the Disk Editor
+  - [x] 15.4 Fill step in the Disk Editor
     - Add the Fill step to `DiskEditor.tsx`: live file list (scrollable, not clipped), the same add controls, limits text and upload rows as the Desk, no reorder buttons (Open Decision 6, Option A).
     - _Requirements: 10.1, 10.12, 10.13_
   - [ ]* 15.5 Write property test for dirty tracking
@@ -252,18 +252,18 @@ Rules that apply to every task:
     - Save with live announcement, leave dialog (all three choices and focus), delete with confirmation and focus after removal, rename, axe checks for each dialog.
     - _Requirements: 21.1, 21.2_
 
-- [ ] 16. Capacity and error messaging
-  - [~] 16.1 Capacity announcements and disabled adds
+- [x] 16. Capacity and error messaging
+  - [x] 16.1 Capacity announcements and disabled adds
     - Announce "only about N MB left" through a `role="status"` region when under about 10% remains, "the disk is full" and disable "Add photos" when full, announce the item limit and disable all add controls at 100 items.
     - _Requirements: 13.1, 13.2, 13.3, 13.4_
-  - [~] 16.2 Error notices beside controls
+  - [x] 16.2 Error notices beside controls
     - Create a shared notice component that shows messages from `errorMessages.ts` beside the control or file they concern, announced once in a live region, kept until dismissed or the situation changes, focus moved only when the action cannot continue. Cover `DISK_FULL` (file name and room left), `ITEM_LIMIT_REACHED`, `FILE_TOO_LARGE`, `UNSUPPORTED_FILE_TYPE`, in-progress codes as polite status, 404 for a disk (return to My Disks) or a file (refresh list), and the generic retryable message for network and 500 errors.
     - _Requirements: 13.5, 13.6, 13.7, 13.8, 13.11, 13.13, 13.14, 13.15_
   - [ ]* 16.3 Write tests for error and capacity behavior
     - An add that returns `DISK_FULL` keeps the rest of the Desk usable, 100-item state disables adds, generic errors show no status codes or response bodies.
     - _Requirements: 13.3, 13.4, 13.5, 13.14, 21.4_
 
-- [~] 17. Checkpoint - editing, saving and messaging milestone, and commit
+- [-] 17. Checkpoint - editing, saving and messaging milestone, and commit
   - Run `npm run typecheck` and `npm test`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Then commit.
 

@@ -14,6 +14,7 @@ interface BtnProps {
   type?: "button" | "submit";
   className?: string;
   ariaLabel?: string;
+  ariaDescribedBy?: string;
 }
 
 // Flat, square-cornered, hard offset shadow, no gradients (ported from reference/hybrid.tsx).
@@ -38,6 +39,7 @@ export default function Btn({
   type = "button",
   className = "",
   ariaLabel,
+  ariaDescribedBy,
 }: BtnProps) {
   const classes = `${base} ${variants[variant]} ${className}`.trim();
   if (to !== undefined) {
@@ -48,7 +50,7 @@ export default function Btn({
     );
   }
   return (
-    <button type={type} aria-label={ariaLabel} disabled={disabled} onClick={onClick} className={classes}>
+    <button type={type} aria-label={ariaLabel} aria-describedby={ariaDescribedBy} disabled={disabled} onClick={onClick} className={classes}>
       {children}
     </button>
   );

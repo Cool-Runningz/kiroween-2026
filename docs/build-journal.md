@@ -4,6 +4,139 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-29 - Phase 4: Capacity reasons and error notices beside the controls
+
+**Covers:** phase-4-desk-experience, tasks 16.1 and 16.2 (completes top-level task 16; optional test 16.3 not yet written)
+
+**What was built:**
+- Disabled Add buttons now state why ("the disk is full", "100 items is the limit", "reload first") through `aria-describedby`, from `addDisabledReasons()` in `lib/capacity.ts`.
+- A shared `Notice` component and `AddNotices`: problems with an add (wrong file type, too large, disk full) now appear as visible, dismissible notices beside the Add controls, on both the Desk and the Fill step.
+- Duplicate announcements removed: the upload announcer no longer repeats alerts that the stale banner or a row already speaks.
+
+**Concepts explained:**
+- **`aria-describedby`:** points a control at another element whose text is read as the control's description. A disabled button with a reason tells a screen reader user why it is disabled, not just that it is.
+- **`role="alert"` versus `role="status"`:** an alert interrupts the screen reader, a status waits for a pause. Errors that need action use alert; "still finishing" messages use status so they do not interrupt.
+
+**Decisions:**
+- Notices stay until dismissed. Clearing them automatically when the disk refreshes would wipe the alert for one file when another file in the same batch starts uploading.
+- The `DISK_FULL` message includes the room left, taken from the disk in the store.
+
+**Challenges:** None hit.
+
+**Takeaways:**
+- Requirement 13.15's "or the situation changes" clearing is not implemented; notices clear only on dismiss.
+- Typecheck is clean and 305 tests in 40 files pass.
+
+**Who did what:**
+- You approved the error and capacity requirements.
+- Kiro implemented both tasks. Understanding not confirmed.
+- Check yourself: (1) When should a message use `role="alert"` and when `role="status"`? (2) What does `aria-describedby` add to a disabled button?
+
+---
+
+## 2026-11-29 - Phase 4: Save, the leave guard, rename and delete, and the Fill step
+
+**Covers:** phase-4-desk-experience, tasks 15.1-15.4 (completes top-level task 15; optional tests 15.5 and 15.6 not yet written)
+
+**What was built:**
+- Save on the Desk: one `saveDisk` request carrying the generation the app last saw, a persistent status ("Unsaved changes", "Saving…", "Saved", "May have unsaved changes"), and visible text that recipients see the last saved version.
+- A leave guard: a "Leave this disk?" dialog for in-app navigation and browser Back when there are unsaved changes or uploads, plus the browser's own prompt on tab close while unsaved.
+- Rename and Delete on My Disks, with `RenameDialog` and `DeleteDialog`. Delete retries while the backend is still busy.
+- The Disk Editor's Fill step, reusing the Desk's add controls, upload rows and Save through shared hooks.
+
+**Concepts explained:**
+- **Save as one conditional update:** Save sends `expectedGeneration`. The backend publishes only if that still matches, then raises the generation by one. Files are never published one by one; the generation number decides what recipients see.
+- **Retryable 409 with Retry-After:** deleting a disk with many files can take more than one request. The backend answers `OPERATION_IN_PROGRESS` and says how long to wait. The app waits and tries again, with a limit.
+- **`beforeunload`:** the browser event fired before a tab closes or reloads. The app can only ask the browser to show its own generic prompt, not custom text.
+
+**Decisions:**
+- The rename dialog is not designed in Magic Patterns. It was built from the existing dialog parts in the same style, so it needs a design check.
+- A 404 on delete counts as already deleted, so a stale card does not linger.
+- A new disk shows only the Look step, because the Fill step needs a disk that exists on the server.
+
+**Challenges:** The first run of the Fill step stopped part-way, leaving unused imports that broke the typecheck. A second run read the partial work, finished the wiring, and the full suite passed.
+
+**Takeaways:**
+- Known limits:
+  - A Back press blocked by the guard leaves one extra history entry.
+  - After a reload the guard cannot know about unsaved changes.
+  - A change made while a save is in flight can be marked as saved.
+- The small tomato "Delete" link copied from the frame may fail contrast. Task 20.3 checks it.
+
+**Who did what:**
+- You approved the Save and destructive-action requirements.
+- Kiro implemented all of it. Understanding not confirmed.
+- Check yourself: (1) What does `expectedGeneration` protect against on Save? (2) Why can the tab-close prompt not show custom text?
+
+---
+
+## 2026-11-29 - Phase 4: Photo uploads with progress, retry and cancel
+
+**Covers:** phase-4-desk-experience, tasks 13.1, 13.3 and 13.4 (completes top-level task 13; optional tests 13.2 and 13.5 not yet written)
+
+**What was built:**
+- `lib/uploadMachine.ts`: a pure reducer that tracks one upload through uploading, confirming, failed and done, with the retry rules.
+- `lib/uploadController.ts`: runs at most 2 uploads at a time, sends each file straight to storage, confirms it with the backend, and supports retry and cancel.
+- `UploadRow` and `UploadAnnouncer`: the progress card from the Magic Patterns frame and persistent live regions.
+- "Add photos" on the Desk with a real file picker, optional drag and drop, upload rows at the start of the list, and Save paused with a stated reason while uploads are pending.
+
+**Concepts explained:**
+- **Signed upload URL (presigned URL):** the backend hands the browser a temporary link that allows one file to be written to private storage. The file goes browser to storage directly, so it does not pass through the server. The link is a credential, so the app keeps it only in a local variable and never in state, the page or logs.
+- **Two-step upload (transfer then confirm):** after the file is stored the app asks the backend to confirm it. The backend checks the stored object and only then counts it as part of the disk. Until then it is "pending" and blocks Save.
+- **Idempotent confirm:** if the app retries a confirm that already succeeded, the backend answers `ALREADY_COMMITTED`. The app treats that as success, not an error.
+- **Concurrency cap:** only 2 uploads run at once, which keeps a slow connection from stalling every upload.
+
+**Decisions:**
+- `UPLOAD_INVALID` removes the row and offers no retry (Requirement 11.10), which differs from the design diagram. The requirement won.
+- Failed rows count toward the pending total, because the backend keeps Save blocked until each reservation is confirmed or cancelled.
+- The Save button uses the app's own upload rows to decide whether uploads are pending, not the server's pending list, which goes stale after cancels.
+
+**Challenges:** An always-present empty alert region from the announcer broke earlier tests that looked for a single alert. Those tests now ignore empty alerts.
+
+**Takeaways:**
+- Not verified against real S3: exact size enforcement, HEAD 404 versus 403, and CORS. All checks so far use mocks.
+- Known limitation: when two uploads finish together, only the last "Uploaded" message is announced.
+
+**Who did what:**
+- You approved the upload design and requirements.
+- Kiro implemented all of it. Understanding not confirmed.
+- Check yourself: (1) Why does the file go straight to storage instead of through the backend? (2) Why must the signed URL never be stored in state?
+
+---
+
+## 2026-11-29 - Phase 4: Opening, adding, editing and removing items, and the stale-write guard
+
+**Covers:** phase-4-desk-experience, tasks 12.1, 12.3-12.6 (completes top-level task 12; optional tests 12.2 and 12.7 not yet written)
+
+**What was built:**
+- `components/ModalShell.tsx`: a reusable dialog with a focus trap, Esc to close, focus returned to the opener, a background that cannot be reached by keyboard while it is open, and no scrolling behind it.
+- `ItemModal` (photo, letter, link), `AddItemDialog` (add and edit a letter or link), and Edit and Remove wiring on the Desk with live-region announcements.
+- `lib/staleGuard.ts` and `StaleBanner`: when the backend says the disk changed elsewhere, the Desk shows a persistent alert with "Reload disk" and blocks writes until it succeeds.
+
+**Concepts explained:**
+- **Non-destructive edit:** editing a letter or link does not change the old item. The backend marks it removed and creates a new item with a new `fileId` in the next generation. So after an edit, the object on the desk is a different item and focus must move to it. Recipients keep seeing the old version until Save.
+- **Stale write (HTTP 409 `STALE_WRITE`):** every write carries the generation the app last saw. If another session changed it since, the backend refuses. It is a guard against overwriting newer data, not a lock. The fix is to reload and try again.
+- **Focus trap:** while a dialog is open, Tab cycles inside it so keyboard users cannot land on the page behind. On close, focus goes back to the control that opened it.
+
+**Decisions:**
+- Remove has no confirmation prompt, because recipients still see the last saved version until Save. The announcement says so.
+- The Add controls stay in the left column as in the Magic Patterns frame, not on the DeskBar as the task text said.
+- The reload button reads "Reload disk", as in Requirement 12.9.
+- A failed file fetch on a desk that already has files shows an error message and not a full-screen error, so a failed reload does not hide the desk.
+
+**Challenges:** A test flag for stale disks leaked from one test to the next in the same file. Resetting it in `beforeEach` fixed it.
+
+**Takeaways:**
+- Not verified in a browser: the modal, the dialogs and focus behavior.
+- Save and photo uploads have no write path yet, so `STALE_WRITE` from Save (task 15) still needs to call `noteStaleWrite`.
+
+**Who did what:**
+- You approved the requirements for these behaviors.
+- Kiro implemented all of it. Understanding not confirmed.
+- Check yourself: (1) Why does editing a letter change its `fileId`? (2) What does `STALE_WRITE` protect against?
+
+---
+
 ## 2026-11-29 - Phase 4: Sleeve, CRT reading screen and the read-only Desk
 
 **Covers:** phase-4-desk-experience, tasks 10.1-10.5 (completes top-level task 10; optional keyboard-flow test 10.6 not yet written)

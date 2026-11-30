@@ -5,25 +5,10 @@ import { orderDeskItems } from "../lib/deskLayout";
 import { NETWORK_ERROR } from "../lib/errorMessages";
 import { handleUnauthorized } from "../router/unauthorized";
 
-export type UploadStatus = "uploading" | "confirming" | "failed";
+import type { UploadRowState } from "../lib/uploadMachine";
 
-/**
- * Local transfer state for one photo row. Signed upload URLs are deliberately not part of
- * this shape: they stay in the closure of the code doing the transfer, in memory only.
- * The pure transition logic lives in `lib/uploadMachine.ts` (task 13.1).
- */
-export interface UploadRowState {
-  fileId: string;
-  diskId: string;
-  fileName: string;
-  sizeBytes: number;
-  status: UploadStatus;
-  /** Fraction in [0, 1]. */
-  progress: number;
-  attempts: number;
-  /** Backend error code (or NETWORK_ERROR) for `messageFor`. Never a URL or response body. */
-  errorCode: string | null;
-}
+// Types and transitions live in `lib/uploadMachine.ts`; re-exported for existing importers.
+export type { UploadRowState, UploadStatus } from "../lib/uploadMachine";
 
 export type FilesStatus = "idle" | "loading" | "ready" | "error";
 
@@ -38,6 +23,8 @@ export interface FilesSlice {
   setFiles(diskId: string, files: PublicFile[], pending: PublicPendingUpload[]): void;
   /** Fetches the working file list with the current token and stores it. */
   loadFiles(diskId: string): Promise<void>;
+  /** Adds (or replaces by fileId) one file in desk order, e.g. the file an add call returned. */
+  addLocalFile(diskId: string, file: PublicFile): void;
   /** Drops a file from local state (used for optimistic removal). */
   removeLocalFile(diskId: string, fileId: string): void;
   /** Creates the row if `patch` is complete enough to be one, otherwise merges into an existing row. */
@@ -91,6 +78,14 @@ export const createFilesSlice: StateCreator<
       }));
     }
   },
+  addLocalFile(diskId, file) {
+    set((s) => ({
+      filesByDisk: {
+        ...s.filesByDisk,
+        [diskId]: orderDeskItems([...(s.filesByDisk[diskId] ?? []).filter((f) => f.fileId !== file.fileId), file]),
+      },
+    }));
+  },
   removeLocalFile(diskId, fileId) {
     set((s) => ({
       filesByDisk: {
@@ -112,6 +107,7 @@ export const createFilesSlice: StateCreator<
         progress: 0,
         attempts: 0,
         errorCode: null,
+        retryAfterMs: null,
       };
       return { uploads: { ...s.uploads, [fileId]: { ...base, ...patch, fileId } } };
     });

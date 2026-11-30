@@ -52,7 +52,7 @@ function setup(count: number, diskOver: Partial<PublicDisk> = {}) {
 }
 
 beforeEach(() => {
-  useStore.setState({ managementToken: "test-token", dirtyByDisk: {}, muted: false });
+  useStore.setState({ managementToken: "test-token", dirtyByDisk: {}, muted: false, openItemFileId: null });
   useStore.getState().clearFiles("d1");
   clearUnauthorized();
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} }));
@@ -181,5 +181,103 @@ describe("Desk states", () => {
     render(<Desk diskId="d1" />);
     expect(screen.getByRole("heading", { level: 1, name: /setting up your desk/ })).toBeTruthy();
     expect(listFiles).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Item modal", () => {
+  const photo: PublicFile = { fileId: "p1", type: "photo", addedInGeneration: 0, fileName: "beach.jpg", sizeBytes: 2 * MB, downloadUrl: "https://files.test/beach" };
+  const note: PublicFile = { fileId: "n1", type: "note", addedInGeneration: 0, text: "Dear Sam\n<script>alert(1)</script> **hi**" };
+  const link: PublicFile = { fileId: "l1", type: "link", addedInGeneration: 0, label: "Our trip", url: "https://example.com/trip" };
+
+  function withFiles(files: PublicFile[]) {
+    vi.mocked(getDisk).mockResolvedValue(disk());
+    useStore.getState().setFiles("d1", files, []);
+    return render(<Desk diskId="d1" />);
+  }
+
+  it("opens a photo with alt text, caption, file name and size, and passes axe", async () => {
+    const user = userEvent.setup({ delay: null });
+    withFiles([photo]);
+    await ready();
+    const opener = screen.getByRole("button", { name: "Open photo: beach.jpg" });
+    await user.click(opener);
+    const dialog = await screen.findByRole("dialog", { name: "beach.jpg" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(within(dialog).getByAltText("beach.jpg")).toBeTruthy();
+    expect(within(dialog).getByText(/beach\.jpg · 2(\.0)? MB/)).toBeTruthy();
+    expect(within(dialog).queryByText(/keep this|download|share/i)).toBeNull();
+    const results = await axe.run(document.body, axeOptions);
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+
+  it("shows a letter as plain text in Courier Prime with at most 1 degree of rotation", async () => {
+    const user = userEvent.setup({ delay: null });
+    withFiles([note]);
+    await ready();
+    await user.click(screen.getByRole("button", { name: "Open letter: Dear Sam" }));
+    const dialog = await screen.findByRole("dialog", { name: "Dear Sam" });
+    const body = within(dialog).getByText(/<script>alert\(1\)<\/script> \*\*hi\*\*/);
+    expect(body.className).toContain("font-type");
+    expect(dialog.querySelector("script")).toBeNull();
+    expect(dialog.querySelector(".font-hand p, p.font-hand")).toBeNull();
+    const m = /rotate\((-?[\d.]+)deg\)/.exec(dialog.style.transform);
+    expect(Math.abs(Number(m?.[1] ?? 0))).toBeLessThanOrEqual(1);
+    expect(within(dialog).getByRole("button", { name: "Edit letter: Dear Sam" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Remove letter: Dear Sam" })).toBeTruthy();
+  });
+
+  it("shows a link with label and host, and an anchor only for http(s)", async () => {
+    withFiles([link]);
+    await ready();
+    useStore.getState().setOpenItem("l1");
+    const dialog = await screen.findByRole("dialog", { name: "Our trip" });
+    expect(within(dialog).getByText("example.com")).toBeTruthy();
+    const a = within(dialog).getByRole("link");
+    expect(a.getAttribute("target")).toBe("_blank");
+    expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+    cleanup();
+    useStore.getState().setOpenItem(null);
+    withFiles([{ ...link, url: "javascript:alert(1)" }]);
+    await ready();
+    useStore.getState().setOpenItem("l1");
+    const bad = await screen.findByRole("dialog", { name: "Our trip" });
+    expect(within(bad).queryByRole("link")).toBeNull();
+  });
+
+  it("focuses Close on open, traps Tab, closes on Esc and returns focus to the opener", async () => {
+    const user = userEvent.setup({ delay: null });
+    withFiles([note]);
+    await ready();
+    const opener = screen.getByRole("button", { name: /Open letter/ });
+    await user.click(opener);
+    const dialog = await screen.findByRole("dialog");
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    expect(document.activeElement).toBe(close);
+    for (let i = 0; i < 6; i++) {
+      await user.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("closes and moves focus to the next object when the opened item disappears", async () => {
+    const user = userEvent.setup({ delay: null });
+    withFiles([photo, note]);
+    await ready();
+    await user.click(screen.getByRole("button", { name: /Open photo/ }));
+    await screen.findByRole("dialog");
+    const { act } = await import("@testing-library/react");
+    act(() => useStore.getState().setFiles("d1", [note], []));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /Open letter/ })));
+    expect(useStore.getState().openItemFileId).toBeNull();
+    // Nothing left: focus goes to the add controls.
+    await user.click(screen.getByRole("button", { name: /Open letter/ }));
+    await screen.findByRole("dialog");
+    act(() => useStore.getState().setFiles("d1", [], []));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: /Add photos/ })));
   });
 });

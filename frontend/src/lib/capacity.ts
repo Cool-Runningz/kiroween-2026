@@ -1,6 +1,8 @@
 /** Pure capacity helpers. Thresholds match the Creator desk frame: 70% mustard, 90% tomato. */
 
 export const TOTAL_MB = 50;
+/** Most items (photos, letters, links) one disk holds. */
+export const ITEM_LIMIT = 100;
 export const WARN_PERCENT = 70;
 export const DANGER_PERCENT = 90;
 /** "Only about N MB left" is announced when less than this share of the disk remains. */
@@ -55,3 +57,21 @@ export function capacityState(usedMb: number, totalMb: number = TOTAL_MB): Capac
 }
 
 export const bytesToMb = (bytes: number): number => bytes / (1024 * 1024);
+
+export interface AddReasons {
+  photos: string;
+  others: string;
+}
+
+/** Plain-text reasons the add controls are off, or "" when enabled. Item limit wins over full. */
+export function addDisabledReasons(opts: { full: boolean; itemLimitReached: boolean; stale: boolean }): AddReasons {
+  const common = opts.itemLimitReached
+    ? `The disk holds at most ${ITEM_LIMIT} items. Remove something to add more.`
+    : opts.stale
+      ? "This disk changed elsewhere. Reload it to add more."
+      : "";
+  return {
+    photos: common || (opts.full ? "The disk is full. Remove something to add photos." : ""),
+    others: common,
+  };
+}

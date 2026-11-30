@@ -504,6 +504,11 @@
         "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796011332374
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011373291
       }
     ],
     "12.1 Modal shell": [
@@ -511,6 +516,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083396
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011376400
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011939133
       }
     ],
     "12.3 Item modal": [
@@ -518,6 +533,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083429
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796011944270
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012350897
       }
     ],
     "12.4 Add letter and add link": [
@@ -525,6 +550,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083456
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012351215
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012456397
       }
     ],
     "12.5 Edit and remove": [
@@ -532,6 +567,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083488
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012456951
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012572328
       }
     ],
     "12.6 Stale-write guard": [
@@ -539,6 +584,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083528
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012573092
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012731740
       }
     ],
     "13.1 Upload state machine": [
@@ -546,6 +601,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083559
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012742524
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012864274
       }
     ],
     "13.3 Upload controller and `UploadRow`": [
@@ -553,6 +618,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083588
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012864709
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013044782
       }
     ],
     "13.4 Add photos on the Desk": [
@@ -560,6 +635,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083621
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013045324
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013523274
       }
     ],
     "14. Checkpoint - content editing milestone": [
@@ -567,6 +652,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083654
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013537622
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013552007
       }
     ],
     "15.1 Save button and status": [
@@ -574,6 +669,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083683
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013552622
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013656680
       }
     ],
     "15.2 Leave guard": [
@@ -581,6 +686,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083719
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013659130
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013850289
       }
     ],
     "15.3 Rename and delete on My Disks": [
@@ -588,6 +703,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083752
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013659781
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013850689
       }
     ],
     "15.4 Fill step in the Disk Editor": [
@@ -595,6 +720,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083779
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013853556
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014346924
       }
     ],
     "16.1 Capacity announcements and disabled adds": [
@@ -602,6 +737,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083813
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014362135
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014577904
       }
     ],
     "16.2 Error notices beside controls": [
@@ -609,6 +754,16 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083844
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014578663
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014753313
       }
     ],
     "17. Checkpoint - editing, saving and messaging milestone, and commit": [
@@ -616,6 +771,11 @@
         "executionId": "b3353a4f-083e-4d2a-b586-d4f3e566e0af",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796004083871
+      },
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014771479
       }
     ],
     "18.1 Sound engine": [
@@ -728,6 +888,34 @@
         "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
         "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
         "timestamp": 1796011321177
+      }
+    ],
+    "12. Item modal and notes and links (add, edit, remove)": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796012731782
+      }
+    ],
+    "13. Photo upload flow": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796013523377
+      }
+    ],
+    "15. Save, unsaved changes, destructive prompts and the Fill step": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014347014
+      }
+    ],
+    "16. Capacity and error messaging": [
+      {
+        "executionId": "1b3e4854-ae0c-469d-a11d-e2845bf6bf7b",
+        "chatSessionId": "sess_50a741fe-e970-4ca2-a19e-5160914c5192",
+        "timestamp": 1796014753418
       }
     ]
   }

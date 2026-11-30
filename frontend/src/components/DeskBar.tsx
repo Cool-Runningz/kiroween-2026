@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
-export type DeskSaveState = "clean" | "unsaved" | "saving" | "saved";
+export type DeskSaveState = "clean" | "unknown" | "unsaved" | "saving" | "saved";
 
 export interface DeskBarProps {
   /** Full disk name. Shown truncated by CSS; the whole text stays in the DOM. */
@@ -11,6 +11,12 @@ export interface DeskBarProps {
   muted: boolean;
   onToggleMute: () => void;
   onSave: () => void;
+  /** True after STALE_WRITE: Save is blocked until the disk is reloaded. */
+  saveBlocked?: boolean;
+  /** Plain-text save failure, shown in a role="alert" next to Save. */
+  saveError?: string | null;
+  /** Lets the Desk put focus back on Save after a request. */
+  saveButtonRef?: Ref<HTMLButtonElement>;
   /** Slot for the Add controls (rendered before the status). */
   addSlot?: ReactNode;
   className?: string;
@@ -18,8 +24,9 @@ export interface DeskBarProps {
 
 const UPLOADS_NOTE_ID = "deskbar-save-note";
 
-const STATUS_TEXT: Record<DeskSaveState, string> = {
+export const SAVE_STATUS_TEXT: Record<DeskSaveState, string> = {
   clean: "",
+  unknown: "May have unsaved changes",
   unsaved: "Unsaved changes",
   saving: "Saving…",
   saved: "Saved",
@@ -37,10 +44,13 @@ export default function DeskBar({
   muted,
   onToggleMute,
   onSave,
+  saveBlocked = false,
+  saveError = null,
+  saveButtonRef,
   addSlot,
   className = "",
 }: DeskBarProps) {
-  const saveDisabled = saveState === "saving" || uploadsPending;
+  const saveDisabled = saveState === "saving" || uploadsPending || saveBlocked;
   return (
     <header
       className={`relative z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-paper/95 px-6 py-2.5 text-ink shadow-md ${className}`.trim()}
@@ -68,10 +78,11 @@ export default function DeskBar({
         <span role="status" aria-live="polite" aria-atomic="true" className="flex min-w-[9rem] items-center gap-2 font-mono text-xs uppercase tracking-widest">
           {saveState === "unsaved" && <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-[#a8321c]" />}
           {saveState === "saved" && <span aria-hidden="true">✓</span>}
-          {STATUS_TEXT[saveState]}
+          {SAVE_STATUS_TEXT[saveState]}
         </span>
         <button
           type="button"
+          ref={saveButtonRef}
           onClick={onSave}
           disabled={saveDisabled}
           aria-describedby={uploadsPending ? UPLOADS_NOTE_ID : undefined}
@@ -79,6 +90,12 @@ export default function DeskBar({
         >
           Save disk
         </button>
+        {saveError ? (
+          <span role="alert" className="max-w-xs font-mono text-xs leading-5 text-[#a8321c]">
+            {saveError}
+          </span>
+        ) : null}
+        <span className="font-mono text-xs tracking-wide">Recipients see the last saved version.</span>
         {uploadsPending && (
           <span id={UPLOADS_NOTE_ID} className="font-mono text-xs uppercase tracking-widest">
             Save is paused until uploads finish.

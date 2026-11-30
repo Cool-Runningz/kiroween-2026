@@ -14,6 +14,10 @@ export interface DisksSlice {
   /** Calls `listDisks` with the current token. A 401 raises the global alert (handleUnauthorized). */
   loadDisks(): Promise<void>;
   clearDisks(): void;
+  /** Swaps in an updated disk (e.g. after a rename) without reloading the list. */
+  replaceDisk(disk: PublicDisk): void;
+  /** Drops a deleted disk from the list. */
+  removeDisk(diskId: string): void;
 }
 
 // Only the newest request may write its result.
@@ -52,5 +56,11 @@ export const createDisksSlice: StateCreator<
   clearDisks() {
     latestLoad++;
     set({ disks: [], disksStatus: "idle", disksError: null });
+  },
+  replaceDisk(disk) {
+    set((s) => ({ disks: s.disks.map((d) => (d.diskId === disk.diskId ? { ...d, ...disk } : d)) }));
+  },
+  removeDisk(diskId) {
+    set((s) => ({ disks: s.disks.filter((d) => d.diskId !== diskId) }));
   },
 });

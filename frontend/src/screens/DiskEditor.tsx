@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { ApiError } from "../api/client";
 import { createDisk, getDisk, updateDisk, type DiskMetadataInput, type PublicDisk } from "../api/disks";
 import Btn from "../components/Btn";
+import Capacity from "../components/Capacity";
 import Field from "../components/Field";
+import FillStep from "../components/FillStep";
 import FirstDiskNotice from "../components/FirstDiskNotice";
 import Floppy from "../components/Floppy";
+import LeaveDialog from "../components/LeaveDialog";
+import { SAVE_STATUS_TEXT, type DeskSaveState } from "../components/DeskBar";
 import LiveRegion from "../components/LiveRegion";
+import StaleBanner from "../components/StaleBanner";
 import RadioGroup, { type RadioOption } from "../components/RadioGroup";
 import Screen, { ScreenHeading } from "../components/Screen";
 import {
@@ -22,20 +27,28 @@ import {
   type CuratedColor,
   type CuratedLabelStyle,
 } from "../lib/diskOptions";
+import { bytesToMb } from "../lib/capacity";
 import { messageFor, NETWORK_ERROR } from "../lib/errorMessages";
+import { noteStaleWrite, reloadDisk } from "../lib/staleGuard";
+import { subscribeDiskRefreshed } from "../lib/uploadController";
+import { pendingCount } from "../lib/uploadMachine";
+import { useSaveDisk } from "../lib/useSaveDisk";
+import { useUploadLifecycle } from "../lib/useUploadLifecycle";
 import { validateCreatorLabel, validateDiskName } from "../lib/validation";
 import Link from "../router/Link";
 import { navigate } from "../router/navigation";
 import { routePaths } from "../router/routes";
+import { useLeaveGuard } from "../router/useLeaveGuard";
 import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
 
-// Disk Editor frame (sBtAkRAJiUC7vLncS5dcQs), Look step only, with the Mobile Editor frame
-// (tC6Gn8FPENL1nKu6RJcDyK) as the base for touch sizes. The Fill step arrives in task 15.4;
-// the Send step is Phase 5. The label line is omitted (Open Decision 9).
+// Disk Editor frame (sBtAkRAJiUC7vLncS5dcQs), Look and Fill steps, with the Mobile Editor frame
+// (tC6Gn8FPENL1nKu6RJcDyK) as the base for touch sizes. The Send step is Phase 5. The label line
+// is omitted (Open Decision 9), and the Fill list has no reorder controls (Open Decision 6, Option A).
 
-/** Steps shown to the creator. Becomes tabs automatically once there is more than one. */
-const STEPS: string[] = ["Look"];
+/** Steps shown to the creator. Fill needs a saved disk, so it is unavailable on "New disk". */
+const STEPS = ["Look", "Fill"] as const;
+type Step = (typeof STEPS)[number];
 
 const COLOR_LABELS: Record<CuratedColor, string> = {
   tomato: "Tomato",
@@ -117,13 +130,45 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
   const [fieldErrors, setFieldErrors] = useState<{ name?: string; creatorLabel?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const [step, setStep] = useState(STEPS[0]);
+  const [step, setStep] = useState<Step>("Look");
+  const [disk, setDisk] = useState<PublicDisk | null>(null);
+  const [fillNote, setFillNote] = useState({ text: "", n: 0 });
+  const tabsId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [focusTick, setFocusTick] = useState(0);
   /** Set after the first createDisk issued a token: show the notice before the Sleeve. */
   const [noticeDiskId, setNoticeDiskId] = useState<string | null>(null);
 
   const editing = diskId !== undefined;
+  const stale = useStore((s) => (diskId !== undefined ? s.staleDisk[diskId] === true : false));
+  const [reloading, setReloading] = useState(false);
+  const [reloadError, setReloadError] = useState<string | null>(null);
+  const reloadBtnRef = useRef<HTMLButtonElement>(null);
+
+  // "Reload disk": refetch the disk and files, show the server's values, clear the stale flag.
+  const reload = async () => {
+    if (diskId === undefined || reloading) return;
+    setReloading(true);
+    setReloadError(null);
+    try {
+      const fresh = await reloadDisk(diskId);
+      const loaded = valuesOf(fresh);
+      setDisk(fresh);
+      setValues(loaded);
+      setConfirmed(loaded);
+      setSavedAt(fresh.savedAt);
+      setFormError(null);
+      setAnnouncement("Disk reloaded. You can keep editing.");
+      (step === "Fill" ? document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])') : formRef.current?.querySelector<HTMLElement>("input"))?.focus();
+    } catch (error) {
+      if (!handleUnauthorized(error)) setReloadError(errorCodeOf(error));
+    } finally {
+      setReloading(false);
+    }
+  };
+  useEffect(() => {
+    if (!reloading && reloadError) reloadBtnRef.current?.focus();
+  }, [reloading, reloadError]);
 
   // Load an existing disk.
   useEffect(() => {
@@ -132,12 +177,13 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     setLoading(true);
     setAnnouncement("Loading your disk");
     getDisk(initialDiskId, token)
-      .then((disk) => {
+      .then((loadedDisk) => {
         if (cancelled) return;
-        const loaded = valuesOf(disk);
+        const loaded = valuesOf(loadedDisk);
+        setDisk(loadedDisk);
         setValues(loaded);
         setConfirmed(loaded);
-        setSavedAt(disk.savedAt);
+        setSavedAt(loadedDisk.savedAt);
         setAnnouncement("");
       })
       .catch((error: unknown) => {
@@ -152,6 +198,60 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       cancelled = true;
     };
   }, [initialDiskId, token]);
+
+  // ---- Fill step: shares the Desk's upload, save and leave behavior through extracted hooks. ----
+  const diskDirty = useStore((s) => (diskId !== undefined ? s.dirtyByDisk[diskId] ?? false : false));
+  const uploads = useStore((s) => s.uploads);
+  const filesLoaded = useStore((s) => (diskId !== undefined ? s.filesByDisk[diskId] !== undefined : false));
+  const fillActive = editing && step === "Fill";
+  const announceFill = useCallback((text: string) => setFillNote((a) => ({ text, n: a.n + 1 })), []);
+  const refreshDisk = useCallback(() => {
+    const t = useStore.getState().managementToken;
+    if (!t || diskId === undefined) return;
+    getDisk(diskId, t).then(setDisk, () => {});
+  }, [diskId]);
+  useEffect(
+    () =>
+      subscribeDiskRefreshed((id) => {
+        if (id === diskId) refreshDisk();
+      }),
+    [diskId, refreshDisk],
+  );
+  useUploadLifecycle(diskId ?? "", filesLoaded, fillActive);
+  const uploadingNames = Object.values(uploads)
+    .filter((u) => u.diskId === diskId)
+    .map((u) => u.fileName);
+  const uploadsPending = diskId !== undefined && pendingCount(uploads, diskId) > 0;
+  const onUploadsInFlight = useCallback(() => {
+    if (diskId !== undefined) void useStore.getState().loadFiles(diskId);
+    refreshDisk();
+  }, [diskId, refreshDisk]);
+  const { save, saving, justSaved, saveError, saveBtnRef } = useSaveDisk({
+    diskId: diskId ?? "",
+    disk,
+    setDisk,
+    onUploadsInFlight,
+  });
+  const leave = useLeaveGuard({
+    blocking: editing && disk !== null && (diskDirty || uploadingNames.length > 0),
+    warnOnUnload: diskDirty,
+  });
+  const saveAndLeave = async () => {
+    if (await save()) leave.leave();
+    else leave.stay();
+  };
+  const saveState: DeskSaveState = saving ? "saving" : diskDirty ? "unsaved" : justSaved ? "saved" : disk?.savedAt ? "clean" : "unknown";
+  const focusReload = useCallback(() => reloadBtnRef.current?.focus(), []);
+  const tabIds = (s: Step) => ({ tab: `${tabsId}-tab-${s}`, panel: `${tabsId}-panel-${s}` });
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const i = STEPS.indexOf(step);
+    const next = event.key === "ArrowRight" ? i + 1 : event.key === "ArrowLeft" ? i - 1 : event.key === "Home" ? 0 : event.key === "End" ? STEPS.length - 1 : null;
+    if (next === null) return;
+    event.preventDefault();
+    const target = STEPS[(next + STEPS.length) % STEPS.length]!;
+    setStep(target);
+    requestAnimationFrame(() => document.getElementById(tabIds(target).tab)?.focus());
+  };
 
   // Move focus to the first field with an error after a failed submit.
   useEffect(() => {
@@ -169,6 +269,10 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting || loading) return;
+    if (diskId !== undefined && useStore.getState().staleDisk[diskId]) {
+      reloadBtnRef.current?.focus(); // blocked in code until the disk is reloaded
+      return;
+    }
     setFormError(null);
 
     const nameCheck = validateDiskName(values.name);
@@ -196,6 +300,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       let disk: PublicDisk;
       if (diskId !== undefined && token) {
         disk = await updateDisk(diskId, input, token);
+        useStore.getState().markDirty(diskId);
         setAnnouncement("Look updated. Name and look changes reach recipients after you Save the disk.");
       } else {
         // The first createDisk returns a management token once. Keep it in the store only.
@@ -213,9 +318,12 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       }
       setConfirmed(valuesOf(disk));
       setSavedAt(disk.savedAt);
+      if (diskId !== undefined) setDisk(disk);
     } catch (error) {
       setAnnouncement("");
-      if (!handleUnauthorized(error)) setFormError(errorCodeOf(error));
+      if (!handleUnauthorized(error) && !(diskId !== undefined && noteStaleWrite(diskId, error))) {
+        setFormError(errorCodeOf(error));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -264,15 +372,19 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
 
       {/* The paper panel. No overflow clipping: the page scrolls. */}
       <div className="flex flex-col bg-paper">
-        {STEPS.length > 1 ? (
+        {editing ? (
           <div role="tablist" aria-label="Steps" className="flex border-b-2 border-ink font-display text-xl font-extrabold">
             {STEPS.map((s, i) => (
               <button
                 key={s}
+                id={tabIds(s).tab}
                 type="button"
                 role="tab"
                 aria-selected={s === step}
+                aria-controls={tabIds(s).panel}
+                tabIndex={s === step ? 0 : -1}
                 onClick={() => setStep(s)}
+                onKeyDown={onTabKey}
                 className={`min-h-11 flex-1 border-r-2 border-ink px-3 py-3 last:border-r-0 ${s === step ? "bg-ink text-paper" : ""}`}
               >
                 <span className="mr-2 font-mono text-sm font-normal">0{i + 1}</span>
@@ -282,22 +394,32 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
           </div>
         ) : (
           <ol aria-label="Steps" className="flex border-b-2 border-ink font-display text-xl font-extrabold">
-            {STEPS.map((s, i) => (
-              <li key={s} aria-current="step" className="flex-1 bg-ink px-5 py-4 text-paper">
-                <span className="mr-2 font-mono text-sm font-normal">0{i + 1}</span>
-                {s}
-              </li>
-            ))}
+            <li aria-current="step" className="flex-1 bg-ink px-5 py-4 text-paper">
+              <span className="mr-2 font-mono text-sm font-normal">01</span>
+              Look
+            </li>
           </ol>
         )}
 
         {noticeDiskId !== null ? (
           <FirstDiskNotice onContinue={() => navigate(routePaths.disk(noticeDiskId))} />
         ) : (
-        <form ref={formRef} onSubmit={submit} noValidate className="flex-1 space-y-6 p-5 lg:p-8">
+        <form
+          ref={formRef}
+          id={tabIds("Look").panel}
+          role={editing ? "tabpanel" : undefined}
+          aria-labelledby={editing ? tabIds("Look").tab : undefined}
+          hidden={fillActive}
+          onSubmit={submit}
+          noValidate
+          className="flex-1 space-y-6 p-5 lg:p-8"
+        >
           <ScreenHeading className="font-display text-xl font-extrabold">{editing ? "Edit disk" : "New disk"}</ScreenHeading>
           <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight lg:text-5xl">Dress the disk.</h2>
 
+          {stale ? (
+            <StaleBanner ref={reloadBtnRef} busy={reloading} reloadError={reloadError} onReload={() => void reload()} className="-mx-1 shadow-[4px_4px_0_#2b2118]" />
+          ) : null}
           {formError && !limitReached && (
             <div role="alert" className="border-l-4 border-tomato bg-tomato/10 px-3 py-2 text-sm">
               {messageFor(formError)}
@@ -362,13 +484,89 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             <Link to={routePaths.disks()} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${mono}`}>
               ← My disks
             </Link>
-            <Btn type="submit" variant="primary" disabled={busy} className="min-h-11">
+            <Btn type="submit" variant="primary" disabled={busy || stale} className="min-h-11">
               {submitting ? "Working…" : editing ? "Update look" : "Create disk"}
             </Btn>
           </div>
         </form>
         )}
+        {noticeDiskId === null && editing && step === "Fill" ? (
+          <div
+            id={tabIds("Fill").panel}
+            role="tabpanel"
+            aria-labelledby={tabIds("Fill").tab}
+            className="flex-1 space-y-5 p-5 lg:p-8"
+          >
+            {stale ? (
+              <StaleBanner ref={reloadBtnRef} busy={reloading} reloadError={reloadError} onReload={() => void reload()} className="-mx-1 shadow-[4px_4px_0_#2b2118]" />
+            ) : null}
+            {disk === null ? (
+              formError ? (
+                <p role="alert" className="border-l-4 border-tomato bg-tomato/10 px-3 py-2 text-sm">
+                  {messageFor(formError)}
+                </p>
+              ) : (
+                <p className={mono}>Loading your disk…</p>
+              )
+            ) : (
+              <>
+                <FillStep
+                  diskId={diskId}
+                  disk={disk}
+                  stale={stale}
+                  refreshDisk={refreshDisk}
+                  announce={announceFill}
+                  focusReload={focusReload}
+                  uploadNoteId="editor-save-note"
+                />
+                <div className="border-t-2 border-ink pt-4">
+                  <p className={mono}>Disk space</p>
+                  <Capacity usedMb={bytesToMb(disk.totalWorkingSize)} className="mt-2" />
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t-2 border-ink pt-4">
+                  <span role="status" aria-live="polite" aria-atomic="true" className={`min-w-[9rem] ${mono}`}>
+                    {saveState === "saved" ? "✓ " : ""}
+                    {SAVE_STATUS_TEXT[saveState]}
+                  </span>
+                  <button
+                    ref={saveBtnRef}
+                    type="button"
+                    disabled={saving || uploadsPending || stale}
+                    aria-describedby={uploadsPending ? "editor-save-pause" : undefined}
+                    onClick={() => void save()}
+                    className="min-h-11 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Save disk
+                  </button>
+                  {saveError ? (
+                    <span role="alert" className="text-sm text-[#a8321c]">
+                      {saveError}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="text-sm">Recipients see the last saved version.</p>
+                {uploadsPending ? (
+                  <p id="editor-save-pause" className={mono}>
+                    Save is paused until uploads finish.
+                  </p>
+                ) : null}
+              </>
+            )}
+            <LiveRegion message={fillNote.text ? fillNote.text + (fillNote.n % 2 ? "" : "\u00a0") : ""} />
+          </div>
+        ) : null}
       </div>
+      {leave.asking ? (
+        <LeaveDialog
+          unsaved={diskDirty}
+          uploadNames={uploadingNames}
+          saving={saving}
+          saveBlocked={stale}
+          onStay={leave.stay}
+          onSaveAndLeave={() => void saveAndLeave()}
+          onLeave={leave.leave}
+        />
+      ) : null}
     </Screen>
   );
 }
