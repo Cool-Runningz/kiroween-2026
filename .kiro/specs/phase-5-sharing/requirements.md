@@ -6,7 +6,7 @@ Phase 5 lets a creator hand a disk to someone else, and lets that person open it
 
 Phases 1 to 4 are finished for local development (SAM Local, DynamoDB Local, MinIO, a React, TypeScript, Vite, Tailwind v4 and Zustand frontend with 386 tests). Nothing is deployed and there is no AWS account yet. Phase 5 is verified locally only after each of its delivery steps passes its checks (Requirement 17). It is not deployed and is not verified on AWS.
 
-The backend has no sharing endpoints today. The disk record already carries `sharingEnabled` (default `false`), `savedAt`, `publishedGeneration` and the published `name`, `creatorLabel`, `colors` and `labelStyle`, and the table already defines `GSI2` on `GSI2PK`, but nothing writes `GSI2PK` yet. Phase 5 therefore needs **new backend routes and tests**. Whether `template.yaml` changes depends on the Open Decisions. No backend code and no `template.yaml` change starts until the user has approved Open Decision 6. This document changes no code.
+The backend has no sharing endpoints today. The disk record already carries `sharingEnabled` (default `false`), `savedAt`, `publishedGeneration` and the published `name`, `creatorLabel`, `colors` and `labelStyle`, and the table already defines `GSI2` on `GSI2PK`, but nothing writes `GSI2PK` yet. Phase 5 therefore needs **new backend routes and tests**. Open Decision 6 is approved: the backend changes are code only, plus one `template.yaml` change, the `ShareTokenSecret` NoEcho parameter. No backend code and no `template.yaml` change starts until the task list is approved and implementation begins. This document changes no code.
 
 The visual direction is the approved "hybrid" design (`docs/design/`, `.kiro/steering/design-language.md`). The Magic Patterns project is the visual source of truth and was read for this document (frames: Recipient desk, Sleeve arrival, Reading the disk, Link unavailable, Share dialog). Where a state is not designed, this document gives a short brief under "Design Briefs for Undesigned States" and does not invent visuals.
 
@@ -27,7 +27,7 @@ Out of scope (boundary only, not designed here): deployment, real-AWS verificati
 
 ### Open decisions
 
-Several choices belong to the user. They are listed with options and a recommendation under "Open Decisions" at the end. Acceptance criteria touched by an open decision are worded so they hold under every option, or are marked "(pending Open Decision N)". No criterion picks an option.
+Several choices belong to the user. They are listed with options, a recommendation and a status under "Open Decisions" at the end. Decisions 1, 2 (token transport only), 3, 4, 6 and 8 are approved, and the criteria that depend on them reflect the approved outcome. Criteria that depend on a decision that is still open stay marked "(pending Open Decision N)" or name the open decision.
 
 ## Glossary
 
@@ -63,19 +63,19 @@ Several choices belong to the user. They are listed with options and a recommend
 
 #### Acceptance Criteria
 
-1. THE Backend SHALL provide an authenticated operation that returns a disk's Sharing_State to its owner (provisional route `GET /disks/{diskId}/sharing`; final routes are set in design.md under Open Decision 6).
+1. THE Backend SHALL provide an authenticated operation that returns a disk's Sharing_State to its owner (provisional route `GET /disks/{diskId}/sharing`; final routes are set in design.md under approved Open Decision 6).
 2. THE Backend SHALL provide an authenticated operation that turns sharing on or off for a disk its caller owns (provisional route `PUT /disks/{diskId}/sharing` with `{ "enabled": boolean }`).
 3. WHEN sharing is turned on for a disk that has no Sharing_Token, THE Backend SHALL derive the Sharing_Token as base64url(HMAC-SHA256(server secret, `share:<diskId>:<shareCounter>`)) with `shareCounter` starting at 1, where the server secret is at least 32 bytes generated with `crypto.randomBytes(32)`, and SHALL store `shareCounter` and `GSI2PK = SHARE#<Sharing_Token_Hash>` on the Disk_Item and never the token itself.
 4. WHEN sharing is turned on for a disk that already has a Sharing_Token, THE Backend SHALL keep the same Sharing_Token, so the link the creator already sent works again.
 5. WHEN sharing is turned off, THE Backend SHALL set `sharingEnabled` to `false` and SHALL keep the Sharing_Token, so turning it on again restores the same link.
 6. THE Backend SHALL treat turning sharing on when it is already on, and off when it is already off, as a success that changes nothing (idempotent).
-7. THE Backend SHALL return the Share_Link or Sharing_Token only in the response of an authenticated sharing operation, with `Cache-Control: no-store`, and only in the way Open Decision 1 allows.
+7. THE Backend SHALL return the Share_Link or Sharing_Token only in the response of an authenticated sharing operation, with `Cache-Control: no-store`, and only in the way approved Open Decision 1 allows (derived on demand from the server secret and never stored).
 8. THE Backend SHALL derive the Sharing_Token independently of the Management_Token and of any management hash, so that neither token reveals the other.
 9. IF the caller does not own the disk, or the disk does not exist, or the disk is being deleted (Deleting_Marker set), THEN THE Backend SHALL return the same 404 `NOT_FOUND` as other disk routes.
 10. IF the Authorization header is missing or invalid, THEN THE Backend SHALL return the generic 401 `UNAUTHORIZED` of Phase 2.
-11. THE Backend SHALL change only the sharing fields (`sharingEnabled`, `GSI2PK` and any field Open Decision 1 adds) in a sharing operation, and SHALL leave the draft, published fields, generation and file items unchanged.
+11. THE Backend SHALL change only the sharing fields (`sharingEnabled`, `GSI2PK` and `shareCounter`, the field approved Open Decision 1 adds) in a sharing operation, and SHALL leave the draft, published fields, generation and file items unchanged.
 12. IF a disk is deleted, THEN THE Backend SHALL make its Sharing_Token stop opening anything, and the deleted disk SHALL be indistinguishable from an unknown token (Requirement 4.8).
-13. WHERE Open Decision 1 allows regeneration, THE Backend SHALL replace `GSI2PK` with the hash of a new Sharing_Token, by incrementing `shareCounter` and deriving the new Sharing_Token from the incremented counter in one conditional write that requires the expected counter, so the old Share_Link stops working at once.
+13. WHERE regeneration is enabled (approved Open Decision 1, regeneration (ii)), THE Backend SHALL replace `GSI2PK` with the hash of a new Sharing_Token, by incrementing `shareCounter` and deriving the new Sharing_Token from the incremented counter in one conditional write that requires the expected counter, so the old Share_Link stops working at once.
 14. THE Backend SHALL write none of the Sharing_Token, its hash, or the Share_Link to any log.
 15. WHEN sharing is turned on, or the Sharing_State is read while sharing is on, THE Backend SHALL run a bounded probe of `GSI2` for the current Sharing_Token_Hash (at most 3 attempts, about 150 ms apart) and SHALL return `linkReady: true` if the probe found the disk and `linkReady: false` otherwise. A `linkReady` value of `true` means the index found the disk at probe time and is not a guarantee about later requests. A `linkReady` value of `false` is not an error and does not undo the operation.
 16. WHEN the Sharing_State is read or changed, THE Backend SHALL compute `needsNewLink` by deriving the Sharing_Token from the current server secret, the `diskId` and the stored `shareCounter`, hashing it, and comparing the hash with the stored `GSI2PK`. IF they are equal, THEN THE Backend SHALL return `needsNewLink: false` and, while sharing is on, the Share_Link. IF they differ, THEN THE Backend SHALL return `needsNewLink: true`, SHALL return no Share_Link, SHALL skip the `linkReady` probe and return `linkReady: false`, and SHALL NOT store `needsNewLink`. A Sharing_Token that matches the stored `GSI2PK` SHALL keep opening the disk regardless of `needsNewLink`, and the "Make a new link" operation (Requirement 1.13) SHALL repair the state by storing a hash derived from the current server secret.
@@ -97,13 +97,13 @@ Several choices belong to the user. They are listed with options and a recommend
 9. WHEN the link is turned off, THE Share dialog SHALL state that a download that already started will finish, because a Signed_Download_URL stays valid until it expires.
 10. IF the sharing operation fails, THEN THE Desk_App SHALL show a `role="alert"` message in the Desk_App's own wording, keep the previous state on screen, and keep the switch available for a retry.
 11. IF the sharing operation returns 401, THEN THE Desk_App SHALL follow Phase 4 Requirement 2.5.
-12. IF the disk is a Never_Saved_Disk, THEN THE Share dialog SHALL show the behavior chosen in Open Decision 4 and SHALL explain in plain words that nobody can open the disk until it has been saved once.
+12. IF the disk is a Never_Saved_Disk, THEN THE Share dialog SHALL show the behavior approved in Open Decision 4 (the sharing switch is disabled) and SHALL explain in plain words that nobody can open the disk until it has been saved once.
 13. THE Share dialog SHALL trap keyboard focus, close on Esc and on a "Close" button, and return focus to the "Share" button that opened it.
 14. WHEN the Share dialog opens, THE Desk_App SHALL move focus to the dialog heading (`tabIndex={-1}`), so the Share_Link field is not read out first without context.
 15. THE Share dialog SHALL be wrapped in `.on-paper` so focus rings are ink, SHALL use `DialogBtn` colors for its primary button (`#a8321c` with white text), and SHALL use `#a8321c` for error text.
 16. THE Share dialog SHALL set the Share_Link in Courier Prime, headings and buttons in Fraunces, the "hand it over" lead-in in Caveat only, and small labels in IBM Plex Mono at 12px or larger.
-17. THE Desk_App SHALL NOT write the Share_Link or Sharing_Token to the console, to any URL the creator navigates to, or to storage that outlives the dialog's state, except as Open Decision 1 explicitly allows.
-18. WHERE Open Decision 1 allows regeneration, THE Share dialog SHALL offer "Make a new link", SHALL ask for confirmation in a `role="alertdialog"` that names the disk and says the old link stops working, and SHALL give "Keep this link" default focus.
+17. THE Desk_App SHALL NOT write the Share_Link or Sharing_Token to the console, to any URL the creator navigates to, or to storage that outlives the dialog's state, except as approved Open Decision 1 explicitly allows.
+18. WHERE regeneration is enabled (approved Open Decision 1, regeneration (ii)), THE Share dialog SHALL offer "Make a new link", SHALL ask for confirmation in a `role="alertdialog"` that names the disk and says the old link stops working, and SHALL give "Keep this link" default focus.
 19. WHILE `linkReady` is `false`, THE Share dialog SHALL keep "Copy link" disabled, show the text "Getting your link ready…" in a polite `role="status"` Live_Region, re-read the Sharing_State a bounded number of times (no endless polling), and SHALL NOT state or imply that the link works immediately or is guaranteed to work. IF the link is still not ready after the bounded re-reads, THEN THE Share dialog SHALL show a plain message that the link may need a moment and SHALL offer a "Check again" button.
 20. WHILE `needsNewLink` is true, THE Share dialog SHALL replace the link field with the text "This link can't be shown any more. Make a new link to get one you can copy.", disable "Copy link", keep the sharing switch available, announce the notice through a polite `role="status"` Live_Region, and offer "Make a new link" as the repair action, whether sharing is on or off. WHEN the creator turns sharing on while `needsNewLink` is true, THE Share dialog SHALL accept the change, show the same notice and prompt for "Make a new link". WHEN sharing is off, THE Share dialog SHALL stay off after the repair and SHALL say that turning sharing on shows the new link. The "Make a new link" confirmation SHALL say that the old link stops working.
 
@@ -113,11 +113,11 @@ Several choices belong to the user. They are listed with options and a recommend
 
 #### Acceptance Criteria
 
-1. WHILE `sharingEnabled` is `false`, THE Backend SHALL refuse every Recipient operation for that disk with the response chosen in Open Decision 4, and SHALL NOT return any disk field, file field or Signed_Download_URL.
+1. WHILE `sharingEnabled` is `false`, THE Backend SHALL refuse every Recipient operation for that disk with the response approved in Open Decision 4 (410 `LINK_OFF`), and SHALL NOT return any disk field, file field or Signed_Download_URL.
 2. THE Backend SHALL decide whether sharing is on from the strongly consistent read of the Disk_Item and the stored `GSI2PK` match in Requirement 4.2, and never from the copy that `GSI2` returns, so a stale index entry (for example after "Make a new link" or turning sharing off) cannot open a disk.
 3. WHEN the creator turns sharing off, THE Backend SHALL make every Recipient operation that starts after the write completes refuse, with no grace period.
 4. WHEN a Recipient request is already running while sharing is turned off, THE Backend SHALL complete or refuse that request according to the state it read at its start, and SHALL NOT mix states within one response.
-5. THE Backend SHALL create each Signed_Download_URL for a Recipient with a lifetime no longer than the value chosen in Open Decision 3.
+5. THE Backend SHALL create each Signed_Download_URL for a Recipient with a lifetime no longer than the value approved in Open Decision 3 (60 seconds for a Keep this URL, 5 minutes for desk previews).
 6. THE Desk_App SHALL state in the Share dialog the known limit that an already issued Signed_Download_URL stays valid until it expires (Requirement 2.9).
 7. WHEN a Recipient screen that is already open makes its next Backend request after Revocation, THE Desk_App SHALL show the Link_Unavailable_Screen (Requirement 11).
 8. WHEN sharing is turned back on, THE Backend SHALL open the same Share_Link again, and the Published_View SHALL reflect the current published generation.
@@ -129,7 +129,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 #### Acceptance Criteria
 
-1. THE Backend SHALL provide a Recipient operation that returns the Published_View for a Sharing_Token, with the token sent in the `Authorization: Bearer` header or in the way Open Decision 2 chooses (provisional route `GET /shared/disk`).
+1. THE Backend SHALL provide a Recipient operation that returns the Published_View for a Sharing_Token, with the token sent in the `Authorization: Bearer` header (the transport approved in Open Decision 2) (provisional route `GET /shared/disk`).
 2. THE Backend SHALL find the disk by `GSI2PK = SHARE#<Sharing_Token_Hash>`, then read the Disk_Item with a strongly consistent read and SHALL grant access only if that item's stored `GSI2PK` equals `SHARE#<hash of the presented token>` and `sharingEnabled` is `true`; otherwise THE Backend SHALL respond as for an unknown Sharing_Token (Requirement 4.8).
 3. THE Backend SHALL build the disk part of the Published_View only from the published top-level fields (`name`, `creatorLabel`, `colors`, `labelStyle`) and `savedAt`, and SHALL NOT read or return the `draft` map.
 4. THE Backend SHALL include a file in the Published_View exactly when it passes the Generation_Filter and, for a photo, `uploadStatus` is `committed`.
@@ -144,7 +144,7 @@ Several choices belong to the user. They are listed with options and a recommend
 7. THE Backend SHALL return, for each file, only `fileId`, `type`, `fileName`, `sizeBytes`, `mimeType`, `text`, `url`, `label` as the type requires, and for a photo a Preview_URL with its expiry time, and SHALL NOT return `addedInGeneration`, `removedInGeneration`, `s3Key`, lease fields, hashes or any key.
 8. THE Backend SHALL return the same response for a malformed token, an unknown token, a deleted disk, and a lookup that misses because `GSI2` has not yet caught up.
 9. THE Backend SHALL NOT return `diskId`, `GSI` keys, the Management_Token hash, `pendingUploadCount`, `totalWorkingSize` or any working counter to a Recipient.
-10. IF the disk is a Never_Saved_Disk, THEN THE Backend SHALL respond according to Open Decision 4 and SHALL NOT return an empty Published_View as if the disk had been saved.
+10. IF the disk is a Never_Saved_Disk, THEN THE Backend SHALL respond as approved in Open Decision 4 (404, the same as for an unknown Sharing_Token) and SHALL NOT return an empty Published_View as if the disk had been saved.
 11. THE Backend SHALL return the files in the order the creator Desk uses (the outcome of Phase 4 Open Decision 6), so both desks list items identically.
 12. THE Backend SHALL return `Cache-Control: no-store` on every Recipient response, because the body holds Signed_Download_URLs.
 13. FOR ALL sequences of add, edit, remove and Save operations on a disk, THE Published_View after the last Save SHALL equal the creator's working view at the moment of that Save (model-based property).
@@ -162,7 +162,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 1. THE Desk_App SHALL provide a Recipient_Route that opens the Sleeve_Screen for a Share_Link without asking the Recipient to sign in or create anything (route shape pending Open Decision 2).
 2. THE Desk_App SHALL read the Sharing_Token from the Recipient_Route and keep it in memory only for the lifetime of the page, and SHALL NOT write it to `localStorage`, `sessionStorage`, IndexedDB or a cookie. The Sharing_Token MAY remain in the address bar fragment (`#s=`), and THE Desk_App SHALL NOT remove it. It SHALL NOT be written to any browser storage.
-3. THE Desk_App SHALL send the Sharing_Token to the Backend only as Open Decision 2 chooses, and never in a query string.
+3. THE Desk_App SHALL send the Sharing_Token to the Backend only in the `Authorization: Bearer` header (approved Open Decision 2), and never in a query string.
 4. WHILE a Recipient screen is shown, THE Desk_App SHALL NOT read, write or send the Management_Token, and SHALL NOT consume a `#t=` fragment.
 5. WHEN the creator opens their own Share_Link in the same browser, THE Desk_App SHALL show the Recipient flow with the Published_View and no creator controls, and SHALL keep the stored Management_Token untouched.
 6. THE Desk_App SHALL use storage keys, store slices and TypeScript types for the Sharing_Token that are distinct from those of the Management_Token, so a value of one cannot be passed where the other is expected without a type error.
@@ -268,10 +268,10 @@ Several choices belong to the user. They are listed with options and a recommend
 6. WHEN the Recipient activates the Keep_Action on a link, THE Desk_App SHALL follow Open Decision 12.
 7. WHEN a Keep_Action starts, THE Desk_App SHALL announce "Download started" through a polite Live_Region.
 8. IF the download request fails with a network or server error, THEN THE Desk_App SHALL show a `role="alert"` message in the Desk_App's own wording and keep "Keep this" available for a retry.
-9. IF the download request returns the Revocation response of Open Decision 4, THEN THE Desk_App SHALL show the Link_Unavailable_Screen after announcing "This disk was taken back" or the matching text.
+9. IF the download request returns the Revocation response approved in Open Decision 4 (410 `LINK_OFF`), THEN THE Desk_App SHALL show the Link_Unavailable_Screen after announcing "This disk was taken back" or the matching text.
 10. THE Desk_App SHALL NOT offer "Keep everything", "Download all" or any bulk action.
 11. THE Desk_App SHALL keep the download URL in memory only and SHALL NOT log, display or store it.
-12. THE Backend SHALL create no more than one Signed_Download_URL per Keep_Action request and SHALL limit its lifetime as Open Decision 3 chooses.
+12. THE Backend SHALL create no more than one Signed_Download_URL per Keep_Action request and SHALL limit its lifetime to the value approved in Open Decision 3 (60 seconds).
 
 ### Requirement 11: Link unavailable
 
@@ -282,7 +282,7 @@ Several choices belong to the user. They are listed with options and a recommend
 1. WHEN the Backend answers that a Share_Link opens no disk, THE Desk_App SHALL show the Link_Unavailable_Screen with the CRT reading "A:\ NO DISK FOUND", a plain-language reason, and "INSERT DISK_".
 2. THE Link_Unavailable_Screen SHALL show a single `h1`, an explanation in plain words, a "Make your own disk" button that leads to the Landing screen, and the sticky note "nothing's wrong with your computer".
 3. THE Link_Unavailable_Screen SHALL expose its CRT message through a `role="alert"` region and move focus to the `h1`.
-4. THE Link_Unavailable_Screen SHALL show only the reasons that Open Decision 4 allows and SHALL NOT reveal whether any other disk exists.
+4. THE Link_Unavailable_Screen SHALL show only the reasons that approved Open Decision 4 allows (a link that was taken back for 410 `LINK_OFF`, and one generic reason for every 404) and SHALL NOT reveal whether any other disk exists.
 5. THE Link_Unavailable_Screen SHALL contain no disk name, creator name or file information.
 6. THE Link_Unavailable_Screen SHALL NOT show a "try again" control for an unavailable result and SHALL show one only for a network or server error (Requirement 6.14).
 7. THE Link_Unavailable_Screen SHALL render the CRT line in amber for the "INSERT DISK_" prompt and phosphor green only inside the CRT.
@@ -295,7 +295,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 #### Acceptance Criteria
 
-1. THE Desk_App SHALL offer a "Preview" action to the creator on the Desk (and in the Disk Editor if Open Decision 11 builds it), wired as Open Decision 5 chooses.
+1. THE Desk_App SHALL offer a "Preview" action to the creator on the Desk (and in the Disk Editor if Open Decision 11 builds it), wired as Open Decision 5 chooses (pending Open Decision 5).
 2. WHEN the creator activates "Preview", THE Desk_App SHALL show the Recipient screens (Sleeve_Screen, CRT reading screen, Desk) with the Published_View, so the content shown is the last saved version.
 3. WHILE Preview_Mode is active, THE Desk_App SHALL show a visible "Preview" banner as text, say "Showing your last saved version. Save to include recent changes." when the disk has unsaved changes, and provide a "Back to editing" control that returns the creator to the screen they came from.
 4. WHILE Preview_Mode is active, THE Desk_App SHALL use the creator-appropriate headline wording only where Open Decision 5 says so, and SHALL otherwise show the recipient headline "<creator> sent you something." so the creator sees exactly what the Recipient sees.
@@ -319,7 +319,7 @@ Several choices belong to the user. They are listed with options and a recommend
 4. WHEN the Share dialog changes a disk's sharing state, THE Desk_App SHALL update that disk's status on the shelf without a page reload.
 5. WHEN the creator closes the Share dialog, THE Desk_App SHALL return focus to the "Share" button of the same disk, or to the next card's action if the disk no longer exists.
 6. WHEN the creator deletes a disk, THE Desk_App SHALL leave the Share_Link unreachable (Requirement 1.12).
-7. WHERE the Disk Editor includes a Send step (Open Decision 11), THE Send step SHALL show the same Share_Link, "Copy link" and sharing switch as the Share dialog, from one shared component, with the same announcements.
+7. WHERE the Disk Editor includes a Send step (pending Open Decision 11), THE Send step SHALL show the same Share_Link, "Copy link" and sharing switch as the Share dialog, from one shared component, with the same announcements.
 8. WHERE the Disk Editor includes a Send step, THE Send step SHALL be reachable by keyboard in order after the Fill step and SHALL not block saving or leaving the editor.
 9. THE Desk_App SHALL display each count and size exactly as the creator API returns it and SHALL NOT call the Recipient API from My Disks.
 
@@ -335,8 +335,8 @@ Several choices belong to the user. They are listed with options and a recommend
 4. THE Backend SHALL write no Sharing_Token, Management_Token, hash, Signed_Download_URL, note text, link URL or label, or file name to any log, including error logs.
 5. THE Backend SHALL return generic error bodies for Recipient operations and SHALL NOT echo any value from the request.
 6. THE Backend SHALL treat every Recipient operation as read-only and SHALL NOT write to DynamoDB or S3 in a Recipient operation.
-7. THE Backend SHALL send no new CORS header that is not already allowed by the API (`Content-Type`, `Authorization`) unless Open Decision 6 approves a template change.
-8. WHERE Open Decision 7 selects stage-level throttling, THE Backend SHALL apply the chosen request limits to Recipient operations without changing responses of normal use.
+7. THE Backend SHALL send no new CORS header that is not already allowed by the API (`Content-Type`, `Authorization`) unless a further template change is approved (approved Open Decision 6 covers only the `ShareTokenSecret` parameter).
+8. WHERE Open Decision 7 (pending) selects stage-level throttling, THE Backend SHALL apply the chosen request limits to Recipient operations without changing responses of normal use.
 9. THE Desk_App SHALL show every Backend failure as its own wording from the single mapping of Phase 4 Requirement 13.16, extended with codes added in this phase, and SHALL show no raw status codes, stack traces or response bodies.
 10. THE Desk_App SHALL send no network request from a Recipient screen to any origin except the configured Backend API base URL, the Preview_URL and download URL hosts, and the font host chosen in Phase 4.
 11. THE Desk_App SHALL show the creator, in the Share dialog, that anyone with the link can see the saved disk.
@@ -393,7 +393,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 ## Open Decisions
 
-These are for the user to decide. Nothing above chooses between the options. A few terms first, in plain words:
+Decisions 1, 2 (transport), 3, 4, 6 and 8 are approved and marked "Status: Approved" below. The rest are open and marked "Status: Open". A few terms first, in plain words:
 
 - **Hash.** A one-way scramble of a secret. The Backend can check "does this secret match?" by scrambling what it was given and comparing, but it cannot turn the scramble back into the secret.
 - **GSI (Global Secondary Index).** A second way to look things up in the DynamoDB table. `GSI2` lets the Backend find a disk from a Sharing_Token hash. A GSI is updated slightly after the main table, so a read through it can be a moment out of date. A **strongly consistent read** asks the main table directly and is never out of date.
@@ -404,30 +404,30 @@ These are for the user to decide. Nothing above chooses between the options. A f
 
 ### Which decisions gate backend work
 
-Approved by the user: Decisions 1, 2 (transport: Authorization Bearer header), 3 (Keep this URL minted on demand, 60 seconds, previews 5 minutes), 4 (410 LINK_OFF only for off; 404 otherwise; switch disabled for never-saved disks), 6 (backend code changes plus the ShareTokenSecret NoEcho template parameter), 8 (delivery order). Still open: Decision 2 URL shape, 5, 7, 9, 10, 11, 12, 13 (decided at their UI step).
+Approved by the user (final):
+- Decision 1: token created on first share; derived as HMAC-SHA256 with a 32-byte server secret from `crypto.randomBytes(32)`; confirmed regeneration ("Make a new link"). This is option B, option 2 and regeneration (ii).
+- Decision 2, token transport only: `Authorization: Bearer` header.
+- Decision 3: Keep this URL minted on demand with a 60 second lifetime; previews stay at 5 minutes.
+- Decision 4: 410 `LINK_OFF` only when sharing is off; 404 for every other case; the Share switch is disabled for never-saved disks (option 3 for recipients, (a) for the dialog).
+- Decision 6: code-only backend changes plus one `template.yaml` change, the `ShareTokenSecret` NoEcho parameter. The throttling row stays tied to Decision 7.
+- Decision 8: delivery order as listed below.
+- The `needsNewLink` behavior (Requirements 1.16 and 2.20) and the `sam local` NoEcho check in delivery step 1.
 
-This list orders the decisions only. It marks none of them as decided, and the options and recommendations below are unchanged.
-
-Must be resolved before backend design or code:
-- Decision 1: token creation, storage and regeneration. It decides whether a server secret and a `template.yaml` parameter are needed.
-- Decision 2, token transport only: whether the token travels in the `Authorization` header.
-- Decision 3: download URL lifetime and minting at click time.
-- Decision 4: recipient responses for off, never-saved, deleted and unknown.
-- Decision 6: approval of the backend and `template.yaml` changes, including the two "Maybe" rows.
-- Decision 8, delivery order only.
-
-Can wait until their UI step:
-- Decision 2, URL shape (path or fragment): until the recipient-flow step.
-- Decision 5 (preview): until the preview step. The route is code-only and reuses the same read path.
-- Decision 7 (abuse limits): throttling can wait until Phase 6.
-- Decision 9: already settled by Requirement 17.
-- Decisions 10 and 13 (recipient visuals and copy): until the recipient-flow step.
-- Decision 11 (Send step): until the optional last step.
-- Decision 12 ("Keep this" for letters and links, handled in the browser): until the item-modal step.
+Open (decided at their UI step; each keeps its options and recommendation below):
+- Decision 2, URL shape: recommended fragment `/d#s=<token>`, left in the URL. Confirm before the recipient-flow step (delivery step 5).
+- Decision 5 (preview): recommended B. Decided at the preview step (delivery step 6). The route is code-only and reuses the same read path.
+- Decision 7 (abuse limits): recommended A. Throttling can wait until Phase 6.
+- Decision 9 (how to test): recommended as in Requirement 17, which already encodes it.
+- Decision 10 (recipient Kiro Edition treatment): recommended A. Decided at the recipient-flow step (delivery step 5).
+- Decision 11 (Send step): recommended A. Decided at the optional last step (delivery step 7).
+- Decision 12 ("Keep this" for letters and links): recommended letters (a), links (a). Decided at the item-modal step (delivery step 5).
+- Decision 13 (creator text on the recipient CRT): recommended (a). Decided at the recipient-flow step (delivery step 5).
 
 The `linkReady` probe and the snapshot rules are already specified in Requirements 1.15, 2.19 and 4.6 and are not open.
 
 ### Open Decision 1: When the sharing token is created, regeneration, and how it is stored
+
+Status: Approved. Create on first share, HMAC-SHA256 derived token with a 32-byte secret from `crypto.randomBytes(32)`, confirmed regeneration.
 
 The tension: `tech-conventions.md` and `aws-security-cost.md` say to store token **hashes** and never raw tokens. The Share dialog (frame `mKPu9TjDn2kgpohwgc4aLg`) must show the link **every time it opens**, and a hash cannot be turned back into the link. The frame's own copy also promises "Turn it back on to use the same link again", which means the token has to survive turning the link off.
 
@@ -452,21 +452,23 @@ How this differs from the Management_Token: the Management_Token is shown **once
 
 **Regeneration ("Make a new link")**: (i) not in the MVP, or (ii) a confirmed action that replaces the hash and so breaks the old link. Useful if a link leaks. Needs a counter under option 2, and under options 1 and 4 it is a simple replace.
 
-Recommendation: create on first share (B), derive the token (option 2), and offer regeneration (ii) as the one way to cancel a leaked link. Option 2 keeps the hash-only rule and the "same link again" behavior at the price of one secret. If the user would rather avoid a secret, option 1 is the simplest and needs the steering amendment. Requirements 1.3 to 1.8, 1.13, 2.17 and 14.1 hold under every option.
+Approved: create on first share (B), derive the token (option 2), and offer regeneration (ii) as the one way to cancel a leaked link. Option 2 keeps the hash-only rule and the "same link again" behavior at the price of one secret. If the user would rather avoid a secret, option 1 is the simplest and needs the steering amendment. Requirements 1.3 to 1.8, 1.13, 2.17 and 14.1 now describe the approved option (option 2 with regeneration (ii)); the alternatives above are kept as history.
 
 #### How regeneration works with a derived token
 
-This describes option 2 only. It is a description for the user to review, and it does not choose option 2.
+This is the approved design for Decision 1 (option 2 with regeneration (ii)).
 
 - **The token is computed, not stored.** `token = base64url(HMAC-SHA256(server secret, "share:" + diskId + ":" + shareCounter))`. An HMAC is a one-way scramble that needs a secret key. The result is 32 bytes, which is 43 base64url characters. The token cannot be guessed because of the server secret (generated from at least 32 bytes of secure randomness), not because each token is random on its own.
 - **The Disk_Item stores two sharing facts.** `shareCounter` (an integer) and `GSI2PK = SHARE#<SHA-256 of the current token>`. The token itself is never stored. To show the link, the Backend recomputes the token from the secret, the `diskId` and the counter.
 - **"Make a new link" is one conditional UpdateItem.** The condition is `shareCounter = :expected` and no Deleting_Marker. The effect is `shareCounter = shareCounter + 1` and `GSI2PK` set to the hash of the new token. Nothing else on the Disk_Item changes.
 - **The old token stops working at once.** Requirement 4.2 compares the hash of the presented token with the stored `GSI2PK` on a strongly consistent read of the Disk_Item. After regeneration the stored value is the new hash, so the old token no longer matches, even if `GSI2` still briefly returns the old entry. No denylist, extra item or cleanup is needed.
 - **Turning sharing off and on does not change the counter**, so the same link returns. Regeneration works whether sharing is on or off, and it does not change `sharingEnabled`.
-- **Rotating the server secret would break every link.** It is a break-glass action and not a feature. The secret would be a SAM parameter with `NoEcho` (so its value is hidden in the console and in deploy output). That is a `template.yaml` change, which needs the user's approval under Open Decision 6.
+- **Rotating the server secret would break every link.** It is a break-glass action and not a feature. The secret would be a SAM parameter with `NoEcho` (so its value is hidden in the console and in deploy output). That is the `template.yaml` change approved under Open Decision 6.
 - **Wording note.** Requirements 1.3 and 14.1 were updated to describe HMAC-SHA256 derivation from a server secret created with `crypto.randomBytes(32)`.
 
 ### Open Decision 2: Recipient URL shape, token transport, Referer and separation from the management token
+
+Status: Transport approved (`Authorization: Bearer` header). URL shape open; recommended: fragment, left in the URL, confirm before the recipient-flow step.
 
 `docs/design/screens.md` suggests `/d/<sharingToken>` (a path). The Share dialog frame shows `floppygram.app/d/k8XqP…R2m4`. Phase 4 puts the **management** token in the URL **fragment** (`#t=`, the part after `#`, which browsers never send to a server) and strips it. `screens.md` also says the management token is never in a URL, which Phase 4 resolved by allowing the fragment.
 
@@ -487,6 +489,8 @@ Recommendation: B (fragment) with the header for the API call, because it keeps 
 
 ### Open Decision 3: Revocation semantics and signed download URL lifetime
 
+Status: Approved. Keep this URL minted on demand, 60 seconds; previews stay 5 minutes.
+
 Fixed by the data model: turning the link off sets `sharingEnabled = false`. Every **new** Recipient request after that is refused (Requirement 3.1 to 3.3). The known limit (in `aws-security-cost.md` and in the dialog copy) is that a Signed_Download_URL already issued still works until it expires. Phase 3 previews last **5 minutes**.
 
 | Option | Description | Tradeoffs |
@@ -499,9 +503,11 @@ Related fact: the Backend already receives the photo's `fileName` when it create
 
 Also decide what happens to a desk that is already open when the link is turned off: Requirement 3.7 shows the unavailable screen on the next request (after a Keep click, an image refresh or a reload) and does not poll.
 
-Recommendation: B. It keeps previews working and gives "Keep this" a Revocation check at click time.
+Approved: B. It keeps previews working and gives "Keep this" a Revocation check at click time.
 
 ### Open Decision 4: Never-saved disks, "off" versus "missing", and what Link unavailable may reveal
+
+Status: Approved. 410 `LINK_OFF` only when sharing is off; 404 for every other case; Share switch disabled for never-saved disks.
 
 Facts: a Never_Saved_Disk has `publishedGeneration` 0 and no `savedAt`. The Link unavailable frame distinguishes "off" ("The owner turned this link off") from "missing". `screens.md` warns that "off" must not reveal which disks exist. A token is 256 bits, so guessing a live token is not possible, but the response still has to be chosen.
 
@@ -518,9 +524,11 @@ How the Backend can answer: the same 404 for everything but "off" (which could b
 
 For the creator's Share dialog on a never-saved disk: (a) the switch is disabled with "Save the disk first", or (b) the switch works and the Recipient sees the Never-saved answer. Requirement 4.10 says the Backend never answers a never-saved disk with an empty desk.
 
-Recommendation: Option 3 for recipients (it matches the frame's friendlier "taken back" copy and the P2 note that a never-saved disk is "not yet shared") and (a) for the dialog so a creator cannot send a link that opens nothing. Option 2 is the most private and the simplest; it makes the frame's "off" variant unused.
+Approved: Option 3 for recipients (it matches the frame's friendlier "taken back" copy and the P2 note that a never-saved disk is "not yet shared") and (a) for the dialog so a creator cannot send a link that opens nothing. Option 2 is the most private and the simplest; it makes the frame's "off" variant unused.
 
 ### Open Decision 5: "Preview as recipient" for the creator
+
+Status: Open. Recommended: B. Decided at the preview step.
 
 Phase 4 chose no preview banner and kept the creator Desk as a working view (including unsaved changes). Phase 5 can show the **last saved version** through the recipient flow, because the Published_View now exists.
 
@@ -536,7 +544,9 @@ Recommendation: B.
 
 ### Open Decision 6: Backend and `template.yaml` changes (to approve before any code)
 
-I have not changed anything. This is what Phase 5 would need and why. Nothing here starts until the user agrees.
+Status: Approved. Code-only backend changes plus the `ShareTokenSecret` NoEcho parameter.
+
+Approved by the user: the code-only changes and the single `ShareTokenSecret` NoEcho parameter. Nothing has been changed yet; implementation starts only after the task list is approved.
 
 | Change | Why | Needed? |
 |---|---|---|
@@ -548,14 +558,16 @@ I have not changed anything. This is what Phase 5 would need and why. Nothing he
 | `GSI2` on the table | Already defined (projection ALL). The local table script already creates it | No change |
 | Catch-all route and CORS | `/{proxy+}` and `ANY` already forward every address. API CORS already allows `Content-Type` and `Authorization`. The Lambda's own CORS headers do the same | No change if the token travels in `Authorization` |
 | IAM permissions | `DynamoDBCrudPolicy` covers the table and its indexes, and `S3CrudPolicy` covers signing downloads | No change |
-| A new SAM parameter for a server secret | Only if Open Decision 1 selects derivation | Maybe |
-| API throttling (`MethodSettings` on the stage) | Only if Open Decision 7 selects it | Maybe |
+| A new SAM parameter for a server secret | Needed by approved Open Decision 1 (derived token); named `ShareTokenSecret`, `NoEcho` | Yes (approved) |
+| API throttling (`MethodSettings` on the stage) | Caps request rates on Recipient routes | Only if Decision 7 selects it (open; recommended: no) |
 | A custom request header for the token | Only if the user rejects the `Authorization` header; it would need a CORS header change | Avoid |
 | Existing tests | The route-listing test and the deleting matrix must be updated for the new routes | Yes, tests |
 
-Recommendation: approve the code-only changes now, and treat the two "Maybe" rows as separate yes/no questions tied to Open Decisions 1 and 7. Frontend hosting config (the Vercel rewrite and `Referrer-Policy` header) belongs to Phase 6.
+Approved: the code-only changes and the `ShareTokenSecret` parameter. The only remaining separate yes/no is the throttling row, tied to Open Decision 7. Frontend hosting config (the Vercel rewrite and `Referrer-Policy` header) belongs to Phase 6.
 
 ### Open Decision 7: Abuse limits that fit a hackathon
+
+Status: Open. Recommended: A.
 
 Facts: a 256-bit token cannot be guessed. Recipient requests cost Lambda and DynamoDB reads, and a Signed_Download_URL costs nothing until it is used. The free tier covers 1M Lambda requests a month.
 
@@ -569,9 +581,11 @@ Recommendation: A for the MVP, with B as a one-line add before deployment (Phase
 
 ### Open Decision 8: Delivery steps
 
+Status: Approved. Delivery order as listed.
+
 Suggested order, each ending with `npm test` and `npm run typecheck` in the touched project, plus the axe check for any screen it adds. The user approves each step before it starts.
 
-1. Approve Open Decision 6, then the backend sharing operations and the Generation_Filter read path with tests (no frontend).
+1. Open Decision 6 is approved. Build the backend sharing operations and the Generation_Filter read path with tests (no frontend), including the `ShareTokenSecret` NoEcho parameter and a `sam local` check that the parameter is accepted and its value is not echoed.
 2. Recipient download operation and the filename change, plus the local `phase5-journey.sh`.
 3. Frontend API module, Share dialog, and My Disks status and Share entry.
 4. The data-source seam (extract props, keep all 386 tests green).
@@ -582,11 +596,15 @@ Suggested order, each ending with `npm test` and `npm run typecheck` in the touc
 
 ### Open Decision 9: How to test
 
+Status: Open. Requirement 17 encodes the recommendation.
+
 Existing tools: Vitest, `fast-check` (backend and frontend), Testing Library, `user-event`, `axe-core`, the in-memory fakes, the earlier `phaseN-journey.sh` scripts and the chrome-devtools MCP.
 
 Recommendation, as in Requirement 17: property tests for the Generation_Filter (the published view after a Save equals the working view at that Save; unsaved edits never change it); unit tests for revocation, deletion and unknown-token equivalence, forbidden fields, and no secrets in logs; axe and keyboard flows for every new screen; a `phase5-journey.sh` against the local stack; a chrome-devtools smoke check (reduced motion, 320 px, focus ring, console clean, network shows no token in any URL the browser sends to S3); and a short manual VoiceOver checklist. Playwright stays out unless the user asks for it.
 
 ### Open Decision 10: Recipient Kiro Edition treatment
+
+Status: Open. Recommended: A.
 
 Phase 4 removed the edition chip, the spare sticker beside the desk disk and the CRT "KIRO EDITION" line for the **creator** screens, keeping the ghost sticker, sparkles, label line and the lavender printed sleeve on the disk and sleeve. The Magic Patterns Sleeve and Recipient desk frames still show the chip, the spare sticker and the CRT line.
 
@@ -600,6 +618,8 @@ Recommendation: A, for consistency with the decision the user already made.
 
 ### Open Decision 11: The "Send" step in the Disk Editor
 
+Status: Open. Recommended: A.
+
 The editor frame has Look, Fill and Send steps. Phase 4 built Look and Fill only. The creator Desk has no Share button (screens.md), so without a Send step the way to a link is "My disks, then Share".
 
 | Option | Description | Tradeoffs |
@@ -612,6 +632,8 @@ Recommendation: A first, then B only if the earlier steps finish with time to sp
 
 ### Open Decision 12: What "Keep this" means for letters and links
 
+Status: Open. Recommended: letters (a), links (a).
+
 Photos download through a Signed_Download_URL. Letters and links have no file.
 
 | Item | Options |
@@ -623,6 +645,8 @@ Recommendation: letters (a), links (a) with the button labelled "Copy link" so t
 
 ### Open Decision 13: Text from the creator on the recipient CRT, and copy corrections
 
+Status: Open. Recommended: (a).
+
 Phase 4 Requirement 4.7 says the CRT shows only system text and not user-supplied content. The Phase 5 frames put the disk title, "FOR MAYA" and "FROM DAN" in the CRT log. Options: (a) follow the frames, rendering name and creator as plain, uppercase, truncated text (no HTML, no styling); (b) keep to system text only and show names beside the CRT instead. Recommendation: (a), since the frames are the approved design and the text is plain; this amends Phase 4's rule for the recipient CRT. Copy corrections (not decisions): the reading frame's "Your files stay in this browser tab" is replaced (Requirement 7.6); the frame's `10px` and `11px` mono labels become 12px (Requirement 15.11).
 
 ## Design Briefs for Undesigned States
@@ -631,7 +655,7 @@ For Magic Patterns, to be written by the user or requested as new frames. No vis
 
 1. **Share dialog, more states.** First open on a never-saved disk (switch disabled, "Save the disk first"); copy failed (alert row, link selectable); working state ("Working…"); "Make a new link" confirmation as an alertdialog on cream paper; error row. Existing frame covers on, off and copied.
 2. **Recipient desk, loading and error.** A sleeve-screen loading state and a retryable error state on felt, and a Keep this error notice inside the open modal.
-3. **Recipient unavailable variants.** "Not ready yet" for a never-saved disk (if Open Decision 4 keeps it distinct), and the same screen reached from a revoked desk.
+3. **Recipient unavailable variants.** "Not ready yet" for a never-saved disk (approved Open Decision 4 answers a never-saved disk as unavailable with the generic 404, so this variant is likely not needed), and the same screen reached from a revoked desk.
 4. **Preview banner.** A slim banner for the Recipient screens with "Preview", the saved-version note and "Back to editing", plus the disabled "Keep this" with its reason, and the never-saved preview message.
 5. **Recipient Keep this states.** Idle, "Download started", failed, and the letter and link variants chosen in Open Decision 12.
 6. **My Disks sharing.** The "Shared", "Link off" and "Never saved" status labels on the caption card and the Share button's place in the action row.
@@ -641,9 +665,9 @@ For Magic Patterns, to be written by the user or requested as new frames. No vis
 ## Conflicts and Findings Recorded
 
 1. **Brief and steering.** `docs/project-brief.md` describes a Windows-style desktop for the recipient. The steering files replace it with the warm desk, small CRT and tactile objects. This spec follows the steering.
-2. **Hash-only storage versus "show the link again".** The steering says store hashes only. The Share dialog needs the link on every open, and promises "the same link again". Resolved by Open Decision 1, not here.
-3. **Path versus fragment.** `screens.md` says `/d/<token>` and that the management token is never in a URL. Phase 4 puts the management token in the fragment (`#t=`). If the sharing token also uses a fragment, the key must differ and the management reader must ignore it (Open Decision 2).
-4. **"Off" versus "missing".** The Link unavailable frame distinguishes them, and `screens.md` warns that doing so can reveal which links exist. Open Decision 4.
+2. **Hash-only storage versus "show the link again".** The steering says store hashes only. The Share dialog needs the link on every open, and promises "the same link again". Resolved by Open Decision 1 (approved), not here.
+3. **Path versus fragment.** `screens.md` says `/d/<token>` and that the management token is never in a URL. Phase 4 puts the management token in the fragment (`#t=`). If the sharing token also uses a fragment, the key must differ and the management reader must ignore it (Open Decision 2; transport approved, URL shape open).
+4. **"Off" versus "missing".** The Link unavailable frame distinguishes them, and `screens.md` warns that doing so can reveal which links exist. Open Decision 4 (approved).
 5. **Recipient edition treatment.** The frames show the chip, spare sticker and CRT line that Phase 4 removed. Open Decision 10.
 6. **Preview framing.** Phase 4 chose no preview and forbade the recipient headline on the creator Sleeve (Phase 4 Requirement 3.8). Phase 5 can preview the saved version. Open Decision 5.
 7. **Phase 4 components are not yet prop-driven.** `SleeveScreen`, `CrtReadingScreen` and `Desk` take a `diskId` and read the store and creator API, although Phase 4 Requirement 19.4 intended props. Reuse needs a presentational extraction (Requirement 16.2), and existing tests must stay green.
