@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { requestKeepUrl, type PublishedView } from "../api/shared";
 import { ApiError } from "../api/client";
 import { announceOutside } from "../lib/announceOutside";
@@ -12,6 +12,8 @@ type PublishedFile = PublishedView["files"][number];
 
 const BTN =
   "min-h-10 px-4 font-mono text-xs uppercase tracking-widest bg-mustard text-ink shadow-[3px_3px_0_#2b2118]";
+
+export const PREVIEW_REASON = "Keep this is off in preview.";
 
 function saveBlob(blob: Blob, fileName: string): void {
   const objectUrl = URL.createObjectURL(blob);
@@ -34,12 +36,16 @@ export default function KeepButton({ file }: { file: PublishedFile }) {
   const [status, setStatus] = useState({ text: "", n: 0 });
   const [error, setError] = useState("");
   const busy = useRef(false);
+  const inPreview = useRecipientStore((s) => s.source?.kind === "preview");
+  const reasonId = useId();
   const say = (text: string) => setStatus((s) => ({ text, n: s.n + 1 }));
 
   if (file.type === "link" && !isNavigableUrl(file.url)) return null;
 
   const keepPhoto = async () => {
-    const token = useRecipientStore.getState().source?.token;
+    const source = useRecipientStore.getState().source;
+    // Preview has no Sharing_Token, so nothing starts. The control is also disabled in preview.
+    const token = source?.kind === "shared" ? source.token : undefined;
     if (!token || busy.current) return;
     busy.current = true;
     setError("");
@@ -91,9 +97,20 @@ export default function KeepButton({ file }: { file: PublishedFile }) {
 
   return (
     <>
-      <button type="button" onClick={onClick} className={BTN}>
+      <button
+        type="button"
+        onClick={inPreview ? undefined : onClick}
+        disabled={inPreview}
+        aria-describedby={inPreview ? reasonId : undefined}
+        className={inPreview ? `${BTN} cursor-not-allowed opacity-60` : BTN}
+      >
         {label}
       </button>
+      {inPreview ? (
+        <p id={reasonId} className="w-full text-sm">
+          {PREVIEW_REASON}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="w-full text-sm text-[#a8321c]">
           {error}

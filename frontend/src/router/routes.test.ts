@@ -41,3 +41,12 @@ describe("shared route", () => {
     expect(routeNeedsToken("shared")).toBe(false);
   });
 });
+
+describe("preview route", () => {
+  it("matches /disks/:id/preview, needs a token and has a title", () => {
+    expect(matchRoute("/disks/abc/preview")).toEqual({ name: "diskPreview", params: { diskId: "abc" } });
+    expect(matchRoute(routePaths.diskPreview("a b")).params.diskId).toBe("a b");
+    expect(matchRoute("/disks/new/preview").name).toBe("notFound");
+    expect(routeNeedsToken("diskPreview")).toBe(true);
+  });
+});

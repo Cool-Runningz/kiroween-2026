@@ -36,6 +36,7 @@ import { useRemoveItem } from "../lib/useRemoveItem";
 import { useSaveDisk } from "../lib/useSaveDisk";
 import { useUploadLifecycle } from "../lib/useUploadLifecycle";
 import { routePaths } from "../router/routes";
+import { navigate } from "../router/navigation";
 import { useLeaveGuard } from "../router/useLeaveGuard";
 import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
@@ -117,6 +118,9 @@ export default function Desk({
   const setMuted = useStore((s) => s.setMuted);
   const stale = useStore((s) => s.staleDisk[diskId] ?? false);
   const uploads = useStore((s) => s.uploads);
+  const focusPreviewButton = useStore((s) => s.focusPreviewButton);
+  const setFocusPreviewButton = useStore((s) => s.setFocusPreviewButton);
+  const previewWrapRef = useRef<HTMLDivElement>(null);
 
   const files = cachedFiles ?? NO_FILES;
   const [disk, setDisk] = useState<PublicDisk | null>(null);
@@ -196,6 +200,14 @@ export default function Desk({
   const unauthorized = errorCode === "UNAUTHORIZED";
   const retryable = errorCode !== null && !notFound && !unauthorized;
   const loading = errorCode === null && (disk === null || cachedFiles === undefined);
+
+  // Returning from preview: land on the Preview button once the desk is showing, then clear the flag.
+  const deskShowing = errorCode === null && !loading && disk !== null;
+  useEffect(() => {
+    if (!focusPreviewButton || !deskShowing) return;
+    previewWrapRef.current?.querySelector<HTMLElement>("button:not([disabled])")?.focus();
+    setFocusPreviewButton(false);
+  }, [focusPreviewButton, deskShowing, setFocusPreviewButton]);
 
   useEffect(() => {
     if (retryable) actionsRef.current?.querySelector<HTMLElement>("button")?.focus();
@@ -419,6 +431,7 @@ export default function Desk({
   const single = ordered.length === 1 && uploadRows.length === 0;
   const uploadsPending = pendingCount(uploads, diskId) > 0;
   const uploadNote = uploadStatusNote(uploads, diskId);
+  const previewBlocked = uploadsPending || (disk.pendingUploadCount ?? 0) > 0;
   const chooseFiles = (list: FileList | readonly File[] | null | undefined) => {
     const chosen = Array.from(list ?? []);
     if (chosen.length > 0 && !addPhotosDisabled) {
@@ -501,6 +514,21 @@ export default function Desk({
               onAddLink();
             }}
           />
+          <div ref={previewWrapRef} className="mt-6">
+            <Btn
+              variant="paper"
+              disabled={previewBlocked}
+              ariaDescribedBy={previewBlocked ? "desk-preview-reason" : undefined}
+              onClick={() => navigate(routePaths.diskPreview(diskId), { force: true })}
+            >
+              Preview
+            </Btn>
+            {previewBlocked ? (
+              <p id="desk-preview-reason" className="mt-2 font-mono text-xs text-paper/90">
+                Finish uploads to preview.
+              </p>
+            ) : null}
+          </div>
           <p aria-hidden="true" className="mt-6 -rotate-2 font-hand text-3xl leading-7 text-paper">
             changes stay here until you save.
           </p>

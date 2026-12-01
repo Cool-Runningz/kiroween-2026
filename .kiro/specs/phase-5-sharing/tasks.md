@@ -256,29 +256,29 @@ Rules that apply to every task:
     - File `frontend/src/screens/RecipientDesk.order.property.test.tsx`. 0, 1, 8 and 100 files; DOM order equals `computeDeskLayout` order and each object is a `button` or `a` with a name.
     - **Validates: Requirements 8.4**
 
-- [-] 10. Checkpoint - recipient flow milestone and commit
+- [x] 10. Checkpoint - recipient flow milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Confirm each recipient screen has its axe test and the reduced-motion tests pass.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: recipient flow".
   - _Requirements: 17.5, 17.10_
 
-- [ ] 11. Creator preview
-  - [~] 11.1 Confirmation gate: preview and its entry
+- [x] 11. Creator preview
+  - [x] 11.1 Confirmation gate: preview and its entry
     - Skip this whole task if the user declined Decision 5 option B in task 1.1. Otherwise confirm with the user: **Decision 5**, recommended B (the creator-authenticated preview already built in task 1.8). Confirm that the Desk "Preview" button skips the unsaved-changes dialog (the server already holds every change) and is disabled while photo uploads are pending ("Finish uploads to preview"). Tell the user that brief 4 (Preview banner and disabled Keep) is not yet designed and ask if they want to run it first; otherwise build from existing components with design.md copy.
     - _Requirements: 12.1, 12.7, Open Decision 5_
-  - [~] 11.2 Preview route and source
+  - [x] 11.2 Preview route and source
     - Add the `diskPreview` route (`/disks/:diskId/preview`, title "Preview") to the router. Add the `preview` source to `recipientStore`; `api/sharing.getPreview` reads the Management_Token from the store at call time and the token is never copied into `recipientStore` or any URL. Render the same recipient screens and headline so the creator sees exactly what a recipient sees.
     - _Requirements: 12.2, 12.4, 12.7, 12.8, 12.9, 12.11_
-  - [~] 11.3 Banner, disabled Keep, never-saved message and Back to editing
+  - [x] 11.3 Banner, disabled Keep, never-saved message and Back to editing
     - Create `components/PreviewBanner.tsx`: "Preview" as text, "Showing your last saved version. Save to include recent changes." when the disk has unsaved changes, and "Back to editing". In preview, `KeepButton` and "Copy link" are disabled with the visible reason "Keep this is off in preview." and start nothing. A `409 NOT_SAVED_YET` shows "Nothing has been saved yet, so there is nothing to preview." with "Back to editing" and no empty desk. "Back to editing" navigates to `/disks/:diskId`, sets that disk's desk stage to `desk` and sets a one-shot flag in `store/uiSlice.ts` for focus return.
     - _Requirements: 12.3, 12.5, 12.6, 12.10_
-  - [~] 11.4 Desk Preview button
+  - [x] 11.4 Desk Preview button
     - Add a "Preview" button to the creator Desk controls. It navigates with `force: true` (no leave dialog), is disabled while uploads are pending, and on return the Desk focuses it from the one-shot flag. Existing Desk tests stay unchanged.
     - _Requirements: 12.1, 12.10_
-  - [~] 11.5 Preview tests
+  - [x] 11.5 Preview tests
     - Tests for the banner with and without unsaved changes, disabled Keep with its reason and no request made, the never-saved message, Back to editing and focus return to the Preview button, the Management_Token never appearing in a URL or console, and an axe check for the banner and never-saved states.
     - _Requirements: 12.3, 12.5, 12.6, 12.9, 12.10, 17.5_
 
-- [~] 12. Checkpoint - creator preview milestone and commit
+- [-] 12. Checkpoint - creator preview milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: creator preview".
   - _Requirements: 17.10_

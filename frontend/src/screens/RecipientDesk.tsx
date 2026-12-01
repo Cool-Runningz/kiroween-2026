@@ -66,6 +66,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
   );
   const deskFiles = useMemo<DeskFile[]>(() => ordered, [ordered]);
 
+  const inPreview = useRecipientStore((s) => s.source?.kind === "preview");
   const openItemFileId = useRecipientStore((s) => s.openItemFileId);
   const openFile = openItemFileId ? ordered.find((f) => f.fileId === openItemFileId) : undefined;
 
@@ -162,7 +163,9 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
                 isNavigableUrl(f.url) ? (
                   <button
                     type="button"
-                    onClick={() => void copyLink(f.url ?? "")}
+                    onClick={inPreview ? undefined : () => void copyLink(f.url ?? "")}
+                    disabled={inPreview}
+                    aria-describedby={inPreview ? "preview-keep-off" : undefined}
                     className="mt-2 min-h-8 px-2 font-mono text-xs uppercase tracking-widest text-paper underline underline-offset-4"
                   >
                     {`Copy link: ${f.label ?? ""}`}
@@ -171,6 +174,11 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
               }
             />
           )}
+          {inPreview && ordered.some((f) => isNavigableUrl(f.url)) ? (
+            <p id="preview-keep-off" className="mt-4 font-mono text-xs uppercase tracking-widest text-paper/90">
+              Keep this is off in preview.
+            </p>
+          ) : null}
           {count > 0 ? (
             <p className="mt-8 font-mono text-xs uppercase tracking-widest text-paper/90">
               Tab to move between items · Enter to open · Esc to put it back

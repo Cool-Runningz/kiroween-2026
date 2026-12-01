@@ -1,4 +1,4 @@
-export type RouteName = "landing" | "disks" | "diskNew" | "diskEdit" | "disk" | "shared" | "notFound";
+export type RouteName = "landing" | "disks" | "diskNew" | "diskEdit" | "disk" | "diskPreview" | "shared" | "notFound";
 
 export interface RouteMatch {
   name: RouteName;
@@ -6,7 +6,7 @@ export interface RouteMatch {
 }
 
 /** Screens that need a Management_Token. `/disks/new` does not: the first createDisk issues one. */
-const NEEDS_TOKEN: ReadonlySet<RouteName> = new Set(["disks", "diskEdit", "disk"]);
+const NEEDS_TOKEN: ReadonlySet<RouteName> = new Set(["disks", "diskEdit", "disk", "diskPreview"]);
 
 export const routePaths = {
   landing: () => "/",
@@ -14,6 +14,7 @@ export const routePaths = {
   diskNew: () => "/disks/new",
   diskEdit: (diskId: string) => `/disks/${encodeURIComponent(diskId)}/edit`,
   disk: (diskId: string) => `/disks/${encodeURIComponent(diskId)}`,
+  diskPreview: (diskId: string) => `/disks/${encodeURIComponent(diskId)}/preview`,
   shared: () => "/d",
 } as const;
 
@@ -36,9 +37,11 @@ export function matchRoute(pathname: string): RouteMatch {
     const diskId = decode(parts[1]);
     return diskId ? { name: "disk", params: { diskId } } : { name: "notFound", params: {} };
   }
-  if (parts.length === 3 && parts[2] === "edit") {
+  if (parts.length === 3 && (parts[2] === "edit" || parts[2] === "preview")) {
     const diskId = decode(parts[1]);
-    if (diskId && parts[1] !== "new") return { name: "diskEdit", params: { diskId } };
+    if (diskId && parts[1] !== "new") {
+      return { name: parts[2] === "edit" ? "diskEdit" : "diskPreview", params: { diskId } };
+    }
   }
   return { name: "notFound", params: {} };
 }
@@ -54,6 +57,7 @@ export const screenTitles: Record<RouteName, string> = {
   diskNew: "New disk",
   diskEdit: "Edit disk",
   disk: "Your disk",
+  diskPreview: "Preview",
   shared: "A disk for you",
   notFound: "Page not found",
 };

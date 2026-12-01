@@ -4,6 +4,34 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: Creator preview
+**Covers:** phase-5-sharing tasks 11.1-11.5 and 12
+**What was built:**
+- The route `/disks/:id/preview`, wired to `GET /disks/{id}/preview` through a `preview` source on `recipientStore`. The router supplies the load closure, so the store never touches the Management_Token.
+- `PreviewBanner`: the text "Preview", an unsaved-changes note in a persistent status region, and a Back to editing button.
+- A disabled "Keep this" with a visible reason.
+- A "Nothing to preview yet" screen for a disk that was never saved.
+- A Preview button on the Desk. It skips the leave dialog, is disabled with a reason while uploads are in flight, and returns focus to itself afterwards through a one-shot ui flag.
+**Concepts explained:**
+- **One read path, two callers:** the recipient view and the creator preview build the same published view of a disk. What differs is who may ask. A link holder proves access with the sharing token (see "Phase 5: The recipient flow"). The owner proves it with the management token. The shape of the data is the same, so the recipient screens are reused unchanged.
+- **Passing a loader in (dependency injection):** the store is given a function that fetches the data. The router builds that function and holds the secret. The store only calls it, so it never imports the Management_Token. A static test fails the build if that import appears, which keeps the rule from eroding later.
+- **A one-shot UI flag for focus:** changing route unmounts the Desk, so its Preview button is gone when the user comes back. Before leaving, the app sets a flag meaning "return focus to Preview". The Desk reads the flag when it mounts, focuses the button, and clears the flag so it fires once.
+**Decisions:**
+- The user confirmed Decision 5 option B (creator preview) before any backend work.
+- At gate 11.1 the user chose to skip the unsaved-changes dialog on Preview and to disable the button while uploads are in flight.
+**Challenges:**
+- `navigate()` clears a disk's desk stage, so `backToEditing` sets the stage after it navigates.
+- Result: `npm test` 62 files, 562 tests passing; `npm run typecheck` exit 0.
+**Takeaways:**
+- Reuse the read path and change only who is allowed to call it.
+- Hand a store the function, not the secret.
+- Focus that must survive a route change needs state that outlives the component.
+**Who did what:**
+- The user answered gate 11.1. Kiro implemented.
+- Understanding not confirmed.
+- Check yourself: (1) Why does the store get a load closure instead of reading the Management_Token itself? (2) Why must the focus flag be cleared after it is used?
+---
+
 ## 2026-11-30 - Phase 5: The recipient flow
 **Covers:** phase-5-sharing tasks 9.1-9.12 and 10
 **What was built:**

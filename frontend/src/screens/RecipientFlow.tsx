@@ -1,18 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import LiveRegion from "../components/LiveRegion";
+import PreviewBanner, { BACK_BUTTON_CLASS, backToEditing } from "../components/PreviewBanner";
 import Screen from "../components/Screen";
 import { NETWORK_ERROR, messageFor } from "../lib/errorMessages";
 import { readSharingFragment, type FragmentResult } from "../lib/sharingToken";
 import { screenTitles } from "../router/routes";
-import { useRecipientStore } from "../store/recipientStore";
+import { useRecipientStore, type RecipientSource } from "../store/recipientStore";
 import LinkUnavailable from "./LinkUnavailable";
 import RecipientDesk from "./RecipientDesk";
 import RecipientReading from "./RecipientReading";
 import RecipientSleeve from "./RecipientSleeve";
 
+export type PreviewSource = Extract<RecipientSource, { kind: "preview" }>;
+
 const felt = "desk-felt relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 py-12 text-paper";
 
-type View = "loading" | "error" | "sleeve" | "reading" | "desk" | "missing" | "off";
+type View = "loading" | "error" | "sleeve" | "reading" | "desk" | "missing" | "off" | "notSaved";
 
 const STAGE_NAMES: Record<View, string> = {
   loading: "Getting your disk",
@@ -22,10 +25,11 @@ const STAGE_NAMES: Record<View, string> = {
   desk: "Desk",
   missing: "Link unavailable",
   off: "Link unavailable",
+  notSaved: "Nothing to preview",
 };
 
 // Stages whose h1 takes focus when they appear. Loading and error keep their own focus rules.
-const FOCUS_H1: ReadonlySet<View> = new Set(["sleeve", "reading", "desk", "missing", "off"]);
+const FOCUS_H1: ReadonlySet<View> = new Set(["sleeve", "reading", "desk", "missing", "off", "notSaved"]);
 
 /** The status region mounts empty and receives its text after mounting, so screen readers announce it. */
 function LoadingStatus() {
@@ -60,13 +64,28 @@ function RetryError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** Preview of a never-saved disk (Requirement 12.6): a message and a way back, never an empty desk. */
+function NotSavedPreview({ diskId }: { diskId: string }) {
+  return (
+    <Screen title="Preview" heading="Nothing to preview yet" className={felt}>
+      <p className="mt-4 max-w-prose text-center text-xl">Nothing has been saved yet, so there is nothing to preview.</p>
+      <button type="button" onClick={() => backToEditing(diskId)} className={`mt-6 ${BACK_BUTTON_CLASS}`}>
+        Back to editing
+      </button>
+    </Screen>
+  );
+}
+
 /**
  * `/d#s=<token>`: sleeve, then reading, then desk, or Link unavailable. The Sharing_Token is read
  * from the fragment once on mount and stays in the address bar so a reload keeps access.
  * Nothing here reads the Management_Token.
  */
-export default function RecipientFlow() {
-  const [fragment] = useState<FragmentResult>(() => readSharingFragment());
+export default function RecipientFlow({ preview }: { preview?: PreviewSource } = {}) {
+  // In preview there is no fragment and no Sharing_Token: the source comes from the creator route.
+  const [fragment] = useState<FragmentResult>(() =>
+    preview ? { kind: "none" } : readSharingFragment(),
+  );
   const status = useRecipientStore((s) => s.status);
   const stage = useRecipientStore((s) => s.stage);
   const view = useRecipientStore((s) => s.view);
@@ -74,12 +93,15 @@ export default function RecipientFlow() {
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
-    if (fragment.kind === "token") useRecipientStore.getState().start({ kind: "shared", token: fragment.token });
+    if (preview) useRecipientStore.getState().start(preview);
+    else if (fragment.kind === "token") useRecipientStore.getState().start({ kind: "shared", token: fragment.token });
     return () => useRecipientStore.getState().reset();
+    // `preview` is created once per mount by PreviewFlow.
   }, [fragment]);
 
   let current: View;
-  if (fragment.kind !== "token" || status === "unavailable" || status === "notSaved") current = "missing";
+  if (preview && status === "notSaved") current = "notSaved";
+  else if ((!preview && fragment.kind !== "token") || status === "unavailable" || status === "notSaved") current = "missing";
   else if (status === "off") current = "off";
   else if (status === "error") current = "error";
   else if (status === "ready" && view) current = stage === "arrival" ? "sleeve" : stage;
@@ -115,6 +137,8 @@ export default function RecipientFlow() {
     body = view ? <RecipientReading view={view} onOpen={() => setStage("desk")} /> : null;
   } else if (current === "desk") {
     body = view ? <RecipientDesk view={view} onEject={() => setStage("arrival")} /> : null;
+  } else if (current === "notSaved" && preview) {
+    body = <NotSavedPreview diskId={preview.diskId} />;
   } else {
     body = <LinkUnavailable reason={current === "off" ? "off" : "missing"} />;
   }
@@ -122,6 +146,7 @@ export default function RecipientFlow() {
   return (
     <>
       <LiveRegion message={announcement} />
+      {preview ? <PreviewBanner diskId={preview.diskId} showBack={current !== "notSaved"} /> : null}
       {body}
     </>
   );

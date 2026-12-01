@@ -7,7 +7,8 @@ import Desk from "../screens/Desk";
 import DiskEditor from "../screens/DiskEditor";
 import Landing from "../screens/Landing";
 import MyDisks from "../screens/MyDisks";
-import RecipientFlow from "../screens/RecipientFlow";
+import { getPreview } from "../api/sharing";
+import RecipientFlow, { type PreviewSource } from "../screens/RecipientFlow";
 import SleeveScreen from "../screens/SleeveScreen";
 import { startSound } from "../lib/startSound";
 import { useStore } from "../store";
@@ -93,6 +94,27 @@ function DiskFlow({ diskId }: { diskId: string }) {
   );
 }
 
+/**
+ * `/disks/:diskId/preview`: the recipient screens with the creator-authenticated preview source.
+ * The Management_Token is read from the creator store when the request is made. It is not copied
+ * into the recipient store and never appears in a URL.
+ */
+function PreviewRoute({ diskId }: { diskId: string }) {
+  const [preview] = useState<PreviewSource>(() => ({
+    kind: "preview",
+    diskId,
+    load: () => getPreview(diskId, useStore.getState().managementToken ?? ""),
+  }));
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+  return <RecipientFlow preview={preview} />;
+}
+
 /** Keeps recipient pages out of search indexes while the flow is mounted. */
 function SharedRoute() {
   useEffect(() => {
@@ -130,6 +152,8 @@ function renderRoute(pathname: string, hasToken: boolean): ReactNode {
       return <DiskEditor diskId={route.params.diskId} />;
     case "disk":
       return <DiskFlow diskId={route.params.diskId!} />;
+    case "diskPreview":
+      return <PreviewRoute diskId={route.params.diskId!} />;
     case "shared":
       return <SharedRoute />;
     default:

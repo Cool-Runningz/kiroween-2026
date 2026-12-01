@@ -21,6 +21,9 @@ export interface UiSlice {
   playSounds: boolean;
   /** Sleeve, reading or desk per disk, for this session. Absent means "not decided yet". */
   deskStageByDisk: Record<string, DeskStage>;
+  /** One-shot: the Desk focuses its Preview button after returning from preview, then clears this. */
+  focusPreviewButton: boolean;
+  setFocusPreviewButton(value: boolean): void;
   setDeskStage(diskId: string, stage: DeskStage): void;
   setOpenItem(fileId: string | null): void;
   setActiveDialog(dialog: ActiveDialog): void;
@@ -44,6 +47,8 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
   muted: readStoredMuted(),
   playSounds: false,
   deskStageByDisk: {},
+  focusPreviewButton: false,
+  setFocusPreviewButton: (focusPreviewButton) => set({ focusPreviewButton }),
   setDeskStage: (diskId, stage) =>
     set((s) => ({ deskStageByDisk: { ...s.deskStageByDisk, [diskId]: stage } })),
   setOpenItem: (openItemFileId) => set({ openItemFileId }),

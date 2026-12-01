@@ -4,10 +4,15 @@ import { getPublishedView, type PublishedView } from "../api/shared";
 import { forgetSharingToken, type SharingToken } from "../lib/sharingToken";
 
 // Recipient state. A separate store (not a slice of useStore), memory only: nothing here is
-// ever written to localStorage, sessionStorage, IndexedDB or a cookie. The preview source is
-// added in task 11.2.
+// ever written to localStorage, sessionStorage, IndexedDB or a cookie.
+//
+// Preview source (task 11.2): the creator's own preview. The source carries a `load` function
+// supplied by the creator route, which reads the Management_Token from the creator store at call
+// time. This file never imports or holds that token, and there is no Sharing_Token.
 
-export type RecipientSource = { kind: "shared"; token: SharingToken };
+export type RecipientSource =
+  | { kind: "shared"; token: SharingToken }
+  | { kind: "preview"; diskId: string; load: () => Promise<PublishedView> };
 export type RecipientStatus =
   | "idle"
   | "loading"
@@ -47,6 +52,11 @@ const initial = {
   openItemFileId: null,
 };
 
+function sameSource(a: RecipientSource | null, b: RecipientSource): boolean {
+  if (!a || a.kind !== b.kind) return false;
+  return a.kind === "shared" ? a.token === (b as typeof a).token : a.diskId === (b as typeof a).diskId;
+}
+
 // Bumped by reset() so a response that arrives after a reset is ignored.
 let epoch = 0;
 
@@ -56,7 +66,7 @@ export const useRecipientStore = create<RecipientState>()((set, get) => ({
   start(source) {
     const current = get();
     if (
-      current.source?.token === source.token &&
+      sameSource(current.source, source) &&
       (current.status === "loading" || current.status === "ready")
     ) {
       return;
@@ -70,12 +80,17 @@ export const useRecipientStore = create<RecipientState>()((set, get) => ({
     if (!source) return;
     const mine = epoch;
     try {
-      const view = await getPublishedView(source.token);
+      const view = await (source.kind === "shared" ? getPublishedView(source.token) : source.load());
       if (mine !== epoch) return;
       set({ view, status: "ready" });
     } catch (err) {
       if (mine !== epoch) return;
       const status = err instanceof ApiError ? err.status : 0;
+      // Preview of a never-saved disk (409 NOT_SAVED_YET). Task 11.3 renders the message for it.
+      if (source.kind === "preview" && status === 409 && err instanceof ApiError && err.code === "NOT_SAVED_YET") {
+        set({ view: null, status: "notSaved" });
+        return;
+      }
       // A transient failure while a view is already showing keeps the desk (the placeholder stays).
       if (status !== 404 && status !== 410 && get().view) return;
       set({ status: status === 404 ? "unavailable" : status === 410 ? "off" : "error" });

@@ -810,6 +810,11 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796097672772
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097728890
       }
     ],
     "11.1 Confirmation gate: preview and its entry": [
@@ -817,6 +822,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673242
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098006302
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098008738
       }
     ],
     "11.2 Preview route and source": [
@@ -824,6 +839,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673272
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098011424
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098095987
       }
     ],
     "11.3 Banner, disabled Keep, never-saved message and Back to editing": [
@@ -831,6 +856,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673305
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098098639
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098212824
       }
     ],
     "11.4 Desk Preview button": [
@@ -838,6 +873,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673337
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098215378
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098275369
       }
     ],
     "11.5 Preview tests": [
@@ -845,6 +890,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673371
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098277797
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098375327
       }
     ],
     "12. Checkpoint - creator preview milestone and commit": [
@@ -852,6 +907,11 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673405
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098377803
       }
     ],
     "13.1 Browser smoke check with the chrome-devtools MCP": [
@@ -936,6 +996,13 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796097670231
+      }
+    ],
+    "11. Creator preview": [
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098375390
       }
     ]
   }
