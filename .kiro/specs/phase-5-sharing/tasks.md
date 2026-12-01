@@ -322,6 +322,15 @@ Rules that apply to every task:
 - The updated expectations allowed by Requirement 16.3 are the `deletingMatrix` route list (task 1.10) and the `MyDisks.a11y` Share text (task 5.7). Both are recorded in `docs/build-journal.md`.
 - Nothing in this plan deploys anything. Phase 6 owns the Vercel rewrite and `Referrer-Policy` header.
 
+## Known gaps and deferrals (recorded at completion)
+
+- **VoiceOver pass:** deferred to Phase 6. The checklist is ready in `docs/a11y-manual-checklist.md` (sections 5.0 to 5.9), all boxes unchecked.
+- **Letter signature in Caveat (Requirements 8.4 and 9.4):** dropped. It is a nice-to-have visual, and the app stores no signature field, so letters render in Courier Prime. Revisit only if wanted (options: a trailing-line convention, or a separate signature field with editor and backend changes).
+- **Send step in the editor (task 15):** skipped by choice (Decision 11, option A). Sharing lives on My Disks.
+- **Optional property tests (marked `*`) and Magic Patterns briefs for undesigned states:** not done.
+- **Not covered by the smoke check:** a browser photo upload to S3, true 200% zoom, and the focus ring on paper panels.
+- **Not run:** `npm run build`. Deployment, real-AWS checks, the Vercel `/d` rewrite and the `Referrer-Policy` header belong to Phase 6.
+
 ## Task Dependency Graph
 
 ```json
