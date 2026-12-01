@@ -4,6 +4,34 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: The Share dialog and My Disks sharing status
+**Covers:** phase-5-sharing tasks 5.1-5.7, 6
+**What was built:**
+- `frontend/src/api/sharing.ts` (`getSharing`, `setSharing`, `regenerateLink`, `getPreview`) and `patchDisk` in the disks slice, so a sharing change updates the My Disks card without a reload.
+- `useSharing` hook: loads state when the dialog opens, keeps the link in component state only, and re-reads at most 3 times, 1.5 s apart, while `linkReady` is false.
+- `ShareDialog`, `SharePanel` and `NewLinkDialog`, with live-region announcements for copied, on, off and new link, and an alert for clipboard failure.
+- My Disks: a "Share <name>" button on each card and a status line ("Shared", "Link off" or "Never saved"), with the action row and status at 12px.
+**Concepts explained:**
+- **Link rebuilt on the server, held only in state:** the database stores a hash, not the link. The server derives the link again each time you ask (see "Phase 5: Backend sharing operations and the published-view read path"). The page keeps it in a React state variable, so it disappears when the dialog closes. Putting it in localStorage or the store would leave a working credential on disk.
+- **Bounded polling (eventual consistency from the UI):** the lookup index that lets a recipient find the disk can lag behind a write. The server reports `linkReady: false` until it sees the new link. The UI asks again up to 3 times, then shows "Check again", instead of assuming it is ready or looping forever.
+- **Optimistic vs confirmed state:** an optimistic switch flips first and fixes itself if the request fails. This switch is confirmed: it shows "Working…", waits for the server, and keeps the previous state if the request fails, because a wrong "on" would mislead the creator about who can see the disk.
+- **Live regions:** `role="status"` is read politely after the current speech, for results like "Link copied". `role="alert"` interrupts, for failures. They must exist in the page before the text changes, or screen readers miss the message.
+**Decisions:**
+- At gate 5.1 the user chose "build now from existing components" over pausing for Magic Patterns briefs.
+- The "hand it over" lead-in is `#a8321c`, not tomato, because `contrast.test.ts` forbids tomato text on paper (3.7:1).
+- `STALE_WRITE` on sharing does not call `noteStaleWrite`; the dialog re-reads the sharing state instead.
+- Requirement 16.3 expectation change: `MyDisks.a11y.test.tsx` replaced `expect(screen.queryByText(/Share|Link off/)).toBeNull()` with assertions for the "Share Summer" button, exactly 3 buttons matching `/^Share /`, exactly one "Shared" and one "Link off", and disk b showing "Never saved". The old assertion guarded against sharing UI before Phase 5; sharing now exists.
+**Challenges:**
+- A disabled opener cannot take focus back, so while the switch is working the click on the opener is ignored.
+**Takeaways:**
+- Anything a user could mistake for a stored secret should live only in component state.
+- When the server says "not ready yet", bound the retries and give the user a manual way to retry.
+- Show the last confirmed state, not a guess, when the change affects who can see something.
+**Who did what:**
+- The user answered gate 5.1.
+- Kiro implemented the rest. Understanding not confirmed.
+- Check yourself: (1) Why does the dialog keep the old switch position when the request fails? (2) What is the difference between `role="status"` and `role="alert"`, and which one reports a clipboard failure?
+---
 ## 2026-11-30 - Phase 5: Recipient downloads and the journey script
 
 **Covers:** phase-5-sharing tasks 3.1-3.5 and 4

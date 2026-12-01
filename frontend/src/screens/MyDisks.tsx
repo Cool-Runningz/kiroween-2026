@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import DeleteDialog from "../components/DeleteDialog";
 import RenameDialog from "../components/RenameDialog";
+import ShareDialog from "../components/ShareDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
 import LiveRegion from "../components/LiveRegion";
@@ -22,7 +23,7 @@ import { navigate } from "../router/navigation";
 import { routePaths } from "../router/routes";
 import { useStore } from "../store";
 
-// My Disks frame (bn5yPNEEqeyuB6NrjFPRxD). Share is Phase 5 and is not here yet.
+// My Disks frame (bn5yPNEEqeyuB6NrjFPRxD). Share opens ShareDialog; the status line is text, never color alone.
 
 const ROTATIONS = [-2, 1.5, -1, 2];
 const mono = "font-mono text-xs uppercase tracking-widest";
@@ -32,11 +33,13 @@ function DiskCard({
   disk,
   index,
   onRename,
+  onShare,
   onDelete,
 }: {
   disk: PublicDisk;
   index: number;
   onRename: (disk: PublicDisk) => void;
+  onShare: (disk: PublicDisk) => void;
   onDelete: (disk: PublicDisk) => void;
 }) {
   const counts = [
@@ -67,15 +70,20 @@ function DiskCard({
       </div>
       <div className="-mt-3 bg-paper px-4 py-3 text-ink shadow-lg">
         {editionFromColors(disk.colors) === "kiro" && <p className="sr-only">Kiro Edition</p>}
-        <p className="font-mono text-[10px] uppercase tracking-widest text-ink/70">{counts}</p>
-        <p className="mt-0.5 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest">
+        <p className="font-mono text-xs uppercase tracking-widest text-ink/70">{counts}</p>
+        <p className="mt-0.5 flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
           <span
             aria-hidden="true"
             className={`inline-block h-2 w-2 rounded-full ${disk.savedAt ? "bg-felt" : "bg-tomato"}`}
           />
           {savedStatus(disk.savedAt)}
         </p>
-        <div className="mt-3 flex gap-3 font-mono text-[11px] uppercase tracking-widest">
+        {disk.savedAt && (
+          <p className="mt-0.5 font-mono text-xs uppercase tracking-widest" data-disk-sharing={disk.diskId}>
+            {disk.sharingEnabled ? "Shared" : "Link off"}
+          </p>
+        )}
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-widest">
           <Link
             to={routePaths.disk(disk.diskId)}
             aria-label={`Edit ${disk.name}`}
@@ -86,6 +94,15 @@ function DiskCard({
           </Link>
           <button type="button" aria-label={`Rename ${disk.name}`} onClick={() => onRename(disk)} className={linkButton}>
             Rename
+          </button>
+          <button
+            type="button"
+            aria-label={`Share ${disk.name}`}
+            data-disk-share={disk.diskId}
+            onClick={() => onShare(disk)}
+            className={linkButton}
+          >
+            Share
           </button>
           <button
             type="button"
@@ -113,6 +130,7 @@ export default function MyDisks() {
   const [sort, setSort] = useState<DiskSort>("date");
   const [renaming, setRenaming] = useState<PublicDisk | null>(null);
   const [deleting, setDeleting] = useState<PublicDisk | null>(null);
+  const [sharing, setSharing] = useState<{ diskId: string; name: string } | null>(null);
   const replaceDisk = useStore((s) => s.replaceDisk);
   const removeDisk = useStore((s) => s.removeDisk);
   // Set when a dialog finishes. The effect below runs after the dialog (and its inert backdrop) is gone.
@@ -145,6 +163,16 @@ export default function MyDisks() {
     replaceDisk(updated);
     setRenaming(null);
     setAfter({ notice: `Renamed to ${updated.name}. Recipients see the new name after you save the disk.` });
+  };
+
+  // ModalShell returns focus to the Share button that opened the dialog. If that disk is gone, go to the next card.
+  const closeShare = () => {
+    const current = sharing;
+    setSharing(null);
+    if (!current || disks.some((d) => d.diskId === current.diskId)) return;
+    const i = shelf.findIndex((d) => d.diskId === current.diskId);
+    const next = shelf[i + 1] ?? shelf[i - 1];
+    setAfter({ notice: "", focusDiskId: next && next.diskId !== current.diskId ? next.diskId : null });
   };
 
   const finishDelete = (diskId: string) => {
@@ -268,12 +296,15 @@ export default function MyDisks() {
       {shelf.length > 0 && (
         <ul aria-label="Your disks" className="mt-10 grid grid-cols-4 gap-x-8 gap-y-14">
           {shelf.map((disk, i) => (
-            <DiskCard key={disk.diskId} disk={disk} index={i} onRename={setRenaming} onDelete={setDeleting} />
+            <DiskCard key={disk.diskId} disk={disk} index={i} onRename={setRenaming}
+              onShare={(d) => setSharing({ diskId: d.diskId, name: d.name })}
+              onDelete={setDeleting} />
           ))}
         </ul>
       )}
 
       {renaming && <RenameDialog disk={renaming} onClose={() => setRenaming(null)} onRenamed={finishRename} />}
+      {sharing && <ShareDialog diskId={sharing.diskId} diskName={sharing.name} onClose={closeShare} />}
       {deleting && <DeleteDialog disk={deleting} onClose={() => setDeleting(null)} onDeleted={finishDelete} />}
     </Screen>
   );

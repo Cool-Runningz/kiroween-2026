@@ -140,32 +140,32 @@ Rules that apply to every task:
     - Check ports 8000 (with `-sharedDb -inMemory`), 9000, 9001 and 3000 first. If the stack is not running, tell the user the commands from `README.md` and `backend/` (`sam build`, then `sam local start-api --port 3000 --env-vars env.json`, with `SHARE_TOKEN_SECRET` set in `env.json`) and wait; do not start them. Run the script once the stack is up and report the result.
     - _Requirements: 17.8_
 
-- [-] 4. Checkpoint - recipient download milestone and commit
+- [x] 4. Checkpoint - recipient download milestone and commit
   - Run `npm run typecheck` and `npm test` in `backend/`. Ensure all tests pass, ask the user if questions arise. Confirm the journey script passed against the local stack, or tell the user what is left to run.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: Keep this download and journey script".
   - _Requirements: 17.8, 17.10_
 
-- [ ] 5. Frontend API, Share dialog and My Disks sharing status
-  - [~] 5.1 Magic Patterns gate for undesigned Share states
+- [x] 5. Frontend API, Share dialog and My Disks sharing status
+  - [x] 5.1 Magic Patterns gate for undesigned Share states
     - Tell the user that the Share dialog frame (`mKPu9TjDn2kgpohwgc4aLg`) covers on, off and copied only, and that briefs 1 (never-saved, copy failed, working, new-link confirm, error) and 6 (My Disks sharing status and Share button placement) in requirements.md are not yet designed. Ask whether they want to run those briefs first. If not, proceed with the copy and layout in design.md using existing components, inventing no new visuals. Read the Share dialog frame live and read-only through the MCP and note any difference from `docs/design/` in `docs/design/README.md` only if the user agrees.
     - _Requirements: 2.2, 2.12, 2.18, 2.19, 2.20, 13.1, 13.2_
-  - [~] 5.2 Error messages for the new codes
+  - [x] 5.2 Error messages for the new codes
     - Extend `frontend/src/lib/errorMessages.ts` with `NOT_SAVED_YET`, `NO_LINK_YET`, `LINK_OFF` and `CLIPBOARD_FAILED` using the exact messages in design.md ("New error codes"). Add an exhaustive unit test for the new codes and a check that no message contains status codes or response bodies.
     - _Requirements: 14.9, 16.6, 17.5_
-  - [~] 5.3 Sharing API module and `patchDisk`
+  - [x] 5.3 Sharing API module and `patchDisk`
     - Create `frontend/src/api/sharing.ts` (`getSharing`, `setSharing`, `regenerateLink`, `getPreview`) using the existing `request()` and the Management_Token. Define the `SharingState`, `PublishedView`, `PublishedDisk` and `PublishedFile` types as in design.md. Add `patchDisk(diskId, { sharingEnabled })` to `store/disksSlice.ts`.
     - _Requirements: 2.7, 13.4, 16.6_
-  - [~] 5.4 `useSharing` hook
+  - [x] 5.4 `useSharing` hook
     - Create `frontend/src/lib/useSharing.ts`: loads the state when the dialog opens, toggles, regenerates, keeps the Share_Link only in component state (dropped on unmount), runs at most 3 re-reads 1.5 seconds apart while `linkReady` is false, never polls while `needsNewLink` is true, calls `handleUnauthorized` on 401, calls `patchDisk` after a successful change, and re-reads on `STALE_WRITE`. Never logs or stores the link.
     - _Requirements: 2.7, 2.10, 2.11, 2.17, 2.19, 2.20, 13.4_
-  - [~] 5.5 `NewLinkDialog`
+  - [x] 5.5 `NewLinkDialog`
     - Create `components/NewLinkDialog.tsx` on `ModalShell` as `role="alertdialog"`: heading "Make a new link for <name>?", text "The old link stops working right away. Anyone you sent it to will need the new one.", "Keep this link" with default focus and "Make new link". Wrap in `.on-paper`, use `DialogBtn` colors. Include an axe test and a focus-and-Esc test in the same task.
     - _Requirements: 2.18, 2.20, 15.1, 15.2_
-  - [~] 5.6 `ShareDialog` and `SharePanel`
+  - [x] 5.6 `ShareDialog` and `SharePanel`
     - Create `components/SharePanel.tsx` (reusable content) and `components/ShareDialog.tsx` on `ModalShell` with focus on the `tabIndex={-1}` heading, read-only "Share link" field in Courier Prime, "Copy link" (`DialogBtn` primary `#a8321c`), sharing switch ("Turn link off" or "Turn link on", disabled with "Working…" while running), the two plain sentences, the off state, the "download that already started will finish" sentence, the never-saved disabled state, `linkReady` false state with "Getting your link ready…" and "Check again", the `needsNewLink` notice (on and off variants, "Copy link" disabled, switch available), "Make a new link" opening `NewLinkDialog`, a "Close" button and Esc. Announce through persistent live regions: "Link copied to your clipboard", "Sharing is off", "Sharing is on", "New link made. The old link no longer works." (or "…Turn sharing on to show it." when off). Clipboard failure uses `role="alert"` and selects the field text. Mono labels 12px or larger.
     - Include an axe test (each state that is reachable in jsdom) and keyboard-flow tests in the same task.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.12, 2.13, 2.14, 2.15, 2.16, 2.17, 2.18, 2.19, 2.20, 3.6, 14.11, 15.1, 15.2, 15.4, 15.5_
-  - [~] 5.7 My Disks Share button, status text and the known test update
+  - [x] 5.7 My Disks Share button, status text and the known test update
     - In `screens/MyDisks.tsx` add a "Share" `button` named "Share <name>" to each card's actions (Edit, Share, Rename, Delete), a status line "Shared", "Link off" or "Never saved" as text, and move the action row and status lines to 12px. The dialog returns focus to the Share button that opened it, or to the next card's action when the disk no longer exists. Optionally add "Its share link stops working." to the delete dialog text, and skip it if it breaks an unrelated assertion.
     - Update the `MyDisks.a11y.test.tsx` assertion `expect(screen.queryByText(/Share|Link off/)).toBeNull()` to expect the Share button and the new status text (known test update). Add an axe check. Note the update for the build journal (task 6.2).
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.9, 15.5, 15.11, 16.3_
@@ -174,11 +174,11 @@ Rules that apply to every task:
     - _Requirements: 17.5_
 
 - [ ] 6. Checkpoint - Share dialog milestone, journal and commit
-  - [~] 6.1 Verify and commit step 3
+  - [-] 6.1 Verify and commit step 3
     - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Confirm every new screen has its axe test.
     - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: Share dialog and My Disks status".
     - _Requirements: 17.5, 17.10_
-  - [~] 6.2 Journal the updated expectation
+  - [-] 6.2 Journal the updated expectation
     - Add to the Phase 5 entry in `docs/build-journal.md` the `MyDisks.a11y.test.tsx` expectation change (old assertion, new assertion, why) and any Share dialog deviation from the frame (Copy link button color for AA contrast, 12px labels).
     - _Requirements: 16.3_
 

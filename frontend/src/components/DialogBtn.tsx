@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 // Ported from docs/design/reference/dialogs.tsx. Buttons for cream paper panels.
 // The primary uses #a8321c, not the tomato of Btn: white on #a8321c is 6.7:1 (tomato is 4.4:1).
@@ -11,6 +11,8 @@ interface DialogBtnProps {
   disabled?: boolean;
   type?: "button" | "submit";
   className?: string;
+  /** For dialogs that give this button the first focus. */
+  buttonRef?: Ref<HTMLButtonElement>;
 }
 
 export default function DialogBtn({
@@ -20,6 +22,7 @@ export default function DialogBtn({
   disabled,
   type = "button",
   className = "",
+  buttonRef,
 }: DialogBtnProps) {
   const v =
     variant === "primary"
@@ -27,6 +30,7 @@ export default function DialogBtn({
       : "border-2 border-ink bg-transparent text-ink enabled:hover:bg-ink enabled:hover:text-paper";
   return (
     <button
+      ref={buttonRef}
       type={type}
       disabled={disabled}
       onClick={onClick}

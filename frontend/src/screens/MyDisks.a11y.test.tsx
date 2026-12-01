@@ -84,7 +84,10 @@ describe("My Disks", () => {
     expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getByText(/Never saved/)).toBeTruthy();
     expect(screen.getAllByText(/^Saved /)).toHaveLength(2);
-    expect(screen.queryByText(/Share|Link off/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Share Summer" })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Share / })).toHaveLength(3);
+    expect(screen.getAllByText("Shared")).toHaveLength(1); // a: saved and on
+    expect(screen.getAllByText("Link off")).toHaveLength(1); // c: saved, off. b is "Never saved"
     // No visible chip. Only the Kiro disk (c) conveys the edition, in screen-reader-only text.
     expect(screen.getAllByText("Kiro Edition", { selector: "p.sr-only" })).toHaveLength(1);
     expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
@@ -124,6 +127,22 @@ describe("My Disks", () => {
     edit.focus();
     await user.keyboard("{Enter}");
     expect(window.location.pathname).toBe("/disks/a");
+  });
+
+  it("opens the Share dialog, shows status changes from patchDisk, and returns focus to that Share button", async () => {
+    const fetchFn = stubFetch((): Response => json({ disks: [DISKS[0]] }));
+    const user = userEvent.setup();
+    render(<Router />);
+    const share = await screen.findByRole("button", { name: "Share Summer" });
+    await user.click(share);
+    await screen.findByRole("dialog");
+    useStore.getState().patchDisk("a", { sharingEnabled: false });
+    await waitFor(() => expect(screen.getByText("Link off")).toBeTruthy());
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Share Summer" }));
+    const urls = (fetchFn.mock.calls as unknown as unknown[][]).map((c) => String(c[0]));
+    expect(urls.every((u) => !u.includes("/shared"))).toBe(true);
   });
 
   it("shows the empty shelf with a Make a disk link", async () => {

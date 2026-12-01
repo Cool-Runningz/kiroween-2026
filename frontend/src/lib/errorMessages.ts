@@ -63,6 +63,10 @@ const MESSAGES: Record<string, Template> = {
   UNAUTHORIZED: () => "This browser no longer has access to that disk.",
   NOT_FOUND: () => "That disk or item isn't there anymore.",
   INTERNAL_ERROR: () => GENERIC,
+  NOT_SAVED_YET: () => "Save the disk first. Nobody can open it until it has been saved once.",
+  NO_LINK_YET: () => "This disk doesn't have a link yet. Turn the link on first.",
+  LINK_OFF: () => "This disk was taken back.",
+  CLIPBOARD_FAILED: () => "Couldn't copy the link. Select it and copy it by hand.",
   [NETWORK_ERROR]: () => "Can't reach Floppygram right now. Check your connection and try again.",
 };
 

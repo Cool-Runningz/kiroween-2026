@@ -25,6 +25,20 @@ describe("messageFor", () => {
     }
   });
 
+  it("maps each Phase 5 sharing code to its exact design.md message", () => {
+    const expected: Record<string, string> = {
+      NOT_SAVED_YET: "Save the disk first. Nobody can open it until it has been saved once.",
+      NO_LINK_YET: "This disk doesn't have a link yet. Turn the link on first.",
+      LINK_OFF: "This disk was taken back.",
+      CLIPBOARD_FAILED: "Couldn't copy the link. Select it and copy it by hand.",
+    };
+    for (const [code, text] of Object.entries(expected)) {
+      expect(messageFor(code)).toBe(text);
+      expect(messageFor(code)).not.toBe(messageFor("INTERNAL_ERROR"));
+      expect(text).not.toMatch(/\b(4\d\d|5\d\d)\b|stack|undefined|\{|\}|https?:|#s=/);
+    }
+  });
+
   it("names the file and the limit for FILE_TOO_LARGE and UNSUPPORTED_FILE_TYPE", () => {
     expect(messageFor("FILE_TOO_LARGE", { fileName: "big.jpg" })).toMatch(/big\.jpg.*10 MB/);
     expect(messageFor("UNSUPPORTED_FILE_TYPE", { fileName: "n.pdf" })).toMatch(/n\.pdf.*JPEG, PNG and WebP/);

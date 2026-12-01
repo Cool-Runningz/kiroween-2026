@@ -18,6 +18,8 @@ export interface DisksSlice {
   replaceDisk(disk: PublicDisk): void;
   /** Drops a deleted disk from the list. */
   removeDisk(diskId: string): void;
+  /** Updates the sharing flag of one disk in place (card status without a reload). */
+  patchDisk(diskId: string, patch: { sharingEnabled: boolean }): void;
 }
 
 // Only the newest request may write its result.
@@ -62,5 +64,10 @@ export const createDisksSlice: StateCreator<
   },
   removeDisk(diskId) {
     set((s) => ({ disks: s.disks.filter((d) => d.diskId !== diskId) }));
+  },
+  patchDisk(diskId, patch) {
+    set((s) => ({
+      disks: s.disks.map((d) => (d.diskId === diskId ? { ...d, ...patch } : d)),
+    }));
   },
 });
