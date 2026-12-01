@@ -4,6 +4,40 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-12-01 - Phase 6: Baseline checks and carried gaps
+**Covers:** phase-6-polish-and-launch tasks 1.1-1.4
+**What was built:**
+- No product code. Step 1 is a baseline: run the checks before changing anything, so later failures can be traced to later work.
+- Backend: `npm run typecheck` passes and `npm test` passes with 382 tests in 29 files.
+- Frontend: `npm run typecheck` passes and `npm test` passes with 562 tests in 62 files. `npm run build` (`tsc --noEmit && vite build`) succeeds: 114 modules, `dist/index.html` 0.44 kB, CSS 44.12 kB, JS 374.21 kB.
+- A pattern scan of `frontend/dist` for five secret shapes (64-character hex, `X-Amz-Signature`, `#s=` or `#t=` plus 43 base64url characters, `AKIA`/`ASIA` keys, the text `ShareTokenSecret`): 0 hits for all five. The JS bundle holds 5 bare `#s=` / `#t=` literals that are not followed by a token. They are probably the share-link hash parser, but that was not confirmed by reading the code.
+- No existing test expectation was changed.
+**Concepts explained:**
+- **Baseline:** a recorded "known good" state taken before new work. If a check fails later, the baseline shows whether the failure is new.
+- **Pattern scan is not proof:** the scan looks for the shapes of secrets in the built files. Zero hits means none of those shapes appeared. It cannot show that a secret in some other form is absent.
+- **jsdom canvas messages:** jsdom (the fake browser used in tests) prints repeated "HTMLCanvasElement getContext not implemented" messages. It has no canvas. The messages are noise and no test fails because of them.
+**Decisions (carried-gap answers, all as recommended):**
+- VoiceOver pass: not run in Phase 6. This was answered earlier, at task 3.1.
+- Letter signature in Caveat: dropped. A trailing-line convention or a signature field would need a backend change.
+- Throttling: skipped.
+- Production build: run now (done).
+- Browser photo upload to S3: check on the deployed stack in Step 7 (V-5).
+- True 200% zoom and the focus ring on paper panels: check in a real browser in Step 2.
+- Favicon: add. The artwork is gated again at Q10 in task 5.3.
+- The dropped and skipped gaps go into the README known limitations when the README is finalized (task 19.2).
+**Challenges:**
+- Task 1.1 says to run `npm run build` in `backend/`. The backend has no `build` script. It is built with `sam build`, which the user runs. That wording could not be satisfied and it was not a failure.
+- Frontend test counts differ across journal entries (386, 424 and 542 in older ones, 562 now) because they were taken at different times as tests were added.
+**Takeaways:**
+- Record the baseline before changing anything.
+- Say what a check cannot show. A pattern scan finds known shapes only.
+- Check that a task's wording matches the project (no backend `build` script) before treating a mismatch as a failure.
+**Who did what:**
+- Kiro ran the typecheck, test, build and scan commands. The user confirmed each carried-gap answer.
+- Understanding not confirmed.
+- Check yourself: (1) Why record a baseline before starting new work? (2) What does a 0-hit pattern scan not prove?
+---
+
 ## 2026-11-30 - Phase 5: Smoke check, accessibility checklist and wrap-up
 **Covers:** phase-5-sharing tasks 13.1-13.4
 **What was built:**
