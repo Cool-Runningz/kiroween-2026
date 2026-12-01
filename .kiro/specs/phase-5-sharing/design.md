@@ -31,7 +31,7 @@ None of the Open Decisions in `requirements.md` has been answered. This design u
 | # | Assumed option (pending user approval) | Impact if the alternative is chosen | Sections that change |
 |---|---|---|---|
 | 1 | Token created on first share (B). Derived with HMAC-SHA256 from a server secret, a `diskId` and a `shareCounter` (option 2). Only `shareCounter` and `GSI2PK = SHARE#<sha256(token)>` are stored. Confirmed regeneration (ii) is one conditional UpdateItem on `shareCounter = :expected`, with no denylist. | Option 1 (store the token): no secret or template change, but the steering rule "hashes only" must be amended and the table then holds every live link. Option 3 (show once): the Share dialog cannot show the link again and the frame's "same link again" copy goes. | Token module, sharing routes, template change, Share dialog |
-| 2 | Token sent to the Backend only in `Authorization: Bearer`. Recipient URL is `/d#s=<token>` (fragment, key `s`, distinct from the management `#t=`). A `<meta name="referrer" content="no-referrer">` tag on every page. | Path `/d/<token>`: the token reaches Vercel request logs, the router needs a path parser and Phase 6 needs a rewrite rule. A body or path token on the API would change the recipient routes. | Router, `sharingToken.ts`, recipient API |
+| 2 | Token sent to the Backend only in `Authorization: Bearer`. Recipient URL is `/d#s=<token>` (fragment, key `s`, distinct from the management `#t=`). A `<meta name="referrer" content="no-referrer">` tag on every page. The fragment is **left in the address bar** (the page reads it with `readSharingFragment` and never removes it), so a reload keeps access. | Path `/d/<token>`: the token reaches Vercel request logs, the router needs a path parser and Phase 6 needs a rewrite rule. A body or path token on the API would change the recipient routes. | Router, `sharingToken.ts`, recipient API |
 | 3 | "Keep this" for photos mints a fresh signed URL at click time with a 60-second lifetime and a sanitized file name, through a new optional `downloadName` (and `ttlSeconds`) on `createDownloadUrl`. Omitting them keeps today's `attachment` behavior, so the existing `objectStore` test is untouched. Previews stay 5 minutes. | Option A (5 minutes for everything): one constant fewer, a revoked link can expose a download URL for 5 minutes. | Download route, object store |
 | 4 | Only "off" is distinct for recipients (option 3): `410 LINK_OFF`. Unknown, malformed, deleted, being deleted, index miss, stale hash and never saved all answer the same `404 NOT_FOUND`. The Share switch is disabled for a never-saved disk, and the Backend also refuses to turn sharing on for one (`409 NOT_SAVED_YET`). | Option 2 (all generic): the 410 branch and the "taken back" screen variant are dropped. Option 1: a third "not ready yet" answer and screen. | Recipient read path, Link unavailable, Share dialog |
 | 5 | Creator-authenticated preview (B): `GET /disks/{diskId}/preview` reuses the same published-view builder with an ownership check instead of a share-token check. Works with sharing off. | A: no route, no banner. C: opens the real link, mixes creator and recipient state in one tab. | Preview route, Preview mode |
@@ -43,6 +43,37 @@ None of the Open Decisions in `requirements.md` has been answered. This design u
 | 11 | No Send step first (A). Share lives on My Disks. | B adds a step reusing `SharePanel`. | Delivery step 7 |
 | 12 | Letters: "Keep this" saves a `.txt` file made in the browser. Links: a "Copy link" button. | Other options remove buttons. | Recipient desk, item modal |
 | 13 | The recipient CRT follows the frames: disk name and creator as plain, uppercase, truncated text. | (b) moves names beside the CRT. | CRT reading view |
+
+## Decision checklist for approval
+
+None of these has been approved yet. "Blocks backend" means no backend or `template.yaml` work starts until the row is approved. "Can wait" means the decision is only needed before the screen it affects is built.
+
+### A. Blocks backend implementation
+
+| Decision | Recommended option | Why | If rejected |
+|---|---|---|---|
+| 1. Token creation, storage, regeneration | Create the token on first share. Derive it with HMAC-SHA256 from a server secret made with `crypto.randomBytes(32)`, the `diskId` and a counter. Store only the counter and the token's hash. Offer a confirmed "Make a new link". | Keeps the "store hashes only" rule and still lets the dialog show the same link again. | Store the token instead (option 1): no secret and no template change, but the steering rule must be amended and the table then holds every live link. |
+| 2. Token transport (not the URL shape) | The token goes to the Backend only in the `Authorization: Bearer` header. | Needs no CORS or template change and keeps the token out of API paths and logs. | A body or path token changes the two recipient routes and the CORS list. |
+| 3. Download link lifetime | Create the "Keep this" URL when the button is pressed, valid 60 seconds, with an optional `downloadName`. Previews stay 5 minutes. | A revoked link stops "Keep this" at once and the exposure window is short. | One 5-minute value for everything (no new constant), with a longer exposure after revocation. |
+| 4. Recipient responses | Only "off" is distinct (`410 LINK_OFF`). Unknown, malformed, deleted, never-saved and index-miss all give the same `404`. The Share switch is disabled for a never-saved disk. | Reveals nothing about which disks exist, and keeps the friendly "taken back" screen. | All generic (drop the 410), or a third "not ready yet" answer. |
+| 6. Backend and template changes | Code-only backend changes plus one `NoEcho` parameter `ShareTokenSecret` passed to the Lambda as `SHARE_TOKEN_SECRET`. | The secret is the only thing that cannot live in code. | Decision 1 option 1 removes the template change. |
+| 8. Delivery order | The order in "Delivery Steps". | Backend first so the screens have something real to call. | Steps move; designs do not change. |
+| Design approval: `needsNewLink` | A link whose secret changed is detected on each read and repaired with "Make a new link" (Remaining blockers, item 2). | Prevents the dialog from ever showing a link that does not open anything. | The dialog could show a dead link after a secret change. |
+| Design approval: requirements wording edits | Edit the six listed places and add criteria 1.16 and 2.20 (Remaining blockers, "Requirements wording to update"). | Requirements currently describe random tokens, but the design derives them. | Requirements and design disagree. |
+| Design approval: `sam local` check | In step 1, confirm `sam local` accepts the `NoEcho` parameter with an empty default. | Not verified yet. | Fall back to a plain parameter locally. |
+
+### B. Can wait until its UI step
+
+| Decision | Recommended option | Why | When it is needed |
+|---|---|---|---|
+| 2. URL shape | Fragment `/d#s=<token>`, left in the address bar. | The browser never sends a fragment to any server. | Before the recipient-flow step (step 5). It does not block the backend: the Backend only reads the token from the `Authorization` header, and the frontend builds the link from `window.location.origin` (see "Response shapes"). |
+| 5. Creator preview | Creator-authenticated `GET /disks/{diskId}/preview`. The Desk "Preview" button skips the unsaved-changes dialog and is disabled while uploads are pending. | Creator sees exactly what a recipient sees, with no link. | Before step 6. The route is code-only and reuses the same read path. |
+| 7. Abuse limits | Token entropy and format check only. Throttling is deferred to Phase 6. | No new configuration at hackathon scale. | Phase 6. |
+| 9. Testing approach | As in Requirement 17. | Already settled. | Settled. |
+| 10 and 13. Edition and CRT text | Quiet edition treatment (disk and sleeve only). Recipient CRT shows the disk and creator names as plain, uppercase, truncated text, as in the frames. | Consistent with Phase 4, and the frames are the approved design. | Before step 5. |
+| 11. Send step | No Send step first. | Share on My Disks is enough. | Optional step 7. |
+| 12. Keep for letters and links | Letters save as a `.txt` file made in the browser. Links get a "Copy link" button. | The button label matches what happens. | Before the item-modal part of step 5. |
+| No-referrer and CORS check | Confirm in the browser smoke check that `no-referrer` does not break `POST` and `PUT` calls. | Phase 2 to 4 never ran with it. | Step 5 and step 8. |
 
 ## Architecture
 
@@ -132,10 +163,16 @@ interface SharingState {
   sharingEnabled: boolean;
   /** A Sharing_Token exists for this disk (shared at least once). */
   hasLink: boolean;
-  /** Present only while sharingEnabled is true (Requirement 1.7, 2.4). 43 base64url characters. */
+  /** Present only while sharingEnabled is true AND needsNewLink is false (Requirement 1.7, 2.4). 43 base64url characters. */
   sharingToken?: string;
-  /** Bounded GSI2 probe result (Requirement 1.15). false when sharing is off. */
+  /** Bounded GSI2 probe result (Requirement 1.15). false when sharing is off, or when needsNewLink is true (the probe is skipped). */
   linkReady: boolean;
+  /**
+   * COMPUTED on every read, never stored. true when the link can no longer be shown
+   * because the server secret changed since the link was made (see "Secret rotation and needsNewLink").
+   * Always false for a disk with no link yet (hasLink false).
+   */
+  needsNewLink: boolean;
   /** savedAt is present, so the disk can be shared (Decision 4). */
   saved: boolean;
 }
@@ -167,6 +204,14 @@ export function getShareSecret(): Buffer;
 export function deriveSharingToken(secret: Buffer, diskId: string, counter: number): string;
 /** `SHARE#${hashToken(token)}`, reusing the existing SHA-256 hex helper in lib/tokens.ts. */
 export function shareKeyFor(token: string): string;
+/**
+ * Computes needsNewLink for one read. Derives T from the CURRENT secret, the diskId and the stored shareCounter,
+ * hashes it, and compares with the stored GSI2PK in constant time.
+ * Equal -> { needsNewLink: false, token: T }. Different -> { needsNewLink: true } with no token.
+ * Nothing is written. A disk with no shareCounter returns { needsNewLink: false } and no token (no link yet).
+ */
+export function checkDisplayableLink(secret: Buffer, disk: { diskId: string; shareCounter?: number; GSI2PK?: string }):
+  { needsNewLink: false; token?: string } | { needsNewLink: true };
 /** timingSafeEqual on equal-length buffers; false for different lengths or a missing value. */
 export function shareKeysEqual(stored: string | undefined, presented: string): boolean;
 ```
@@ -174,7 +219,28 @@ export function shareKeysEqual(stored: string | undefined, presented: string): b
 - The format check reuses `isValidTokenFormat` from `lib/tokens.ts` (exactly 43 base64url characters). HMAC-SHA256 output is 32 bytes, so every derived token passes it.
 - `SHARE#` and `MGMT#` prefixes keep the two token kinds apart (Requirement 14.3). The derivation input includes the literal `share:` and never the management token, so neither token reveals the other (Requirement 1.8).
 - **Fail closed.** If the secret is missing or short, creator sharing routes answer 500 `INTERNAL_ERROR` and log only `{"errorName":"ShareSecretUnavailable","context":"shareTokens"}`. The secret is read on each call (cheap), not cached at module load, so tests can change it.
-- **Recipient routes do not need the secret.** They hash the presented token and compare it with the stored `GSI2PK`. Only creator routes derive tokens.
+- **Recipient routes do not need the secret.** They hash the presented token and compare it with the stored `GSI2PK`. Only creator routes derive tokens. The secret is needed to **show** a link again, not to **check** one.
+
+#### Secret rotation and `needsNewLink`
+
+Plain-language version: the Backend does not store the link, so to show it again it rebuilds it from the secret. If someone changes the secret (for example by editing `backend/env.json` during local work), the rebuilt link is different from the one that was made, and showing it would hand the creator a link that opens nothing. The Backend notices this and says so instead.
+
+How it works (assumes recommended option for Decision 1, pending user approval):
+
+1. `needsNewLink` is **computed on every read and never stored**. On `GET /disks/{diskId}/sharing`, and in the response of the `PUT` and `regenerate` routes, the Backend calls `checkDisplayableLink`: it derives `T = base64url(HMAC-SHA256(current secret, "share:<diskId>:<shareCounter>"))`, hashes it, and compares the result with the stored `GSI2PK`.
+2. **Equal:** `needsNewLink: false`. The link is returned (only while sharing is on, as before).
+3. **Different:** `needsNewLink: true`. The Backend returns **no link** (never a wrong link) and skips the `linkReady` probe, so `linkReady: false`.
+4. **Who still works:** recipients who already hold the old link. The stored `GSI2PK` still equals the hash of the token they hold, so their request passes the check in Requirement 4.2. Rotation only breaks re-displaying a link.
+5. **Turning sharing on or off** works the same as before and adds no new error code. Turning sharing **on** while `needsNewLink` is true is allowed and idempotent: it sets `sharingEnabled`, returns `needsNewLink: true` and no link, and the dialog then prompts for "Make a new link".
+6. **Repair is "Make a new link".** It is the same conditional UpdateItem as regeneration (see "Repository additions"), with the new `GSI2PK` computed from the **current** secret. The stored hash and the derivation then match again, so the next read returns `needsNewLink: false` and the new link. The old token (made under the old secret) no longer matches the stored hash and is refused, even if `GSI2` still returns the disk (Requirement 4.2).
+
+Short example:
+
+1. The secret is A. The creator turns sharing on. The Backend derives link L1 and stores `shareCounter = 1` and the hash of L1.
+2. Someone changes the secret to B.
+3. The creator opens the Share dialog. The Backend derives a token with B, its hash does not equal the stored hash, so it answers `needsNewLink: true` with no link. A recipient who already has L1 can still open the disk.
+4. The creator chooses "Make a new link". The Backend sets `shareCounter = 2` and stores the hash of L2, derived with secret B.
+5. The next read answers `needsNewLink: false` with L2. L2 opens the disk. L1 is refused.
 - Wording note for the user: Requirements 1.3 and 14.1 say the token comes from `crypto.randomBytes`. Under this design the 256 bits are HMAC output keyed by a secret that itself comes from `crypto.randomBytes(32)`. See "Remaining blockers".
 
 #### Repository additions: `backend/src/lib/disksRepository.ts`
@@ -221,7 +287,7 @@ UpdateExpression: SET shareCounter = shareCounter + :one, GSI2PK = :newKey
 ConditionExpression: attribute_exists(PK) AND GSI1PK = :mgmt AND <NOT_DELETING> AND shareCounter = :expected
 ```
 
-`sharingEnabled` is not touched, so regeneration works with sharing on or off. If two regenerations race, one fails its condition and gets 409 `STALE_WRITE`; the dialog re-reads the state. `shareCounter` is never returned to the creator, because the Backend supplies the expected value itself.
+`sharingEnabled` is not touched, so regeneration works with sharing on or off, and a disk that is off stays off. Because `:newKey` is derived with the **current** secret, this write also repairs a link that `needsNewLink` flagged. If two regenerations race, one fails its condition and gets 409 `STALE_WRITE`; the dialog re-reads the state. `shareCounter` is never returned to the creator, because the Backend supplies the expected value itself.
 
 **Classifying a failed condition.** Like `saveDisk`, a failed condition triggers one strongly consistent read: missing, not owned or deleting → `not-found`; no `savedAt` → `not-saved`; counter moved → `stale`. All three writes change only `sharingEnabled`, `shareCounter` and `GSI2PK` (Requirement 1.11).
 
@@ -324,9 +390,9 @@ Because the URL is minted when the button is pressed, turning the link off stops
 
 #### Creator sharing module: `backend/src/modules/sharing.ts` (new)
 
-- `GET /disks/{diskId}/sharing`: authenticate, strong read, ownership. Build `SharingState`. If `sharingEnabled`, derive the token from `shareCounter` and run the `linkReady` probe.
-- `PUT /disks/{diskId}/sharing`: validate `{ enabled: boolean }` with `parseRequestBody` (anything else → 400 `VALIDATION_ERROR`), call `setSharingEnabled`, then build the state from `ALL_NEW`. Turning on runs the probe.
-- `POST /disks/{diskId}/sharing/regenerate`: as described above. Runs the probe when sharing is on.
+- `GET /disks/{diskId}/sharing`: authenticate, strong read, ownership. Build `SharingState`: call `checkDisplayableLink` to compute `needsNewLink`. If `sharingEnabled` and `needsNewLink` is false, return the token and run the `linkReady` probe. If `needsNewLink` is true, return no token and skip the probe (`linkReady: false`).
+- `PUT /disks/{diskId}/sharing`: validate `{ enabled: boolean }` with `parseRequestBody` (anything else → 400 `VALIDATION_ERROR`), call `setSharingEnabled`, then build the state from `ALL_NEW` the same way as the `GET` (including `needsNewLink`). Turning on runs the probe only when `needsNewLink` is false. Turning on while `needsNewLink` is true succeeds (idempotent) and returns no link.
+- `POST /disks/{diskId}/sharing/regenerate`: as described above. After the write it builds the state from `ALL_NEW` (so `needsNewLink` is false) and runs the probe when sharing is on.
 - `GET /disks/{diskId}/preview`: `readPublishedSnapshot(diskId, previewAccess)`.
 
 **`linkReady` probe** (Requirement 1.15): up to 3 `findDiskIdsByShareKey` calls, 150 ms apart, stopping at the first that returns this `diskId`. Worst case about 300 ms of waiting plus 3 index queries. `false` is not an error and does not undo anything. DynamoDB Local updates indexes immediately, so locally it is almost always `true`; the lagging-index fake covers `false`.
@@ -364,14 +430,19 @@ export type SharingToken = string & { readonly [sharingBrand]: true };
 export type CreatorToken = string & { readonly [sharingBrand]?: never };
 
 export type FragmentResult = { kind: "token"; token: SharingToken } | { kind: "malformed" } | { kind: "none" };
-/** Reads `#s=<43 base64url chars>` once, strips the fragment with history.replaceState, and caches the result for the page's lifetime (survives StrictMode double effects). */
-export function readSharingFragmentOnce(): FragmentResult;
-/** Drops the cached token (on leaving the recipient flow). Test helper too. */
+/** Reads `#s=<43 base64url chars>` from location.hash. A pure reader: it does NOT call history.replaceState and does not remove the fragment. Safe to call any number of times. */
+export function readSharingFragment(): FragmentResult;
+/** Drops the in-memory copy (recipientStore.reset calls this). The address bar is not touched. */
 export function forgetSharingToken(): void;
 ```
 
 - The pattern is `^#s=([A-Za-z0-9_-]{43})$`. Any other `#s=` value is `malformed` and shows Link unavailable without a Backend call (Requirement 5.13).
-- Nothing is written to `localStorage`, `sessionStorage`, IndexedDB or a cookie (Requirement 5.2). The value lives in a module variable and in `recipientStore`.
+- **The fragment stays in the address bar.** `RecipientFlow` calls `readSharingFragment()` when it mounts and copies the token into `recipientStore` (memory) for the page's lifetime. Because the store holds the copy, React StrictMode's double effects and in-app screen changes (Sleeve, reading, Desk, Eject) never need to read the address bar again. Eject and screen changes keep the fragment. A **page refresh** re-reads the fragment, so the recipient keeps access after a reload or when reopening the tab from browser history. Assumes recommended option for Decision 2 (pending user approval).
+- Why leaving it is safe, and where it is not:
+  - (a) A browser never sends the fragment to any server: not to the static host, not to API Gateway, and not in the `Referer` header.
+  - (b) The API call carries the token only in the `Authorization: Bearer` header, never in a query string or path.
+  - (c) The token is not written to `localStorage`, `sessionStorage`, IndexedDB or a cookie (Requirement 5.2). It lives in memory. The address bar and the browser's own history entry are the only places it remains, which is the same exposure as any link the person opened.
+  - (d) The management reader (`#t=`) ignores `#s=`, and the sharing reader ignores `#t=`. A creator who opens their own link in the same browser leaves the management token untouched.
 - `tokenStorage.ts` already matches only `^#t=`, so it never consumes `#s=`. One change: `initialToken()` returns `loadStoredToken()` without calling `consumeTokenFromFragment()` when `location.pathname === "/d"`, so a `#t=` fragment on a recipient page is left alone (Requirement 5.4). The stored management token is still loaded into the existing token slice at startup; recipient code never reads it, and `api/shared.ts` cannot accept it (see branded types).
 - **The brand was checked with this repo's TypeScript** (`frontend/node_modules/.bin/tsc --strict`): passing a `SharingToken` to a `CreatorToken` parameter is error TS2345, passing a plain string to a `SharingToken` parameter is error TS2345, and plain strings still pass to `CreatorToken`. So existing creator call sites compile unchanged.
 
@@ -450,6 +521,9 @@ Built on `ModalShell` with the default paper panel, which already applies `.on-p
 - Heading "Share <name>" is an `h2` with `tabIndex={-1}`, passed as `initialFocusRef`, so focus lands on the heading first (Requirement 2.14). Caveat lead-in "hand it over" sits above it (`aria-hidden` is not used; it is a short visual line read once).
 - Share link box: mustard when on, dashed when off. Read-only `input` labelled "Share link", value in Courier Prime (`font-type`). "Copy link" uses `DialogBtn` primary (`#a8321c`, white text, 6.7:1) instead of the frame's tomato `danger` button (4.4:1, fails AA).
 - Off: field value "No link while sharing is off", "Copy link" disabled, sentence "Turn it back on to use the same link again."
+- **`needsNewLink` while sharing is ON** (the secret changed since the link was made, see "Secret rotation and `needsNewLink`"): the link field is replaced with the plain text "This link can't be shown any more. Make a new link to get one you can copy." "Copy link" is disabled. The switch stays available. "Make a new link" is the repair action and is the visible next step. The notice is announced through the existing polite status region. `linkReady` is false but "Getting your link ready…" is **not** shown (nothing is being waited for), and the bounded re-reads do not run.
+- **`needsNewLink` while sharing is OFF:** the same notice appears under the "No link while sharing is off" text. "Make a new link" is still available, because regeneration works while sharing is off and does not change `sharingEnabled`. After the repair the dialog stays **off** and says "Turn sharing on to show your new link."
+- **Turning sharing ON while `needsNewLink`:** allowed. The dialog then shows the notice above and prompts for "Make a new link".
 - On: sentence "Turning it off stops the link from opening new visits. A download that already started will finish." (Requirements 2.9, 3.6). "Anyone with this link can open the saved disk" stays as the box label (Requirement 14.11).
 - Two bullets from the frame: "They see the last version you saved. Unsaved edits stay private until you save." and "They don't need an account, and they can't change anything."
 - Switch: `DialogBtn` "Turn link off" (ghost) or "Turn link on" (primary). While the request runs it is disabled and its text is "Working…" (Requirement 2.8).
@@ -457,7 +531,7 @@ Built on `ModalShell` with the default paper panel, which already applies `.on-p
 - `linkReady: false`: "Copy link" disabled, polite status "Getting your link ready…", then up to 3 re-reads 1.5 s apart. Still not ready: "Your link may need a moment." plus a "Check again" button (Requirement 2.19).
 - "Make a new link" (ghost button, below the switch) opens `NewLinkDialog`: `role="alertdialog"`, heading "Make a new link for <name>?", text "The old link stops working right away. Anyone you sent it to will need the new one.", buttons "Keep this link" (default focus) and "Make new link" (Requirement 2.18). `ModalShell`'s stack already supports a modal over a modal.
 - Close: an "×" button named "Close" and Esc. `ModalShell` returns focus to the "Share" button that opened it (Requirements 2.13, 13.5).
-- Announcements through persistent `LiveRegion`s: "Link copied to your clipboard", "Sharing is off", "Sharing is on", "New link made. The old link no longer works." Clipboard failure: `role="alert"` "Couldn't copy the link. Select it and copy it by hand.", and the field text is selected (Requirement 2.6).
+- Announcements through persistent `LiveRegion`s: "Link copied to your clipboard", "Sharing is off", "Sharing is on", "New link made. The old link no longer works." (when sharing is off: "New link made. Turn sharing on to show it."), and, when `needsNewLink` is true, "This link can't be shown any more. Make a new link." The confirmation text for "Make a new link" always says the old link stops working, including when it is opened to repair a `needsNewLink` notice. Clipboard failure: `role="alert"` "Couldn't copy the link. Select it and copy it by hand.", and the field text is selected (Requirement 2.6).
 - The Share_Link exists only in `useSharing`'s component state. It is dropped when the dialog unmounts (Requirement 2.17).
 - Fonts: headings and buttons Fraunces, link Courier Prime, lead-in Caveat, small labels IBM Plex Mono at 12px (the frame's 11px status line becomes 12px) (Requirement 2.16).
 
@@ -555,7 +629,7 @@ Why no `template.yaml` or table change: `GSI2` on `GSI2PK` with `ProjectionType:
 
 ```ts
 // api/sharing.ts
-interface SharingState { sharingEnabled: boolean; hasLink: boolean; sharingToken?: string; linkReady: boolean; saved: boolean }
+interface SharingState { sharingEnabled: boolean; hasLink: boolean; sharingToken?: string; linkReady: boolean; needsNewLink: boolean; saved: boolean }
 // api/shared.ts: PublishedDisk, PublishedFile, PublishedView exactly as the backend shapes above.
 // lib/sharingToken.ts: SharingToken, CreatorToken (branded), FragmentResult.
 // store/recipientStore.ts: RecipientSource, RecipientStatus, RecipientState.
@@ -681,18 +755,19 @@ Each is one `fc.assert(fc.property(...))`, tagged `// Feature: phase-5-sharing, 
 
 ### Example and integration tests
 
+- `backend/src/modules/sharing.needsNewLink.test.ts` (run once with sharing **on** and once with sharing **off**): derive a link with secret A and turn sharing on, then off and on as needed; change the secret to B; assert `GET /sharing` answers `needsNewLink: true`, no `sharingToken`, `linkReady: false` and no `GSI2` probe call; assert the old link L1 still opens `GET /shared/disk` when sharing is on; call `regenerate`; assert `needsNewLink: false`, a new link L2 (when sharing is on) that opens the disk, L1 now refused with the generic 404 (also when the lagging index still returns the disk), and that `sharingEnabled` is unchanged by the repair. Also assert `PUT enabled=true` while `needsNewLink` succeeds with no link and no new error code, and that `needsNewLink` is never written to the Disk_Item.
 - `backend/src/modules/sharing.test.ts`: GET/PUT/regenerate/preview happy paths and each error code; first-share creates `shareCounter=1` and a `GSI2PK`; a concurrent first-share race (two `setSharingEnabled(true)` on the fake with a yield hook) ends with one token and `shareCounter=1`; never-saved enable → 409; `no-store` present; token absent when off; `linkReady` true and false with the lagging fake, at most 3 probe calls.
 - `backend/src/modules/shared.test.ts`: happy read; off → 410; deleted, unknown, malformed, index-miss → identical 404; download mints one 60-second URL with a sanitized name and the stored content type; no write happens in a recipient op (fakes assert zero writes).
 - `backend/src/modules/deletingMatrix.test.ts`: **update the route-coverage list.** Add matrix rows for `GET/PUT /disks/{diskId}/sharing`, `POST /disks/{diskId}/sharing/regenerate` and `GET /disks/{diskId}/preview` (each must answer the generic 404 on a deleting disk). Add `GET /shared/disk` and `POST /shared/files/{fileId}/download` to `EXEMPT` with the reason "recipient route; a deleting disk is indistinguishable from unknown (covered in shared.test.ts)". This is one of the three known test updates (Requirement 16.3).
 - `backend/src/lib/objectStore.test.ts`: **unchanged.** A new test in the same file checks that passing `downloadName` adds `attachment; filename="..."` and that `ttlSeconds` shortens the expiry; the existing line-98 assertion stays because the default path is untouched (Requirement 16.3).
-- Frontend: `ShareDialog.test.tsx` (open, copy with announcement, toggle off with announcement, never-saved disabled, `linkReady` false with fake timers, regenerate confirm, focus return), `RecipientFlow.test.tsx` (sleeve→reading→desk, malformed token → unavailable without a fetch, 410 → off screen, `noindex` added and removed), `RecipientDesk.test.tsx` (open/close modal with focus return, Keep this photo and letter, Copy link), `LinkUnavailable.test.tsx`, `PreviewBanner.test.tsx` (disabled Keep, back to editing focus). Each adds an `axe-core` check with no serious or critical violations (Requirement 17.5).
+- Frontend: `ShareDialog.test.tsx` (open, `needsNewLink` on and off: notice shown instead of the link, Copy link disabled, switch available, "Make a new link" repairs it and the dialog stays off when it was off, announcement made, copy with announcement, toggle off with announcement, never-saved disabled, `linkReady` false with fake timers, regenerate confirm, focus return), `RecipientFlow.test.tsx` (sleeve→reading→desk, malformed token → unavailable without a fetch, 410 → off screen, `noindex` added and removed; **fragment kept**: after mount, Eject and screen changes `location.hash` still equals `#s=<token>` and `history.replaceState` was never called; **reload**: unmount, reset the store and mount again with the same hash → the view loads and access is kept; `#t=` is ignored by the sharing reader and `#s=` by the management reader), `RecipientDesk.test.tsx` (open/close modal with focus return, Keep this photo and letter, Copy link), `LinkUnavailable.test.tsx`, `PreviewBanner.test.tsx` (disabled Keep, back to editing focus). Each adds an `axe-core` check with no serious or critical violations (Requirement 17.5).
 - `MyDisks.a11y.test.tsx`: **update the assertion** `expect(screen.queryByText(/Share|Link off/)).toBeNull()` to expect the Share button and the new status text instead (Requirements 13.1, 13.2). The third known test update (Requirement 16.3).
 - Reduced-motion check for the new screens, and a console-clean check that no token or signed URL is printed during the checked flows (Requirement 17.6).
 
 ### Local journey, browser smoke and manual pass
 
 - `backend/scripts/phase5-journey.sh` (in the style of `phase3-journey.sh`): create a disk, add items, save, read the empty-then-saved sharing state, turn sharing on, read `GET /shared/disk` and check the item set, edit without saving and confirm the published view is unchanged, Save and confirm it changes, turn sharing off and confirm `GET /shared/disk` is 410 then that a fresh read is 404-equivalent after delete, regenerate and confirm the old token is refused. It passes the token only in `Authorization`, keeps secrets in shell variables fed to `curl` via stdin, and fails if a sharing token or `X-Amz-Signature` appears in the SAM Local log. It needs `SHARE_TOKEN_SECRET` set in `env.json`.
-- Browser smoke via the chrome-devtools MCP against the local stack: open a real `/d#s=<token>`, check reduced motion, a 320px width with no horizontal scroll, the focus ring, a clean console, and that the network panel shows no token in any URL the browser sends to S3 (Requirement 17.9).
+- Browser smoke via the chrome-devtools MCP against the local stack: open a real `/d#s=<token>`, **reload the page while on the desk and confirm access is kept (the fragment is still in the address bar)**, check reduced motion, a 320px width with no horizontal scroll, the focus ring, a clean console, and that the network panel shows no token in any URL the browser sends to S3 (Requirement 17.9).
 - A short manual VoiceOver checklist appended to `docs/a11y-manual-checklist.md`: sharing, arrival, reading, opening an item, keeping an item, the unavailable screen.
 
 ### Local ports and process rules
@@ -784,10 +859,15 @@ Decisions 1 to 8 and 10 to 13 are assumed at their recommended option as listed 
 
 ### New issues found while reading the code
 
-1. **Wording of Requirements 1.3 and 14.1.** They say the token comes from `crypto.randomBytes`. With a derived token the 256 bits are HMAC output, keyed by a secret that does come from `crypto.randomBytes`. Needs a one-line wording edit in requirements.md (not made here).
-2. **A changed secret breaks the displayed link.** If `SHARE_TOKEN_SECRET` differs from the value used when a link was made (for example a user edits `env.json` during local work), the Backend derives a token whose hash no longer matches the stored `GSI2PK`. Recipients holding the old link still work, but the Share dialog would show a link that does not open anything. Proposed handling, to approve: the sharing read recomputes the key and, on a mismatch, omits `sharingToken` and sets `linkReady: false`; "Make a new link" then repairs it. This is a small addition to `SharingState` (a `needsNewLink: true` flag) and a line in the dialog.
+1. **Wording of Requirements 1.3 and 14.1.** They say the token comes from `crypto.randomBytes`. With a derived token the 256 bits are HMAC output, keyed by a secret that does come from `crypto.randomBytes(32)`. The exact places and proposed replacement text are listed in "Requirements wording to update (not edited yet)" below. Nothing in requirements.md has been edited.
+2. **A changed secret breaks the displayed link. Proposed handling, needs your OK.** If `SHARE_TOKEN_SECRET` differs from the value used when a link was made (for example a local `env.json` edit), the Backend would rebuild a different token than the one that was sent. Recipients holding the old link still work, because the stored `GSI2PK` still equals the hash of the token they hold (the secret is only needed to re-display a link, not to verify one). Proposed handling, in plain words:
+   - `needsNewLink` is computed on every read and never stored. The Backend derives T from the current secret, the `diskId` and `shareCounter`, hashes it, and compares with the stored `GSI2PK`. Equal: `needsNewLink: false` and the link is returned. Different: `needsNewLink: true`, no link is returned (never a wrong link), and the `linkReady` probe is skipped (`linkReady: false`).
+   - The Share dialog shows "This link can't be shown any more. Make a new link to get one you can copy.", disables "Copy link", keeps the switch available, and offers "Make a new link" as the repair. This works with sharing on or off, and a disk that was off stays off.
+   - "Make a new link" is the same conditional UpdateItem as regeneration, with the new `GSI2PK` computed from the current secret, so the stored hash and the derivation match again. The old token is then refused.
+   - Example: (1) secret A, link L1 made. (2) The secret is changed to B. (3) A read answers `needsNewLink: true` and no link, while L1 still opens the disk for people who have it. (4) The creator chooses "Make a new link". (5) The next read answers `needsNewLink: false` with L2; L2 opens the disk and L1 is refused.
+   - Full detail: "Secret rotation and `needsNewLink`" and the `sharing.needsNewLink.test.ts` test. This adds a `needsNewLink` field to `SharingState` and a requirements change (proposed criteria 1.16 and 2.20, below).
 3. **`NoEcho` hides the secret in CloudFormation output but the value is still in the Lambda's environment variables**, readable by anyone with `lambda:GetFunctionConfiguration`. That is acceptable for a hackathon; Secrets Manager would cost money and add a call per cold start. Also unverified: whether `sam local` accepts `NoEcho` parameters with an empty default (expected yes, to be checked in step 1). Adding `MinLength` or `AllowedPattern` to force a value at deploy time might break `sam local`, so it is left out and enforced in code instead.
-4. **Stripping the fragment loses the token on reload.** Following the brief, `readSharingFragmentOnce` removes `#s=...` from the address bar and keeps the token in memory only, so reloading the page or reopening a closed tab shows Link unavailable until the recipient clicks the original link again. Alternatives: leave the fragment in place (no loss on reload; the link stays in browser history either way because the recipient clicked it), or keep it in `history.state`. Recommend leaving it in place. Needs a decision.
+4. **The recipient fragment stays in the address bar. Changed per your instruction; confirm with Decision 2.** `readSharingFragment` only reads `#s=<token>` and never removes it, and the token is also held in `recipientStore` (memory), so a reload or reopening the tab from history keeps access. Residual exposure: the token stays visible in the address bar and browser history, and is shared if the person copies the page URL, which already carries the secret by design. The reasons it is otherwise safe are listed under "Sharing token reader".
 5. **`no-referrer` and CORS.** A global `no-referrer` meta tag is expected not to change cross-origin API calls (the `Origin` header is still sent for CORS-mode fetches), but this must be confirmed in the browser smoke check for `POST` and `PUT` calls, since Phase 2 to 4 never ran with it.
 6. **Preview via forced navigation.** The Desk's "Preview" button skips the unsaved-changes dialog because nothing is lost (edits are already on the server and the unsaved flag stays in the store), but a photo upload in flight is not safe to abandon, so the button is disabled while uploads are pending. Needs a quick yes.
 7. **Recipient "off" is distinct, but a request that sees "off" only in its final check answers the generic 404** (Requirement 4.6(v)). The next request answers 410. Harmless; recorded so nobody files it as a bug.
@@ -797,3 +877,24 @@ Decisions 1 to 8 and 10 to 13 are assumed at their recommended option as listed 
 11. **CORS and S3.** No change: the API already allows `Authorization`, `Content-Type`, `GET`, `POST`, `PUT`. Preview images and the "Keep this" download are plain image loads and a navigation, which need no S3 CORS. The existing bucket CORS rule stays.
 12. **Referrer-Policy and SPA rewrite for Phase 6.** The meta tag covers local use. A `Referrer-Policy` response header and a rewrite of `/d` to `index.html` on Vercel belong to Phase 6.
 13. **Known gaps carried over from requirements.md:** no mobile layout and no guided tour (Finding 12), and an already-issued signed URL stays valid until it expires after revocation (60 seconds for downloads, 5 minutes for previews).
+
+
+### Requirements wording to update (not edited yet)
+
+requirements.md has **not** been edited. The design derives the Sharing_Token with HMAC-SHA256 from a server secret made with `crypto.randomBytes(32)`, so the places below, which describe a random token, need new wording once you approve. Proposed replacement text is given for each.
+
+| Location in requirements.md | Currently says | Proposed replacement |
+|---|---|---|
+| Glossary, "Sharing_Token" | "A long random secret, independent of the Management_Token, that opens one disk read-only..." | "A long secret, independent of the Management_Token, derived by the Backend as base64url(HMAC-SHA256(server secret, `share:<diskId>:<shareCounter>`)). It opens one disk read-only. Anyone holding it can see the last saved version of that disk. It cannot manage anything. The Backend stores only its hash and the counter, never the token." |
+| Requirement 1.3 | "create a Sharing_Token from at least 32 bytes of cryptographically secure randomness, independent of the Management_Token..." | "WHEN sharing is turned on for a disk that has no Sharing_Token, THE Backend SHALL derive the Sharing_Token as base64url(HMAC-SHA256(server secret, `share:<diskId>:<shareCounter>`)) with `shareCounter` starting at 1, where the server secret is at least 32 bytes generated with `crypto.randomBytes(32)`, and SHALL store `shareCounter` and `GSI2PK = SHARE#<Sharing_Token_Hash>` and never the token itself." |
+| Requirement 14.1 | "create each Sharing_Token from `crypto.randomBytes` with at least 32 bytes (256 bits), and store only its SHA-256 hash for lookup..." | "THE Backend SHALL create each Sharing_Token with at least 256 bits that cannot be guessed without the server secret (a secret of at least 32 bytes from `crypto.randomBytes(32)`), and SHALL store only the token's SHA-256 hash and the `shareCounter`." |
+| Open Decision 1, bullet "Wording note for the user to approve" | Says 1.3 and 14.1 would be read as "at least 256 bits and unguessable". | Becomes obsolete once 1.3 and 14.1 are edited. Delete the bullet. |
+| Requirement 1.13 | "...replace `GSI2PK` with the hash of a new Sharing_Token so the old Share_Link stops working at once." | Add: "...by incrementing `shareCounter` and deriving the new Sharing_Token from the incremented counter, in one conditional write that requires the expected counter." |
+| Requirement 5.2 | "...keep it in memory only for the lifetime of the page, and SHALL NOT write it to `localStorage`, `sessionStorage`, IndexedDB or a cookie." | Add: "The Sharing_Token MAY remain in the address bar fragment (`#s=`), and the Desk_App SHALL NOT remove it. It SHALL NOT be written to any browser storage." |
+
+Proposed new criteria (not edited, not numbered in the file yet):
+
+- **1.16 (computed `needsNewLink`).** "WHEN the Sharing_State is read or changed, THE Backend SHALL compute `needsNewLink` by deriving the Sharing_Token from the current server secret, the `diskId` and the stored `shareCounter`, hashing it, and comparing the hash with the stored `GSI2PK`. IF they are equal, THEN THE Backend SHALL return `needsNewLink: false` and, while sharing is on, the Share_Link. IF they differ, THEN THE Backend SHALL return `needsNewLink: true`, SHALL return no Share_Link, SHALL skip the `linkReady` probe and return `linkReady: false`, and SHALL NOT store `needsNewLink`. A Sharing_Token that matches the stored `GSI2PK` SHALL keep opening the disk regardless of `needsNewLink`."
+- **2.20 (Share dialog and `needsNewLink`).** "WHILE `needsNewLink` is true, THE Share dialog SHALL replace the link field with the text 'This link can't be shown any more. Make a new link to get one you can copy.', disable 'Copy link', keep the sharing switch available, announce the notice through a polite `role="status"` Live_Region, and offer 'Make a new link' as the repair action, whether sharing is on or off. WHEN sharing is off, THE Share dialog SHALL stay off after the repair and SHALL say that turning sharing on shows the new link. The 'Make a new link' confirmation SHALL say that the old link stops working."
+
+Requirements 3.2 and 4.2 already cover why the old link is refused after the repair, so they need no change.
