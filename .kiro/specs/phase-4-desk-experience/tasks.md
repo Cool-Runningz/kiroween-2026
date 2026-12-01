@@ -359,7 +359,7 @@ Rules that apply to every task:
   - [x] 24.4 Checkpoint - typecheck, tests and build
     - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 25. Follow-up: dialog designs, browser-check fixes and a quieter Kiro Edition
+- [x] 25. Follow-up: dialog designs, browser-check fixes and a quieter Kiro Edition
   - [x] 25.1 Port the Rename dialog and Private link notice
     - Port from frames `fANcbUPe6YcGLD3frhG51o` and `uzN5hc4P7oBABa4gD5tzSv` and `docs/design/reference/dialogs.tsx`. Use a `DialogBtn` or `Btn` variant with `#a8321c` and white text for primary buttons on paper, and add `.on-paper :focus-visible { outline-color: #2b2118 }` to `index.css`, wrapping the dialog panels in `.on-paper`. Keep existing behaviour and tests.
     - Finish with `npm run typecheck` and `npm test`.
@@ -379,7 +379,7 @@ Rules that apply to every task:
   - [x] 25.6 Browser re-check of the changed spots
     - Use the chrome-devtools MCP to re-check the Desk back link, save status after Save and reload, the editor preview, the Sleeve copy, the delete dialog, and the Rename dialog and Private link notice focus rings. Record results in the build journal.
     - _Requirements: 1.9, 5.16, 8.17, 8.18, 9.8, 12.15, 12.16, 15.7_
-  - [-] 25.7 Checkpoint - typecheck, tests, build, journal and commit
+  - [x] 25.7 Checkpoint - typecheck, tests, build, journal and commit
     - Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`, update `docs/build-journal.md`, and commit staging files by name, including the user's `docs/design` edits and `docs/design/reference/dialogs.tsx`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
