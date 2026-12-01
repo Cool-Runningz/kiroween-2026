@@ -36,7 +36,7 @@ Several choices belong to the user. They are listed with options and a recommend
 - **Creator**: The person who made the disk and holds the Management_Token.
 - **Recipient**: A person who opens a Share_Link. The Recipient has no account and no Management_Token.
 - **Management_Token**: The creator's secret, unchanged from Phases 2 to 4. It is sent in the `Authorization: Bearer` header, lives in the URL fragment only at first arrival (`#t=`), and is stored in `sessionStorage` or, with "Remember this browser", `localStorage`.
-- **Sharing_Token**: A long random secret, independent of the Management_Token, that opens one disk read-only. Anyone holding it can see the last saved version of that disk. It cannot manage anything.
+- **Sharing_Token**: A long secret, independent of the Management_Token, derived by the Backend as base64url(HMAC-SHA256(server secret, `share:<diskId>:<shareCounter>`)). It opens one disk read-only. Anyone holding it can see the last saved version of that disk. It cannot manage anything. The Backend stores only its hash and the counter, never the token.
 - **Sharing_Token_Hash**: The SHA-256 hash of a Sharing_Token. The disk record stores `GSI2PK = SHARE#<Sharing_Token_Hash>` so the Backend can find the disk from a Sharing_Token without a table scan.
 - **Share_Link**: The full recipient address that contains the Sharing_Token (shape pending Open Decision 2).
 - **Sharing_State**: One disk's sharing facts as the creator sees them: `sharingEnabled`, whether a Sharing_Token exists, the Share_Link when it may be shown, and `linkReady` (whether a bounded probe of `GSI2` found the disk, Requirement 1.15).
@@ -65,7 +65,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 1. THE Backend SHALL provide an authenticated operation that returns a disk's Sharing_State to its owner (provisional route `GET /disks/{diskId}/sharing`; final routes are set in design.md under Open Decision 6).
 2. THE Backend SHALL provide an authenticated operation that turns sharing on or off for a disk its caller owns (provisional route `PUT /disks/{diskId}/sharing` with `{ "enabled": boolean }`).
-3. WHEN sharing is turned on for a disk that has no Sharing_Token, THE Backend SHALL create a Sharing_Token from at least 32 bytes of cryptographically secure randomness, independent of the Management_Token, and write `GSI2PK = SHARE#<Sharing_Token_Hash>` on the Disk_Item (timing and regeneration pending Open Decision 1).
+3. WHEN sharing is turned on for a disk that has no Sharing_Token, THE Backend SHALL derive the Sharing_Token as base64url(HMAC-SHA256(server secret, `share:<diskId>:<shareCounter>`)) with `shareCounter` starting at 1, where the server secret is at least 32 bytes generated with `crypto.randomBytes(32)`, and SHALL store `shareCounter` and `GSI2PK = SHARE#<Sharing_Token_Hash>` on the Disk_Item and never the token itself.
 4. WHEN sharing is turned on for a disk that already has a Sharing_Token, THE Backend SHALL keep the same Sharing_Token, so the link the creator already sent works again.
 5. WHEN sharing is turned off, THE Backend SHALL set `sharingEnabled` to `false` and SHALL keep the Sharing_Token, so turning it on again restores the same link.
 6. THE Backend SHALL treat turning sharing on when it is already on, and off when it is already off, as a success that changes nothing (idempotent).
@@ -75,9 +75,10 @@ Several choices belong to the user. They are listed with options and a recommend
 10. IF the Authorization header is missing or invalid, THEN THE Backend SHALL return the generic 401 `UNAUTHORIZED` of Phase 2.
 11. THE Backend SHALL change only the sharing fields (`sharingEnabled`, `GSI2PK` and any field Open Decision 1 adds) in a sharing operation, and SHALL leave the draft, published fields, generation and file items unchanged.
 12. IF a disk is deleted, THEN THE Backend SHALL make its Sharing_Token stop opening anything, and the deleted disk SHALL be indistinguishable from an unknown token (Requirement 4.8).
-13. WHERE Open Decision 1 allows regeneration, THE Backend SHALL replace `GSI2PK` with the hash of a new Sharing_Token so the old Share_Link stops working at once.
+13. WHERE Open Decision 1 allows regeneration, THE Backend SHALL replace `GSI2PK` with the hash of a new Sharing_Token, by incrementing `shareCounter` and deriving the new Sharing_Token from the incremented counter in one conditional write that requires the expected counter, so the old Share_Link stops working at once.
 14. THE Backend SHALL write none of the Sharing_Token, its hash, or the Share_Link to any log.
 15. WHEN sharing is turned on, or the Sharing_State is read while sharing is on, THE Backend SHALL run a bounded probe of `GSI2` for the current Sharing_Token_Hash (at most 3 attempts, about 150 ms apart) and SHALL return `linkReady: true` if the probe found the disk and `linkReady: false` otherwise. A `linkReady` value of `true` means the index found the disk at probe time and is not a guarantee about later requests. A `linkReady` value of `false` is not an error and does not undo the operation.
+16. WHEN the Sharing_State is read or changed, THE Backend SHALL compute `needsNewLink` by deriving the Sharing_Token from the current server secret, the `diskId` and the stored `shareCounter`, hashing it, and comparing the hash with the stored `GSI2PK`. IF they are equal, THEN THE Backend SHALL return `needsNewLink: false` and, while sharing is on, the Share_Link. IF they differ, THEN THE Backend SHALL return `needsNewLink: true`, SHALL return no Share_Link, SHALL skip the `linkReady` probe and return `linkReady: false`, and SHALL NOT store `needsNewLink`. A Sharing_Token that matches the stored `GSI2PK` SHALL keep opening the disk regardless of `needsNewLink`, and the "Make a new link" operation (Requirement 1.13) SHALL repair the state by storing a hash derived from the current server secret.
 
 ### Requirement 2: Share dialog (frontend)
 
@@ -104,6 +105,7 @@ Several choices belong to the user. They are listed with options and a recommend
 17. THE Desk_App SHALL NOT write the Share_Link or Sharing_Token to the console, to any URL the creator navigates to, or to storage that outlives the dialog's state, except as Open Decision 1 explicitly allows.
 18. WHERE Open Decision 1 allows regeneration, THE Share dialog SHALL offer "Make a new link", SHALL ask for confirmation in a `role="alertdialog"` that names the disk and says the old link stops working, and SHALL give "Keep this link" default focus.
 19. WHILE `linkReady` is `false`, THE Share dialog SHALL keep "Copy link" disabled, show the text "Getting your link ready…" in a polite `role="status"` Live_Region, re-read the Sharing_State a bounded number of times (no endless polling), and SHALL NOT state or imply that the link works immediately or is guaranteed to work. IF the link is still not ready after the bounded re-reads, THEN THE Share dialog SHALL show a plain message that the link may need a moment and SHALL offer a "Check again" button.
+20. WHILE `needsNewLink` is true, THE Share dialog SHALL replace the link field with the text "This link can't be shown any more. Make a new link to get one you can copy.", disable "Copy link", keep the sharing switch available, announce the notice through a polite `role="status"` Live_Region, and offer "Make a new link" as the repair action, whether sharing is on or off. WHEN the creator turns sharing on while `needsNewLink` is true, THE Share dialog SHALL accept the change, show the same notice and prompt for "Make a new link". WHEN sharing is off, THE Share dialog SHALL stay off after the repair and SHALL say that turning sharing on shows the new link. The "Make a new link" confirmation SHALL say that the old link stops working.
 
 ### Requirement 3: Server-enforced revocation
 
@@ -159,7 +161,7 @@ Several choices belong to the user. They are listed with options and a recommend
 #### Acceptance Criteria
 
 1. THE Desk_App SHALL provide a Recipient_Route that opens the Sleeve_Screen for a Share_Link without asking the Recipient to sign in or create anything (route shape pending Open Decision 2).
-2. THE Desk_App SHALL read the Sharing_Token from the Recipient_Route and keep it in memory only for the lifetime of the page, and SHALL NOT write it to `localStorage`, `sessionStorage`, IndexedDB or a cookie.
+2. THE Desk_App SHALL read the Sharing_Token from the Recipient_Route and keep it in memory only for the lifetime of the page, and SHALL NOT write it to `localStorage`, `sessionStorage`, IndexedDB or a cookie. The Sharing_Token MAY remain in the address bar fragment (`#s=`), and THE Desk_App SHALL NOT remove it. It SHALL NOT be written to any browser storage.
 3. THE Desk_App SHALL send the Sharing_Token to the Backend only as Open Decision 2 chooses, and never in a query string.
 4. WHILE a Recipient screen is shown, THE Desk_App SHALL NOT read, write or send the Management_Token, and SHALL NOT consume a `#t=` fragment.
 5. WHEN the creator opens their own Share_Link in the same browser, THE Desk_App SHALL show the Recipient flow with the Published_View and no creator controls, and SHALL keep the stored Management_Token untouched.
@@ -327,7 +329,7 @@ Several choices belong to the user. They are listed with options and a recommend
 
 #### Acceptance Criteria
 
-1. THE Backend SHALL create each Sharing_Token from `crypto.randomBytes` with at least 32 bytes (256 bits), and store only its SHA-256 hash for lookup (storage of any recoverable form pending Open Decision 1).
+1. THE Backend SHALL create each Sharing_Token with at least 256 bits that cannot be guessed without the server secret (a secret of at least 32 bytes from `crypto.randomBytes(32)`), and SHALL store only the token's SHA-256 hash and the `shareCounter`.
 2. THE Backend SHALL accept a Sharing_Token only if it matches the token format (43 base64url characters), and SHALL answer a malformed token as it answers an unknown token without a database call.
 3. THE Backend SHALL use separate key prefixes (`SHARE#` and `MGMT#`) so that a Management_Token presented as a Sharing_Token finds nothing, and the reverse.
 4. THE Backend SHALL write no Sharing_Token, Management_Token, hash, Signed_Download_URL, note text, link URL or label, or file name to any log, including error logs.
@@ -402,6 +404,8 @@ These are for the user to decide. Nothing above chooses between the options. A f
 
 ### Which decisions gate backend work
 
+Approved by the user: Decisions 1, 2 (transport: Authorization Bearer header), 3 (Keep this URL minted on demand, 60 seconds, previews 5 minutes), 4 (410 LINK_OFF only for off; 404 otherwise; switch disabled for never-saved disks), 6 (backend code changes plus the ShareTokenSecret NoEcho template parameter), 8 (delivery order). Still open: Decision 2 URL shape, 5, 7, 9, 10, 11, 12, 13 (decided at their UI step).
+
 This list orders the decisions only. It marks none of them as decided, and the options and recommendations below are unchanged.
 
 Must be resolved before backend design or code:
@@ -460,7 +464,7 @@ This describes option 2 only. It is a description for the user to review, and it
 - **The old token stops working at once.** Requirement 4.2 compares the hash of the presented token with the stored `GSI2PK` on a strongly consistent read of the Disk_Item. After regeneration the stored value is the new hash, so the old token no longer matches, even if `GSI2` still briefly returns the old entry. No denylist, extra item or cleanup is needed.
 - **Turning sharing off and on does not change the counter**, so the same link returns. Regeneration works whether sharing is on or off, and it does not change `sharingEnabled`.
 - **Rotating the server secret would break every link.** It is a break-glass action and not a feature. The secret would be a SAM parameter with `NoEcho` (so its value is hidden in the console and in deploy output). That is a `template.yaml` change, which needs the user's approval under Open Decision 6.
-- **Wording note for the user to approve.** Requirements 1.3 and 14.1 say the token comes from `crypto.randomBytes`. Under option 2 the 256 bits come from the HMAC output keyed by a random secret, so those two criteria would be read as "at least 256 bits and unguessable", with the secret itself created from `crypto.randomBytes`. Requirements 1.3 and 14.1 are not edited here.
+- **Wording note.** Requirements 1.3 and 14.1 were updated to describe HMAC-SHA256 derivation from a server secret created with `crypto.randomBytes(32)`.
 
 ### Open Decision 2: Recipient URL shape, token transport, Referer and separation from the management token
 
