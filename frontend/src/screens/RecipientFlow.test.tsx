@@ -122,7 +122,8 @@ describe("RecipientFlow sleeve", () => {
     await waitFor(() => expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false));
     await user.click(screen.getByRole("button", { name: "Open the disk" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" })).toBeTruthy();
-    expect(getPublishedView).toHaveBeenCalledTimes(1);
+    // One load on arrival, one re-check when leaving the sleeve (B-1).
+    expect(getPublishedView).toHaveBeenCalledTimes(2);
   });
 
   it("Skip the intro initializes sound and goes straight to the desk", async () => {
@@ -182,6 +183,52 @@ describe("RecipientFlow failures", () => {
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
     mount();
     expect(await screen.findByRole("heading", { level: 1, name: "This disk was taken back." })).toBeTruthy();
+  });
+});
+
+describe("RecipientFlow re-checks access when leaving the sleeve (B-1)", () => {
+  const takenBack = "This disk was taken back.";
+
+  it("Open it after the link was turned off shows the taken-back screen, focused, with no axe violations", async () => {
+    const user = userEvent.setup();
+    const { container } = mount();
+    await screen.findByRole("button", { name: "Open it" });
+    vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
+    await user.click(screen.getByRole("button", { name: "Open it" }));
+    const h1 = await screen.findByRole("heading", { level: 1, name: takenBack });
+    await waitFor(() => expect(document.activeElement).toBe(h1));
+    expect(screen.queryByRole("button", { name: "Open the disk" })).toBeNull();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it("Skip the intro re-checks too", async () => {
+    const user = userEvent.setup();
+    mount();
+    await screen.findByRole("button", { name: "Skip the intro" });
+    vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
+    await user.click(screen.getByRole("button", { name: "Skip the intro" }));
+    expect(await screen.findByRole("heading", { level: 1, name: takenBack })).toBeTruthy();
+  });
+
+  it("Eject then Open it re-checks and shows taken back", async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole("button", { name: "Skip the intro" }));
+    await user.click(await screen.findByRole("button", { name: "Eject" }));
+    await screen.findByRole("button", { name: "Open it" });
+    vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
+    await user.click(screen.getByRole("button", { name: "Open it" }));
+    expect(await screen.findByRole("heading", { level: 1, name: takenBack })).toBeTruthy();
+  });
+
+  it("a failed re-check that is not 404 or 410 keeps the loaded disk", async () => {
+    const user = userEvent.setup();
+    mount();
+    await screen.findByRole("button", { name: "Open it" });
+    vi.mocked(getPublishedView).mockRejectedValue(new TypeError("fetch failed"));
+    await user.click(screen.getByRole("button", { name: "Open it" }));
+    expect(await screen.findByRole("heading", { level: 1, name: /reading it/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 });
 

@@ -75,9 +75,16 @@ describe("Capacity", () => {
     expect(screen.getByText("50.0 / 50 MB")).toBeTruthy();
   });
 
+  it("shows tiny sizes in bytes and KB instead of 0.0", () => {
+    const { rerender } = render(<Capacity usedMb={70 / 1048576} />);
+    expect(screen.getByText("70 B / 50 MB")).toBeTruthy();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("70 bytes of 50 megabytes used");
+    rerender(<Capacity usedMb={(12 * 1024) / 1048576} />);
+    expect(screen.getByText("12 KB / 50 MB")).toBeTruthy();
+  });
   it("has no axe violations in each state and tone", async () => {
     for (const tone of ["light", "dark"] as const) {
-      for (const used of [0, 36, 45.2, 50]) {
+      for (const used of [0, 70 / 1048576, 36, 45.2, 50]) {
         const { container, unmount } = render(<Capacity usedMb={used} tone={tone} />);
         const results = await axe.run(container, axeOptions);
         expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);

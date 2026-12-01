@@ -126,6 +126,14 @@ export default function RecipientFlow({ preview }: { preview?: PreviewSource } =
     if (source) useRecipientStore.getState().start(source);
   };
 
+  // Leaving the sleeve re-checks access, so a link turned off while this tab sat on the sleeve (or
+  // after Eject) shows "taken back" instead of the old view. A failed re-check other than 404 or
+  // 410 keeps the loaded view (see the store). Content already on screen cannot be recalled.
+  const leaveSleeve = (next: "reading" | "desk") => {
+    if (!preview) void useRecipientStore.getState().refresh();
+    setStage(next);
+  };
+
   let body;
   if (current === "loading") {
     body = (
@@ -136,7 +144,7 @@ export default function RecipientFlow({ preview }: { preview?: PreviewSource } =
   } else if (current === "error") {
     body = <RetryError onRetry={retry} />;
   } else if (current === "sleeve" && view) {
-    body = <RecipientSleeve disk={view.disk} onOpen={() => setStage("reading")} onSkip={() => setStage("desk")} />;
+    body = <RecipientSleeve disk={view.disk} onOpen={() => leaveSleeve("reading")} onSkip={() => leaveSleeve("desk")} />;
   } else if (current === "reading") {
     body = view ? <RecipientReading view={view} onOpen={() => setStage("desk")} /> : null;
   } else if (current === "desk") {

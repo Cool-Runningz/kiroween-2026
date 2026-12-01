@@ -1,9 +1,93 @@
 # Floppygram Build Journal
 
 A running log of what we built, why, and what it teaches. Newest entries first. Maintained by the Build Journal hook (.kiro/hooks/build-journal.json).
-
+---
+## 2026-12-01 - Phase 6: Local rehearsal and Step 4 wrap-up
+**Covers:** phase-6-polish-and-launch tasks 7.5-7.6 and the B-4 fix
+**What was built:**
+- Task 7.5: a local demo runbook in `docs/demo-runbook.md`, including pre-flight checks (ports, API and Vite answer).
+- Task 7.6: one full walk of the demo path through the real UI, recorded in `docs/phase6-smoke-results.md`, section "7.6 Local rehearsal". All 18 steps passed in about 5 min 20 s. The throwaway disk was deleted at the end.
+- Two workarounds: the browser tool refused file paths, so a 70-byte PNG was built in the page and handed to the real file input; and the share link reached the recipient context through a temporary local relay.
+- Observations and what happened to each: B-1 (taken-back disk reopens from the sleeve) fixed, see "Bug check B-3 and B-1 (Step 4)". B-2 ("EDIT" opens the sleeve first): the user decided to keep the sleeve for creators. B-3 (empty Add link): not a defect, see the same entry. B-4 (capacity bar read "0.0 / 50 MB" for a 70-byte file): fixed.
+- B-4 fix: new `formatUsed` in `frontend/src/lib/capacity.ts`. Under 0.1 MB the capacity text shows bytes or whole KB ("70 B / 50 MB", "12 KB / 50 MB"); from 0.1 MB it keeps one-decimal MB. `aria-valuetext` says "70 bytes of 50 megabytes used". Limits (50 MB total, 10 MB per file) did not change. `Capacity.tsx` uses the helper.
+- Tests: new cases in `lib/capacity.test.ts` and `components/Capacity.test.tsx`, and a tiny size added to the axe loop. No existing expectation changed, because every existing one is 0.1 MB or more ("18.4 / 50 MB", "50.0 / 50 MB", the valuetext strings).
+- Checked by tests only; not re-checked in the browser.
+**Concepts explained:**
+- **What a local rehearsal proves:** the whole path (create, add, save, share, open, take back, delete) works through the real UI and API code. It cannot prove cloud behavior. DynamoDB Local answers instantly and does not lag the way real secondary indexes can, and MinIO is an S3-compatible stand-in that differs from S3 in details such as CORS and signing. The real-S3 test in a later step still has to run.
+- **Why a runbook records pre-flight checks:** most failed demos fail before the first click, from a stopped container or a wrong port. Writing the checks down makes "is everything up?" a 30-second routine and not a guess.
+- **Units for tiny sizes:** rounding 70 bytes to one decimal of a megabyte gives 0.0, which reads as "nothing stored". Choosing the unit by size (bytes, KB, then MB) keeps the number truthful. The spoken text spells units out for screen readers.
+**Decisions:**
+- Keep the sleeve for creators (arrival feel and the sound effects live there).
+- Fix B-4 with the smallest change, in one helper, so the visible text and the spoken text stay in step.
+**Challenges:**
+- The browser tool refused local file paths and echoed URLs, so the rehearsal needed the two workarounds above. Neither changes what the app code did.
+**Takeaways:**
+- A rehearsal finds small wording and unit problems that unit tests do not.
+- Record what a check could not cover next to what it found.
+**Who did what:**
+- The user decided B-2 and set the checkpoint rules. Kiro wrote the runbook, ran the rehearsal and fixed B-4.
+- Understanding not confirmed (Kiro-implemented work).
+- Check yourself: Why would a rehearsal on DynamoDB Local not show a problem caused by an index that has not caught up yet?
 ---
 
+## 2026-12-01 - Phase 6: Bug check B-3 and B-1 (Step 4)
+**Covers:** phase-6-polish-and-launch task 7.6 follow-up
+**What was built:**
+- B-3 (Add link with empty fields): not a defect, nothing changed. In the real UI one click with both fields empty showed two alerts, set `aria-invalid` and `aria-describedby` on both fields, and moved focus to "Link address". The earlier snapshot was most likely taken before the alerts mounted.
+- B-1 (taken-back disk still opens): a real defect. "Open it" and "Skip the intro" only changed the stage, so the reading screen was built from the view loaded on arrival and no request was made. Fix in `frontend/src/screens/RecipientFlow.tsx`: leaving the sleeve for a shared link now calls the store's existing `refresh()`. A 410 shows "This disk was taken back." and a 404 shows the missing screen. Other failures keep the loaded disk. Preview does not re-check.
+- Tests: four new cases in `RecipientFlow.test.tsx` (410 on Open it with focus and an axe check, 410 on Skip the intro, Eject then Open it, a network failure keeps the disk). Three existing fetch-count expectations went from 1 to 2 (or 2 to 3) because of the re-check: `RecipientFlow.test.tsx`, `RecipientJourney.test.tsx` (two cases) and `RecipientFlow.previewJourney.test.tsx`.
+- Checked in the browser with a throwaway disk: after Eject, with the link turned off, "Open it" showed the taken-back screen with focus on its heading. The disk was deleted afterwards.
+- Local only: `docs/bugs-and-polish.md` is kept out of git through `.git/info/exclude`, not `.gitignore`.
+**Concepts explained:**
+- **Errors need a live region and focus:** an error that only appears on screen is invisible to a screen-reader user. An element with `role="alert"` is read out when it is added, `aria-invalid` and `aria-describedby` tie the message to its field, and moving focus to the first bad field puts the user where the fix is. A snapshot taken too soon can miss all of this, so check the DOM after the click.
+- **A cached view does not know access was revoked:** the page holds a copy of what the server said at load time. The server turning the link off changes nothing in that copy. Only a new request can learn it, so the app asks again at the moment it matters (leaving the sleeve). Content already on screen cannot be recalled, and that is accepted.
+**Decisions:**
+- Re-check on leaving the sleeve rather than polling, because it needs one request and no timer. The cost is one extra request per visit.
+- A failed re-check (network, 5xx) keeps the disk the recipient already has. Only 404 and 410 replace it.
+- No backend or template change was needed.
+**Challenges:**
+- The share link must not be echoed. The browser tool prints page URLs, so the link was opened from the creator tab and its fragment removed from the address bar at once. One snapshot of the open Share dialog still printed the link of the throwaway disk, which was deleted afterwards.
+**Takeaways:**
+- Reproduce before fixing. B-3 looked like a bug and was a timing gap in the snapshot.
+- Any screen built from loaded data should say when it last asked the server.
+**Who did what:**
+- The user reported both items and set the rules. Kiro investigated, fixed B-1 and tested it.
+- Understanding not confirmed (Kiro-implemented work).
+- Check yourself: (1) Why does `role="alert"` help a screen-reader user when the error text is already visible? (2) Why can the app not recall a letter that is already open on the desk when the creator turns the link off?
+---
+## 2026-12-01 - Phase 6: Security review of the repository (Step 4, tasks 7.1-7.4)
+**Covers:** phase-6-polish-and-launch tasks 7.1-7.4
+**What was built:**
+- No code, template or README changed. The review of the frontend found nothing to fix, so task 7.4 only records results. Details are in `docs/phase6-smoke-results.md`, section "Step 4 security review".
+- Where the browser keeps secrets: the management token lives in `sessionStorage` by default and in `localStorage` only if the creator chooses to remember it. The `#t=` fragment is removed from the address bar after it is read. The sharing token stays in memory, and `#s=` stays in the address bar on purpose.
+- Backend logging: 8 `console` calls, each writing only an error name and a fixed label.
+- Pattern scans for keys, signed-URL parts and tokens found no secrets in tracked, staged or untracked-not-ignored files.
+- Presigned URL lifetimes confirmed (15 min upload, 5 min preview, 60 s "Keep this").
+- Template review: three LOW findings, none changed now (see Decisions).
+- Input validation: every route that takes input uses the shared validators.
+- A search of `frontend/src` for `dangerouslySetInnerHTML`, `innerHTML`, `outerHTML` and `insertAdjacentHTML`: no hits in non-test code. Hits appear only in tests that check the page does not contain a token.
+**Concepts explained:**
+- **Presigned URL:** a link the backend signs with its own AWS credentials so the browser can upload or download one S3 object directly, without having AWS credentials. Whoever holds the link can use it until it expires, so the lifetime is kept short (minutes), and our upload links are tied to the exact size and type. A link that has been issued cannot be taken back, which is why revoking a share link does not cancel URLs already handed out.
+- **IAM policy statement and least privilege:** a statement says which actions are allowed on which resources. Least privilege means granting only what the function needs, so a bug or a leaked credential can do less damage. Our logs statement covers every Lambda log group in the region and account, which is wider than needed. SAM already attaches a basic logging role, so the custom statement can go.
+- **Pattern scans are not proof:** searching for key shapes only finds the shapes you thought of. A clean scan means those patterns are absent in the files scanned. It says nothing about other formats, ignored files, git history, build output, the AWS side, screenshots or chat.
+- **CORS is a browser rule:** CORS tells a browser which sites may read a response. It does not stop `curl` or any other client from calling the API. Real protection comes from tokens and server-side checks, so CORS settings narrow browser behaviour only.
+- **NoEcho:** a CloudFormation setting that hides a parameter value in the console and API output. It does not encrypt the value. The value is still stored in CloudFormation and, here, in the Lambda environment, so anyone who can read those can read the secret.
+**Decisions:**
+- The user chose Fix A for the logs statement (delete it and rely on SAM's `AWSLambdaBasicExecutionRole`). It is done in Step 5 with the S3 CORS edit as one template approval, then verified on the deployed stack. Not done now.
+- Bucket CORS (`AllowedHeaders *`, methods include POST and DELETE although the browser needs GET, PUT and HEAD) is deferred until after the real-S3 browser upload test (Step 7). Accepted for the demo.
+- The Lambda CORS fallback to `*` when `ALLOWED_ORIGIN` is unset is deferred and accepted for the demo, because the template always sets it.
+- Accepted risks: the management token is readable by XSS and a remembered token persists on the device; the secret is readable by anyone who can read stack parameters or Lambda configuration; there is no throttling; whoever holds a management token controls that identity.
+**Challenges:**
+- Proving a negative. The scans show what was not found, not that nothing exists, so the record lists what was not covered.
+- Not re-checked in this step: that hashes (`MGMT#`, `SHARE#`, `GSI2PK`) are never returned in responses.
+**Takeaways:**
+- Write down what a check did not cover next to what it found.
+- Short-lived links limit damage, but cannot be recalled.
+**Who did what:**
+- The user decided the template findings. Kiro ran the review and recorded it.
+- Understanding not confirmed (Kiro-implemented work).
+- Check yourself: (1) Why does a short presigned URL lifetime matter if the share link can be revoked? (2) Why does a clean scan for `AKIA` not prove the repository has no secrets?
+---
 ## 2026-12-01 - Phase 6: Motion, sound and favicon (Step 3)
 **Covers:** phase-6-polish-and-launch tasks 5.1-5.6
 **What was built:**
@@ -25,7 +109,7 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 **Challenges:**
 - The synthesized reading whirr overlapped the inserted-disc clip. The `playReading` effect on the reading screen mounts right after the click.
 - The first ffmpeg overwrite attempt was blocked, so the trim was done in separate steps.
-- Two existing test expectations changed (the reading screen no longer expects the whirr, and the open-sound test now expects a clip instead of an oscillator).
+- Three test files changed (`soundEngine.test.ts`, `soundWiring.test.tsx` and `RecipientReading.test.tsx`): the reading screen no longer expects the whirr, and the open-sound tests now expect a clip instead of an oscillator.
 **Takeaways:**
 - Prove silence with a log of every audio call, not by ear.
 - Listen to the real result. The overlap was only found by listening.

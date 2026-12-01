@@ -119,36 +119,36 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
     - Ask for approval before adding any file to the repository. Only then add the files and wire them in, with the soundEngine tests updated. End with `npm run typecheck`, `npm test` and `npm run build` in `frontend/`, and ask the user to listen again.
     - _Requirements: 1.1, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [-] 6. Checkpoint - Step 3
+- [x] 6. Checkpoint - Step 3
   - Verify typecheck, tests and build in `frontend/`. Confirm Properties 6 and 7 results are recorded and the console is clean. Journal the findings.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: motion and sound audit, favicon".
   - Ensure all tests pass, ask the user if questions arise. Stop for approval before Step 4.
   - _Requirements: 1.6, 1.7, 14.2, 14.5_
 
-- [ ] 7. Step 4: Security review (repository) and first local rehearsal
-  - [ ] 7.1 Token and log review in the code (S-1, S-2, S-3)
+- [x] 7. Step 4: Security review (repository) and first local rehearsal
+  - [x] 7.1 Token and log review in the code (S-1, S-2, S-3)
     - Search `frontend/src` for `localStorage`, `sessionStorage`, `document.cookie`, `console.` and URL building near tokens. Confirm the Sharing_Token is memory-only and `#s=` is left in the address bar by design, and state plainly where the Management_Token is stored. Search `backend/src` for every `console` call and confirm each writes only an error name and a fixed context label. Search `backend/scripts`, `docs`, `README.md` and `.kiro/specs` for token, signed-URL and secret shapes. Print file names and counts only. Record findings without secret values.
     - _Requirements: 6.1, 6.2, 6.3_
-  - [ ] 7.2 Lifetimes, IAM and input-validation review (S-4, S-8, S-9)
+  - [x] 7.2 Lifetimes, IAM and input-validation review (S-4, S-8, S-9)
     - Read `fileConstants.ts` and confirm 15 minutes (upload), 5 minutes (preview) and 60 seconds (Keep this). Read the policies in `backend/template.yaml` and report whether anything is wider than needed, in particular the logs statement that covers every Lambda log group in the region. Change nothing. Confirm each route validates its input with the shared validators. Record the report.
     - _Requirements: 6.1, 6.5, 6.6, 6.9_
-  - [ ] 7.3 Repository pattern checks (Property 1)
+  - [x] 7.3 Repository pattern checks (Property 1)
     - Run, from the repository root, `git grep -l -E '[0-9A-Fa-f]{64}' -- . ':!*package-lock.json'` and the same shapes as in task 1.2 over tracked files, and check `git diff --staged` for them. Print file names only. State in the record that these are pattern checks, not proof.
     - _Requirements: 6.2, 7.4_
-  - [ ] 7.4 Fix real findings (tell first)
+  - [x] 7.4 Fix real findings (tell first)
     - For each real finding in 7.1 to 7.3: if the fix is in `frontend/`, make it with a test and run typecheck, tests and build. If it needs a change under `backend/` or to `backend/template.yaml`, explain it in plain words, ask, and wait for approval before changing anything. Record each finding, fix and accepted risk in `docs/build-journal.md` (S-12 lists the accepted ones: the secret's exposure to account readers, no throttling, token control of a management identity).
     - _Requirements: 6.8, 6.9, 1.2_
-  - [ ] 7.5 Write the local demo runbook
+  - [x] 7.5 Write the local demo runbook
     - Create `docs/demo-runbook.md`: the five services and their ports, the exact start commands from `README.md`, a pre-flight list (ports free or reused, `SHARE_TOKEN_SECRET` present in `backend/env.json` without printing it, table and bucket created), the warning that DynamoDB Local runs `-inMemory` so a restart erases every disk and link, and the manual clicks to rebuild a Demo disk. No tokens or links.
     - _Requirements: 13.6, Decision 1C_
-  - [ ] 7.6 First full rehearsal on the local stack
+  - [x] 7.6 First full rehearsal on the local stack
     - With the user's local stack running (check ports, ask the user to start anything missing), walk the whole local demo path once: create, add a photo, a letter and a link, save, share, open the link as a recipient, Keep this, link off. Record pass or fail. This is the last rung of the fallback ladder.
     - _Requirements: 13.6, Decision 1C_
   - [ ]* 7.7 Optional: `seed-demo-disk.sh` (gated by Q9, with a confirm first)
     - Ask the user about Q9 (helper scripts) for this script only: it recreates the local Demo disk after a DynamoDB Local restart, using HTTP calls only and no new dependency. Optional. If approved, add `backend/scripts/seed-demo-disk.sh` following the style of `phase5-journey.sh` (tokens in shell variables, never echoed). Tell the user first that it is a new file under `backend/`.
     - _Requirements: 13.6, Open Question 9_
 
-- [ ] 8. Checkpoint - Step 4
+- [-] 8. Checkpoint - Step 4
   - Verify typecheck, tests and build in every touched package. Confirm the security findings are in `docs/build-journal.md` and the rehearsal result is in `docs/phase6-smoke-results.md`.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: security review, local runbook".
   - Ensure all tests pass, ask the user if questions arise. Stop for approval. Step 5 cannot begin until task 9.1 (cutoff dates) is answered.

@@ -265,3 +265,99 @@ New `soundClips.test.ts` (6 tests: nothing before init, plays once after init, s
 | `npm run typecheck` | passed |
 | `npm test` | 63 files, 568 tests passed |
 | `npm run build` | passed |
+
+## Step 4 security review
+
+Review of the repository and `backend/template.yaml` (tasks 7.1 to 7.4). Pattern scans below are not proof. No secrets, tokens, share links or signed URLs are recorded here. No code, template or README was changed.
+
+| Check | Result |
+|---|---|
+| S-1 Frontend storage: management token in `sessionStorage` by default (`frontend/src/lib/tokenStorage.ts`, key `floppygram:management-token`), in `localStorage` only if the creator chooses remember | Pass |
+| `#t=` consumed and removed from the address bar with `history.replaceState` (except on the `/d` path) | Pass |
+| Sharing token memory-only; `#s=` stays in the address bar by design | Pass (by design) |
+| Mute boolean is the only other `localStorage` use; no `document.cookie` or `indexedDB` in non-test code | Pass |
+| Console calls in non-test frontend code | Pass (0) |
+| External links use `rel="noopener noreferrer"`; `index.html` has meta referrer `no-referrer` | Pass |
+| S-2 Backend logging: 8 `console` calls in non-test code (`app.ts:68`, `fileStore.ts:163` and `:533`, `objectStore.ts:59`, `disksRepository.ts:137`, `files.ts:379`, `sharing.ts:44`), each writes only an error name and a fixed context label (`app.ts:68`: fixed string plus `err.name`) | Pass |
+| 55 helper-call sites all pass string-literal contexts | Pass |
+| Hashes (`MGMT#`, `SHARE#`, `GSI2PK`) never returned in responses | Not run (not re-checked in this step) |
+| S-3 Pattern scan, tracked, staged and untracked-not-ignored files: no `AKIA`/`ASIA`, no `X-Amz-Credential`, no private keys, no 43-character tokens after `#s=` or `#t=` | Pass (not proof) |
+| Two 64-hex hits | Pass: a public SHA-256 test vector (`backend/src/lib/tokens.test.ts`) and a sha256 image digest in `docs/build-journal.md` |
+| `X-Amz-Signature` in 16 tracked files | Pass: only as a name or dummy test value |
+| `backend/env.json` | Pass: git-ignored and untracked; `env.json.example` holds a placeholder |
+| `backend/samconfig.toml` | Pass: no `parameter_overrides` |
+| `frontend/.env.development` | Pass: only `VITE_API_BASE_URL` |
+| Scan coverage | Not covered: other secret formats, ignored files, git history, build output (task 1.2), the AWS side, screenshots, shell history, clipboard, chat |
+| S-4 Presigned URL lifetimes: 15 min upload, 5 min preview, 60 s "Keep this" | Pass |
+| Upload URLs bound to exact content length and type; downloads use `Content-Disposition: attachment` | Pass |
+| S-8 Template: `DynamoDBCrudPolicy` and `S3CrudPolicy` scoped to the one table and bucket | Pass |
+| Bucket Block Public Access, all four settings true | Pass |
+| API Gateway CORS pinned to `AllowedOrigin` | Pass |
+| `ShareTokenSecret` and `S3SecretAccessKey` are `NoEcho` | Pass, with a limit: values are still stored in CloudFormation and the Lambda environment (S-6) |
+| S-9 Validation: every input-taking route uses the shared validators (`parseRequestBody`, `validateDiskMetadata`, `validateExpectedGeneration`, `validatePhotoDeclaration`, `validateNote`, `validateLink`, `isValidDiskId`, `isValidTokenFormat`) | Pass |
+| Two inline checks (sharing enabled boolean, file type) | Consistency notes only, no change |
+| Photo file names: only length and extension checked; S3 keys never use the name; recipient downloads go through `sanitizeDownloadName` | Pass |
+| Frontend never renders a file name as HTML: search of `frontend/src` for `dangerouslySetInnerHTML` and `innerHTML` (also `outerHTML`, `insertAdjacentHTML`) in non-test code | Pass: 0 hits in non-test code. The only hits are in tests (`RecipientJourney.test.tsx`, `DiskEditor.a11y.test.tsx`, `RecipientFlow.previewJourney.test.tsx`, `Crt.test.tsx`), which read `innerHTML` or `outerHTML` to assert something is absent. The creator listing shows the raw name as text, so safety relies on React escaping. |
+
+### Findings (template, all LOW)
+
+| # | Finding | Decision | Status |
+|---|---|---|---|
+| 1 | Logs statement covers every Lambda log group in the region and account (`template.yaml` about lines 143-149) | Fix A by the user: delete the custom statement, because SAM already attaches `AWSLambdaBasicExecutionRole`. Done in Step 5 with the S3 CORS edit as one template approval, verified on the deployed stack | Not done now |
+| 2 | Bucket CORS `AllowedHeaders *` and methods include POST and DELETE, but the browser needs only GET, PUT and HEAD | Deferred; revisit after the real-S3 browser upload test (Step 7). Accepted for the demo | Open |
+| 3 | Lambda CORS falls back to `*` if `ALLOWED_ORIGIN` is unset (`backend/src/lib/response.ts:4-6`); the template always sets it | Deferred and accepted for the demo | Open |
+
+### Known limit (to repeat in the README)
+
+An issued presigned URL stays valid until it expires, even after the share link is revoked. The lifetimes above keep that window short.
+
+### Accepted risks (S-12)
+
+- The management token is readable by XSS, and a remembered token persists on the device.
+- The secret is readable by anyone with stack-parameter or Lambda-configuration read access.
+- No throttling.
+- Whoever holds a management token controls that management identity.
+
+Task 7.4: no real findings in `frontend/`, so nothing was fixed there. No change to `backend/` or `backend/template.yaml`.
+
+## 7.6 Local rehearsal
+
+Full local demo path walked once through the real UI with the chrome-devtools MCP. Ports 8000, 9000, 9001, 3000 and 5173 were already listening and were reused; nothing was started. Creator and recipient ran in two separate isolated browser contexts. Throwaway disk deleted at the end. No tokens, links, signed URLs or letter text are recorded here.
+
+Total time: about 5 minutes 20 seconds, start to finish (includes setup of the fixture and the recipient hand-off).
+
+| # | Step | Result |
+| --- | --- | --- |
+| 1 | Pre-flight: all five ports listening, API and Vite answer 200 | Pass |
+| 2 | Create a disk (name, from, Kiro purple plastic) and continue past the private-link screen | Pass |
+| 3 | Open the desk (sleeve, reading screen, "Open the disk") | Pass |
+| 4 | Add a photo | Pass, with a workaround: the MCP refused the file path for the file chooser, so a 70-byte PNG was built in the page and handed to the real `input[type=file]` change handler. Upload, commit and listing used the real UI code and API. |
+| 5 | Add a letter | Pass |
+| 6 | Add a link | Pass |
+| 7 | Save ("SAVED", status "DISK READY") | Pass |
+| 8 | My disks shows 3 items, saved date, "LINK OFF" | Pass |
+| 9 | Share: turn the link on ("SHARING IS ON") | Pass |
+| 10 | Recipient (isolated context) opens the link: sleeve, "Open it", reading screen "FOUND 1 PHOTO 1 LETTER 1 LINK", "Open the disk" | Pass. The link was handed to the recipient context through a temporary local relay, not typed into the tool call, but the tool still echoed the resulting URL in its output. |
+| 11 | Open the photo (modal, image loads from signed URL), Put it back, focus returns to the photo | Pass |
+| 12 | Open the letter (modal), Put it back | Pass |
+| 13 | Link item is a real anchor, opens in a new tab with the host shown | Pass (not clicked, to avoid leaving the app) |
+| 14 | Keep this on the photo and on the letter ("Download started") | Pass |
+| 15 | Eject returns to the sleeve | Pass |
+| 16 | Turn the link off ("SHARING IS OFF") | Pass |
+| 17 | Recipient reloads: "NO DISK FOUND", "The owner turned this link off", heading "This disk was taken back." | Pass |
+| 18 | Delete the throwaway disk ("DELETE FOREVER"), shelf shows "Your shelf is empty." | Pass |
+
+Result: 18 of 18 pass. No fixes were made in this task.
+
+### Observations (not fixed)
+
+- The recipient sleeve that was already open when the link was turned off did not notice. Clicking "Open it" again still ran the reading screen and said "DISK READY" with the old counts, using the data fetched earlier. Only a reload showed the unavailable state. Reasonable for a cached session, but a recipient who stays on the page sees a disk the owner has already taken back.
+- On My disks the "EDIT" link opens the sleeve page (`/disks/<id>`, "Rehearsal 7.6 is ready", "Open it"), not an editor. The editing desk is reached by Open it, then Open the disk, which is two screens and a reading animation before any editing. Confusing wording: the button says "EDIT" but the first screen looks like the recipient sleeve.
+- The creator sleeve says "This disk is private to you." while the page is in creator preview. Fine, but the same "Open it" button text appears for both roles.
+- Several actions go through a short "WORKING…" or "LOADING…" state before the result appears (Create disk, Add letter, Turn link off, My disks list). Each resolved within about a second locally. The snapshot taken straight after a click often showed the intermediate state.
+- After Turn link off, the share dialog showed "SHARING IS OFF" with the text "Turn it back on to use the same link again", and "MAKE A NEW LINK" stayed visible. Clear enough.
+- The Add link dialog accepted a click on "ADD LINK" with empty fields without visible error in the snapshot I took; the link still saved once with the filled values. Not investigated further.
+- Disk space shows "0.0 / 50 MB" for a 70-byte file, which is correct but reads as if nothing was stored. The My disks card shows "70 B".
+- The My disks Share dialog held the link in a read-only text box that is readable by the page and by tool output. Expected for a copy field.
+- The photo fixture could not go through the MCP file chooser because the MCP accepts only paths inside its own configured roots, which did not include this repository or `/tmp`.
+- A leftover recipient page from an earlier phase (Phase 5, unavailable-link state) was still open in its own isolated context; left alone.

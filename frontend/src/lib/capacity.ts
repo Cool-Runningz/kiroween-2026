@@ -26,6 +26,20 @@ export interface CapacityState {
   message: string;
 }
 
+const MB_BYTES = 1024 * 1024;
+
+/**
+ * Used size for display. Under 0.1 MB shows bytes or whole KB so a tiny file does not read
+ * as "0.0 MB"; from 0.1 MB up it shows MB with one decimal. `spoken` spells units out.
+ */
+export function formatUsed(usedMb: number, spoken = false): string {
+  const bytes = Math.round((Number.isFinite(usedMb) ? Math.max(0, usedMb) : 0) * MB_BYTES);
+  if (usedMb >= 0.1) return `${usedMb.toFixed(1)}${spoken ? "" : " MB"}`;
+  if (bytes < 1024) return spoken ? `${bytes} ${bytes === 1 ? "byte" : "bytes"}` : `${bytes} B`;
+  const kb = Math.round(bytes / 1024);
+  return spoken ? `${kb} ${kb === 1 ? "kilobyte" : "kilobytes"}` : `${kb} KB`;
+}
+
 export function capacityState(usedMb: number, totalMb: number = TOTAL_MB): CapacityState {
   const total = Number.isFinite(totalMb) && totalMb > 0 ? totalMb : TOTAL_MB;
   const used = Number.isFinite(usedMb) ? Math.min(total, Math.max(0, usedMb)) : 0;
@@ -38,7 +52,8 @@ export function capacityState(usedMb: number, totalMb: number = TOTAL_MB): Capac
   const remainingMb = total - used;
   // Compare in MB, not as 1 - ratio, to avoid float error at exactly 10% remaining.
   const nearFull = !full && remainingMb < total * NEAR_FULL_REMAINING_FRACTION;
-  const base = `${used.toFixed(1)} of ${total} megabytes used`;
+  const base =
+    used >= 0.1 ? `${used.toFixed(1)} of ${total} megabytes used` : `${formatUsed(used, true)} of ${total} megabytes used`;
   const message = full
     ? "the disk is full. Remove something to add more."
     : nearFull

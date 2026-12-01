@@ -129,11 +129,13 @@ describe("recipient journey", () => {
     expect(replace).not.toHaveBeenCalled();
     expect(localStorage.length + sessionStorage.length).toBe(0);
 
-    // One request, to the API host, with the token only in Authorization.
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe(`${API}/shared/disk`);
-    expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+    // Two requests (arrival, then the access re-check on Open it), to the API host, with the token only in Authorization.
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    for (const call of fetchSpy.mock.calls) {
+      const [url, init] = call as [string, RequestInit];
+      expect(url).toBe(`${API}/shared/disk`);
+      expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${TOKEN}`);
+    }
     expectNoSecretsPrinted();
     for (const spy of consoleSpies) expect(spy).not.toHaveBeenCalled();
   });
@@ -157,9 +159,10 @@ describe("recipient journey", () => {
     await waitFor(() => expect(assign).toHaveBeenCalled());
     Object.defineProperty(window, "location", { configurable: true, value: real });
 
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    // Arrival, the re-check on Skip the intro, then the Keep download.
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
     for (const call of fetchSpy.mock.calls) expect(new URL(call[0] as string).origin).toBe(API);
-    expect(fetchSpy.mock.calls[1][0]).toBe(`${API}/shared/files/p1/download`);
+    expect(fetchSpy.mock.calls[2][0]).toBe(`${API}/shared/files/p1/download`);
     expectNoSecretsPrinted();
   });
 

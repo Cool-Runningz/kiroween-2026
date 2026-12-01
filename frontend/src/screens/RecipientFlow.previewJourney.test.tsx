@@ -134,7 +134,8 @@ describe("preview parity with the recipient flow (12.11)", () => {
     expect(previewNames).toEqual(realNames);
     expect(previewHeadline).toBe(realHeadline);
     expect(getPreview).toHaveBeenCalledTimes(1);
-    expect(getPublishedView).toHaveBeenCalledTimes(1);
+    // Real flow: arrival plus the access re-check on leaving the sleeve (B-1). Preview does not re-check.
+    expect(getPublishedView).toHaveBeenCalledTimes(2);
   });
 });
 

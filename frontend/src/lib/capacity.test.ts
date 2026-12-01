@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capacityState } from "./capacity";
+import { capacityState, formatUsed } from "./capacity";
 
 describe("capacityState", () => {
   it("is ok below 70%", () => {
@@ -38,5 +38,14 @@ describe("capacityState", () => {
     expect(capacityState(-5).percent).toBe(0);
     expect(capacityState(500).percent).toBe(100);
     expect(capacityState(Number.NaN).percent).toBe(0);
+  });
+  it("formats tiny sizes in bytes and KB, MB with one decimal from 0.1 MB", () => {
+    expect(formatUsed(0)).toBe("0 B");
+    expect(formatUsed(70 / 1048576)).toBe("70 B");
+    expect(formatUsed(12 * 1024 / 1048576)).toBe("12 KB");
+    expect(formatUsed(0.1)).toBe("0.1 MB");
+    expect(formatUsed(12.34)).toBe("12.3 MB");
+    expect(formatUsed(1 / 1048576, true)).toBe("1 byte");
+    expect(capacityState(70 / 1048576).valueText).toBe("70 bytes of 50 megabytes used");
   });
 });

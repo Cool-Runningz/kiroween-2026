@@ -1,4 +1,4 @@
-import { capacityState, TOTAL_MB } from "../lib/capacity";
+import { capacityState, formatUsed, TOTAL_MB } from "../lib/capacity";
 import LiveRegion from "./LiveRegion";
 
 export interface CapacityProps {
@@ -45,7 +45,7 @@ export default function Capacity({ usedMb, totalMb = TOTAL_MB, tone = "light", c
       </div>
       <p className={`mt-1.5 flex justify-between font-mono text-xs uppercase tracking-widest ${text}`}>
         <span>
-          {used.toFixed(1)} / {total} MB
+          {used >= 0.1 ? used.toFixed(1) : formatUsed(used)} / {total} MB
         </span>
         {state.label ? <span>{state.label}</span> : null}
       </p>
