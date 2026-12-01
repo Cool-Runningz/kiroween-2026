@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { PublicFile } from "../api/files";
 import { editName, noteTitle, removeName } from "../lib/accessibleNames";
 import { formatBytes } from "../lib/diskList";
@@ -11,6 +11,10 @@ export interface ItemModalProps {
   /** Wired by the edit and remove flows (task 12.5). Absent means the button does nothing yet. */
   onEdit?: (fileId: string) => void;
   onRemove?: (fileId: string) => void;
+  /** Label of the top-right close button. */
+  closeLabel?: string;
+  /** Extra content under the item, for example a Keep button. */
+  footer?: ReactNode;
 }
 
 const BTN = "min-h-10 px-4 font-mono text-xs uppercase tracking-widest shadow-[3px_3px_0_#e6a92b]";
@@ -19,7 +23,7 @@ const BTN = "min-h-10 px-4 font-mono text-xs uppercase tracking-widest shadow-[3
  * The opened-item modal on the creator desk: a photo with caption, file name and size, a letter in
  * full as plain text, or a link with its label and host. Read only; Edit and Remove are entry points.
  */
-export default function ItemModal({ file, onClose, onEdit, onRemove }: ItemModalProps) {
+export default function ItemModal({ file, onClose, onEdit, onRemove, closeLabel = "Close", footer }: ItemModalProps) {
   const headingId = useId();
   const isPhoto = file.type === "photo";
   const title = isPhoto ? file.fileName ?? "Photo" : file.type === "note" ? noteTitle(file.text) : file.label ?? "Link";
@@ -43,7 +47,7 @@ export default function ItemModal({ file, onClose, onEdit, onRemove }: ItemModal
           </h2>
         </div>
         <button type="button" onClick={onClose} className={`${BTN} shrink-0 bg-ink text-paper`}>
-          Close
+          {closeLabel}
         </button>
       </div>
 
@@ -86,21 +90,26 @@ export default function ItemModal({ file, onClose, onEdit, onRemove }: ItemModal
         </div>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        {file.type !== "photo" ? (
-          <button
-            type="button"
-            aria-label={editName(file.type, title)}
-            onClick={() => onEdit?.(file.fileId)}
-            className={`${BTN} bg-paper-2 text-ink`}
-          >
-            Edit
-          </button>
-        ) : null}
-        <button type="button" aria-label={removeName(file.type, title)} onClick={() => onRemove?.(file.fileId)} className={`${BTN} bg-paper-2 text-ink`}>
-          Remove
-        </button>
-      </div>
+      {onEdit || onRemove || footer ? (
+        <div className="mt-6 flex flex-wrap gap-3">
+          {onEdit && file.type !== "photo" ? (
+            <button
+              type="button"
+              aria-label={editName(file.type, title)}
+              onClick={() => onEdit(file.fileId)}
+              className={`${BTN} bg-paper-2 text-ink`}
+            >
+              Edit
+            </button>
+          ) : null}
+          {onRemove ? (
+            <button type="button" aria-label={removeName(file.type, title)} onClick={() => onRemove(file.fileId)} className={`${BTN} bg-paper-2 text-ink`}>
+              Remove
+            </button>
+          ) : null}
+          {footer}
+        </div>
+      ) : null}
     </ModalShell>
   );
 }

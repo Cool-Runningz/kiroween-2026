@@ -40,7 +40,8 @@ export interface DeskPolaroidProps {
   className?: string;
   style?: CSSProperties;
   onOpen: () => void;
-  onRemove: () => void;
+  /** Optional. With no onRemove the Remove button is not rendered. */
+  onRemove?: () => void;
   /** Called when the preview image fails to load (for example an expired Preview_URL). */
   onPreviewError?: () => void;
 }
@@ -49,7 +50,7 @@ export interface DeskPolaroidProps {
 export function DeskPolaroid({ fileName, previewUrl, rotate = 0, width = 215, className = "", style, onOpen, onRemove, onPreviewError }: DeskPolaroidProps) {
   return (
     <li className={`group relative pt-10 ${className}`} style={{ width, ...style }}>
-      <DeskActions kind="photo" title={fileName} onRemove={onRemove} />
+      {onRemove ? <DeskActions kind="photo" title={fileName} onRemove={onRemove} /> : null}
       <div style={{ transform: `rotate(${clampRotation(rotate)}deg)` }}>
         <button
           type="button"

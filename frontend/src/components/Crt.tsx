@@ -16,6 +16,8 @@ interface CrtProps {
   status?: string;
   /** Accessible name for the screen group. */
   screenLabel?: string;
+  /** False shows an empty drive (no disk in the slot). Default true. */
+  inserted?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -34,6 +36,7 @@ export default function Crt({
   tone = "ready",
   status,
   screenLabel = "Disk reader screen",
+  inserted = true,
   className = "",
   style,
 }: CrtProps) {
@@ -56,7 +59,9 @@ export default function Crt({
         </div>
         <div className="mt-3 flex items-center gap-3" aria-hidden="true">
           <div className="relative h-3 flex-1 rounded-sm bg-black">
-            <span className="absolute -top-1 left-1/2 h-2 w-3/4 -translate-x-1/2 rounded-t-sm" style={{ background: diskColor }} />
+            {inserted ? (
+              <span className="absolute -top-1 left-1/2 h-2 w-3/4 -translate-x-1/2 rounded-t-sm" style={{ background: diskColor }} />
+            ) : null}
           </div>
           <span className={label}>A:</span>
           <span className="h-2 w-2 rounded-full bg-tomato shadow-[0_0_6px_#d8452a]" />

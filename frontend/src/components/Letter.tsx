@@ -12,8 +12,9 @@ export interface LetterProps {
   className?: string;
   style?: CSSProperties;
   onOpen: () => void;
-  onEdit: () => void;
-  onRemove: () => void;
+  /** Optional. With neither onEdit nor onRemove, no action buttons are rendered. */
+  onEdit?: () => void;
+  onRemove?: () => void;
 }
 
 /** A note on lined paper. Render inside a `ul`. Open, Edit and Remove are separate sibling buttons. */
@@ -21,7 +22,7 @@ export default function Letter({ fileName, text, rotate = 0, width = 300, classN
   const title = noteTitle(text);
   return (
     <li className={`group relative pt-10 ${className}`} style={{ width, ...style }}>
-      <DeskActions kind="note" title={title} onEdit={onEdit} onRemove={onRemove} />
+      {onEdit || onRemove ? <DeskActions kind="note" title={title} onEdit={onEdit} onRemove={onRemove} /> : null}
       <div style={{ transform: `rotate(${clampRotation(rotate)}deg)` }}>
         <button
           type="button"

@@ -173,36 +173,36 @@ Rules that apply to every task:
     - Open the dialog from My Disks and return focus on close, copy and turn off with announcements, regenerate confirm and cancel, never-saved disabled switch, `needsNewLink` repair with sharing on and off, `linkReady` false with fake timers.
     - _Requirements: 17.5_
 
-- [ ] 6. Checkpoint - Share dialog milestone, journal and commit
-  - [-] 6.1 Verify and commit step 3
+- [x] 6. Checkpoint - Share dialog milestone, journal and commit
+  - [x] 6.1 Verify and commit step 3
     - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Confirm every new screen has its axe test.
     - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: Share dialog and My Disks status".
     - _Requirements: 17.5, 17.10_
-  - [-] 6.2 Journal the updated expectation
+  - [x] 6.2 Journal the updated expectation
     - Add to the Phase 5 entry in `docs/build-journal.md` the `MyDisks.a11y.test.tsx` expectation change (old assertion, new assertion, why) and any Share dialog deviation from the frame (Copy link button color for AA contrast, 12px labels).
     - _Requirements: 16.3_
 
-- [ ] 7. Data-source seam: presentational layers
-  - [~] 7.1 Record the baseline
+- [x] 7. Data-source seam: presentational layers
+  - [x] 7.1 Record the baseline
     - In `frontend/`, run `npm test` and record the passing test count (386 at the start of Phase 5, plus the tests added in step 3) in `docs/build-journal.md`. Every extraction below must leave this count and every existing expectation unchanged.
     - _Requirements: 16.2, 16.3_
-  - [~] 7.2 Optional props on desk components
+  - [x] 7.2 Optional props on desk components
     - Make `onEdit` and `onRemove` optional on `DeskPolaroid`, `Letter` and `Tag` (no `DeskActions` when both are absent), make `ItemModal` `onEdit` and `onRemove` optional and add `closeLabel` (default "Close") and `footer`, and add an optional `inserted` (default `true`) to `Crt`. Creator call sites keep passing what they pass today.
     - _Requirements: 9.6, 11.1, 16.1, 16.5_
-  - [~] 7.3 Extract `SleeveView`
+  - [x] 7.3 Extract `SleeveView`
     - Create `components/SleeveView.tsx` from the ready branch of `screens/SleeveScreen.tsx` with props for disk, eyebrow, headline, tagline, privacy line, `playSounds`, `onPlaySoundsChange` and `onChoose`. `SleeveScreen` keeps its props, file and markup as a thin wrapper passing the creator copy.
     - _Requirements: 6.4, 6.5, 16.2_
-  - [~] 7.4 Extract `CrtReadingView`
+  - [x] 7.4 Extract `CrtReadingView`
     - Create `components/CrtReadingView.tsx` from `screens/CrtReadingScreen.tsx` with props for disk, counts, state, progress, `extraLines`, `zeroAsItems`, footnote and handlers. `CrtReadingScreen` stays a thin wrapper with today's lines and footnote.
     - _Requirements: 7.1, 7.9, 16.2_
-  - [~] 7.5 Extract `DeskSurface`
+  - [x] 7.5 Extract `DeskSurface`
     - Create `components/DeskSurface.tsx` containing the moved (not rewritten) list of desk objects from `screens/Desk.tsx`, with props `files`, `cols`, `single`, `onOpen`, `onPreviewError`, optional `actions`, `linkExtra` and `leading`. Keep the `ul > li:not([data-upload-row])` structure and the `Open ...` accessible names so existing Desk tests and focus code are unaffected.
     - _Requirements: 8.4, 16.2, 16.5_
-  - [~] 7.6 Confirm and journal
+  - [x] 7.6 Confirm and journal
     - Run `npm run typecheck` and `npm test` in `frontend/`. Confirm the passing count equals the baseline plus nothing removed and that no existing expectation was edited. Record in `docs/build-journal.md` that the seam made no expectation changes, or list any that did and why.
     - _Requirements: 16.2, 16.3_
 
-- [~] 8. Checkpoint - seam milestone and commit
+- [-] 8. Checkpoint - seam milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: extract presentational views".
   - _Requirements: 16.2, 17.10_

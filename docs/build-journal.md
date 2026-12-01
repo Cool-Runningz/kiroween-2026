@@ -4,6 +4,39 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: The data-source seam
+**Covers:** phase-5-sharing tasks 7.1-7.6 (baseline numbers are in "Phase 5: Data-source seam baseline")
+**What was built:**
+- `SleeveView`, `CrtReadingView` and `DeskSurface` in `frontend/src/components/`, each taking its data and copy as props.
+- Optional props on `Polaroid`, `Letter`, `Tag`, `ItemModal` and `Crt` (`onEdit` and `onRemove` optional, `closeLabel`, `footer`, `inserted`), plus an `extra` slot on `Tag`.
+- `SleeveScreen`, `CrtReadingScreen` and `Desk` are now thin wrappers that fetch creator data and pass it down. Together they lost about 220 lines (`git diff --stat`: 8 files, 90 insertions, 312 deletions).
+**Concepts explained:**
+- **Presentational vs container components:** a presentational component draws whatever props it is given. A container decides where the data comes from (the creator's working copy now, the recipient's published view next). Putting the data source behind a props seam means the recipient screens can reuse the same drawing code without copying it.
+- **Refactoring under an unchanged test suite:** the existing tests describe what users see and do. If they still pass with no edited assertions, the move did not change behavior. The tests act as a contract, so editing one to make it pass would defeat the check. `git diff --stat -- 'frontend/src/**/*.test.tsx'` printed nothing, so no test file was modified.
+- **Optional props that default to the old behavior:** `closeLabel` defaults to "Close", `inserted` to `true`, and with no `onEdit`/`onRemove` no `DeskActions` render. Existing callers pass nothing new and get what they got before, so the API grows without breaking them (backward compatible).
+**Decisions:**
+- The empty and single-item states stay in `Desk.tsx`, because they are creator-specific copy and not part of the shared desk.
+- `Tag` gets an `extra` slot because it owns its own `<li>`, so a caller cannot put a sibling inside it from outside.
+**Challenges:**
+- Result after the extractions: `npm test` 49 files, 424 tests passing (same as the baseline), `npm run typecheck` exit 0.
+**Takeaways:**
+- Extract the view first and keep the old screen as a wrapper, so the old tests keep exercising the new code.
+- Add new capabilities as optional props with the old behavior as the default.
+- A refactor is only verified if the tests were not changed along with the code.
+**Who did what:**
+- Kiro implemented. The user approved the plan.
+- Understanding not confirmed.
+- Check yourself: (1) Why would editing a test during a refactor weaken the check? (2) What happens to an existing `<Letter>` call site that passes no new props?
+---
+
+## 2026-11-30 - Phase 5: Data-source seam baseline
+**Covers:** phase-5-sharing task 7.1
+**Baseline (frontend/, before any extraction):**
+- `npm test`: 49 test files, 424 tests passing (386 at the start of Phase 5, plus the tests added since).
+- `npm run typecheck`: clean (exit 0).
+**Rule for steps 7.2 onward:** every existing test stays green with no expectation edits. New components may add tests, so the count can only grow.
+---
+
 ## 2026-11-30 - Phase 5: The Share dialog and My Disks sharing status
 **Covers:** phase-5-sharing tasks 5.1-5.7, 6
 **What was built:**

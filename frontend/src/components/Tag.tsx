@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { openLinkName } from "../lib/accessibleNames";
 import { hostOf, isNavigableUrl } from "../lib/links";
 import DeskActions, { clampRotation } from "./DeskActions";
@@ -11,8 +11,11 @@ export interface TagProps {
   width?: number;
   className?: string;
   style?: CSSProperties;
-  onEdit: () => void;
-  onRemove: () => void;
+  /** Optional. With neither onEdit nor onRemove, no action buttons are rendered. */
+  onEdit?: () => void;
+  onRemove?: () => void;
+  /** Optional extra control (for example "Copy link"), rendered inside the item after the tag. */
+  extra?: ReactNode;
 }
 
 const FACE = "relative block w-full px-4 pb-4 pt-9 text-left text-ink";
@@ -22,7 +25,7 @@ const SHADOW = { filter: "drop-shadow(0 8px 8px rgba(0,0,0,.4))" };
  * A luggage tag. The Open control is a real anchor, rendered only for http(s) URLs, so a
  * bad URL shows the tag without a link. Edit and Remove are sibling buttons.
  */
-export default function Tag({ label, url, rotate = 0, width = 190, className = "", style, onEdit, onRemove }: TagProps) {
+export default function Tag({ label, url, rotate = 0, width = 190, className = "", style, onEdit, onRemove, extra }: TagProps) {
   const navigable = isNavigableUrl(url);
   const host = hostOf(url);
   const face = (
@@ -38,7 +41,7 @@ export default function Tag({ label, url, rotate = 0, width = 190, className = "
   );
   return (
     <li className={`group relative pt-10 ${className}`} style={{ width, ...style }}>
-      <DeskActions kind="link" title={label} onEdit={onEdit} onRemove={onRemove} />
+      {onEdit || onRemove ? <DeskActions kind="link" title={label} onEdit={onEdit} onRemove={onRemove} /> : null}
       <div style={{ transform: `rotate(${clampRotation(rotate)}deg)` }}>
         {navigable ? (
           <a
@@ -55,6 +58,7 @@ export default function Tag({ label, url, rotate = 0, width = 190, className = "
           <div className={FACE} style={SHADOW}>{face}</div>
         )}
       </div>
+      {extra ?? null}
     </li>
   );
 }
