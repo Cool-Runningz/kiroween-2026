@@ -85,12 +85,14 @@ describe("MuteToggle", () => {
 });
 
 describe("startSound (sleeve gesture)", () => {
-  it("creates no context before the gesture, then plays the open cue", () => {
+  it("creates no context before the gesture, then starts the open sound (a recorded clip, not a tone)", () => {
     engine.playOpen();
     expect(contexts).toBe(0);
     expect(oscs.length).toBe(0);
     startSound({ choice: "open", playSounds: true });
     expect(contexts).toBe(1);
+    expect(oscs.length).toBe(0); // the clip loads asynchronously; the synth clunk is playOpenSynth
+    engine.playOpenSynth();
     expect(oscs.length).toBeGreaterThan(0);
   });
 

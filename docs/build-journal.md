@@ -4,6 +4,45 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-12-01 - Phase 6: Motion, sound and favicon (Step 3)
+**Covers:** phase-6-polish-and-launch tasks 5.1-5.6
+**What was built:**
+- A motion audit with `prefers-reduced-motion` emulated, and a sound audit of when an audio context is created. Results are in `docs/phase6-smoke-results.md` (sections 5.1 and 5.2): every screen showed zero running animations under reduced motion, and no audio context existed before "Open it" or "Skip the intro".
+- An original floppy-disk favicon (`frontend/public/favicon.svg`) with one link tag in `frontend/index.html`.
+- Recorded inject and eject sounds wired through the existing sound engine. Details are in the entry "Phase 6, task 5.6", so they are not repeated here.
+- Frontend `typecheck`, `npm test` (568 tests, 63 files) and `build` pass. Nothing under `backend/` changed.
+**Concepts explained:**
+- **Web Audio API and user gestures:** sound is made by an `AudioContext`, a graph of sources (oscillators, decoded clips) that feeds the speakers. Browsers keep a context suspended unless it is created or resumed from a click or key press, so autoplay cannot surprise people. The "Open it" click is that gesture.
+- **Decoding after the click:** the clips are fetched and decoded only after the click. Before it nothing loads and nothing can play, so the page stays silent until the user has agreed to it, and mute is honoured first.
+- **Reduced-motion emulation and `document.getAnimations()`:** the browser tool can pretend the OS setting is on. `getAnimations()` lists every CSS animation or transition currently running. An empty list on each screen proves the motion is off. A control run with motion allowed showed one running animation, which shows the check can detect motion.
+- **Why a favicon 404s:** with no `<link rel="icon">`, browsers ask for `/favicon.ico` on their own. The dev server has no such file, so each page load logged a 404. A link tag to `/favicon.svg` removes the request.
+- **Fades when trimming audio:** cutting a clip mid-wave makes the signal jump, heard as a click. A short fade-in or fade-out (10 ms at the front, 0.2 s at the end) brings the level to zero at the cut.
+**Decisions:**
+- The inject and eject sounds are the user's own Pixabay files. The licence line is as the user quoted it, because the assistant could not fetch the licence page (HTTP 403).
+- The synthesized open tone and reading whirr stay in code but are switched off. `reading-disk.mp3` is 12 s, so it is not wired and is left untracked.
+- The favicon is an original floppy-disk icon, chosen by the user.
+- The eject clip was trimmed from 2.71 s to 1.34 s, cutting the end first, then the front, with backups kept locally.
+**Challenges:**
+- The synthesized reading whirr overlapped the inserted-disc clip. The `playReading` effect on the reading screen mounts right after the click.
+- The first ffmpeg overwrite attempt was blocked, so the trim was done in separate steps.
+- Two existing test expectations changed (the reading screen no longer expects the whirr, and the open-sound test now expects a clip instead of an oscillator).
+**Takeaways:**
+- Prove silence with a log of every audio call, not by ear.
+- Listen to the real result. The overlap was only found by listening.
+**Who did what:**
+- The user supplied the sound files, chose the favicon, listened and approved. Kiro wired, trimmed and verified.
+- Understanding not confirmed (Kiro-implemented work).
+- Check yourself: (1) Why must an `AudioContext` be created from a click? (2) What does an empty `document.getAnimations()` under emulated reduced motion tell you?
+---
+## 2026-12-01 - Phase 6, task 5.6: recorded sounds for inserting and ejecting the disk
+**What happened:** The user supplied sound files and approved two of them. `inserting-disc.mp3` (1.8 s) now plays on "Open it" in place of the synthesized clunk, and `ejecting-disc.mp3` (1.34 s; trimmed from 2.7 s at the user's request in two passes: the end cut with a 0.2 s fade-out, then 0.36 s cut from the front with a 10 ms fade-in, starting 40 ms before the first hit; earlier versions kept locally as `ejecting-disc.original.mp3` and `ejecting-disc.v2.mp3`, not committed) plays when "Eject" is pressed on the recipient Desk. Both play through the existing Web Audio context, so nothing is fetched or played before the click on "Open it" or "Skip the intro", and mute (including muting mid-sound) stops them. A failed load or decode is silent.
+**Not changed:** `reading-disk.mp3` is 12.2 s and the user is trimming it to about 1 to 2 s, so it is not wired and not bundled; the reading whirr stays synthesized. Upload and save sounds stay synthesized.
+**Listening-test follow-up (same day):** the user heard another sound over inserting-disc.mp3. It was the synthesized reading whirr, `playReading()` in `CrtReadingView.tsx`, which fires when the reading screen mounts right after "Open it". `playOpenSynth` is not called anywhere (only `OPEN_SOUND = "synth"` reaches it). "Open the disk" and the desk mount play nothing; "Eject" plays only the eject clip. The whirr effect and its import are now commented out (not deleted) with a note; turn it back on by uncommenting both. Changed expectation: the `RecipientReading` test that expected `playReading` once now expects it not to be called; restore it with the effect. Browser check: after "Open it", one clip start (inserting-disc, 1.78 s) and zero oscillators; "Eject" one clip start (2.71 s before the trims; now 1.34 s). `reading-disk.mp3` is untouched and not wired.
+**Switching back:** set `OPEN_SOUND` to `"synth"` in `frontend/src/lib/soundEngine.ts`. `playOpenSynth` still holds the old tone.
+**Licence:** Pixabay Content License. The assistant could not fetch the licence page (HTTP 403), so the terms are as the user stated them. The user quoted this line: "Use Content without having to attribute the author (although giving credit is always appreciated by our community!)". No README credit was added; an optional credit line can be added if wanted.
+**Changed expectations:** the soundEngine test that played "all four cues" now uses `playOpenSynth`, and the sleeve wiring test expects no oscillator from `playOpen`.
+**Results:** browser checks and test counts are under "5.6 Sound files (inject and eject)" in `docs/phase6-smoke-results.md`. Not heard by the assistant; the user should listen again.
+
 ## 2026-12-01 - Phase 6: Accessibility review (Step 2)
 **Covers:** phase-6-polish-and-launch tasks 3.1-3.9
 **What was built:**

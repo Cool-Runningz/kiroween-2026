@@ -90,36 +90,36 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
     - Make sure the README known limits (task 19.2) and the claim review (task 19.6) say the VoiceOver pass was not run and make no screen-reader testing claim. Nothing to fix in this task unless automation finds a problem, which is handled in 3.6.
     - _Requirements: 3.10, 15.2_
 
-- [-] 4. Checkpoint - Step 2
+- [x] 4. Checkpoint - Step 2
   - Verify typecheck, tests and build in `frontend/` if code changed. Confirm `docs/phase6-smoke-results.md` and the checklist reflect only what was run. Journal the findings and fixes.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: accessibility review".
   - Ensure all tests pass, ask the user if questions arise. Stop for approval before Step 3.
   - _Requirements: 1.6, 1.7, 14.2, 14.4, 14.5_
 
-- [ ] 5. Step 3: Motion, sound and favicon
-  - [ ] 5.1 Motion inventory and reduced-motion check in a real browser
+- [x] 5. Step 3: Motion, sound and favicon
+  - [x] 5.1 Motion inventory and reduced-motion check in a real browser
     - List every animation (sleeve rise, disk slide, boot log and progress sweep, cursor blink, modal fades, hover and press movement, desk action fade) with its reduced-motion path from `index.css`, `CrtReadingView.tsx`, `ModalShell.tsx` and `DeskActions.tsx`. Emulate `prefers-reduced-motion: reduce` and run `document.getAnimations().length` on the Sleeve, CRT reading, Desk, item dialog, Share dialog and Link unavailable screens (expected 0). Record in `docs/phase6-smoke-results.md`. Property 6.
     - _Requirements: 4.1, 4.2, 4.6_
-  - [ ] 5.2 Sound inventory, audio gating and mute persistence
+  - [x] 5.2 Sound inventory, audio gating and mute persistence
     - List the four sounds in `soundEngine.ts` and where each fires. In the browser confirm no audio context runs before the click on "Open it" or "Skip the intro", that the mute choice (`floppygram:muted`) survives a reload and applies before any sound, and that the control stays named "Mute sounds" with `aria-pressed`. Record. Property 7.
     - The audit and any fixes proceed with the existing sounds. Do not add any new animation or sound on your own. Replacement sounds only come through task 5.6.
     - _Requirements: 4.3, 4.4, 4.6, 4.7_
-  - [ ] 5.3 Confirmation gate: favicon artwork (Q10)
+  - [x] 5.3 Confirmation gate: favicon artwork (Q10)
     - Ask the user to choose the favicon: (a) a small original floppy-disk icon as SVG in ink and mustard (recommended); (b) the Kiro ghost from `frontend/src/assets/kiro-ghost.svg` (on brand, but every tab would look like the Kiro Edition). Also confirm the favicon gap is being fixed at all (task 1.3). Wait.
     - _Requirements: 5.2, Open Question 10_
-  - [ ] 5.4 Add the favicon
+  - [x] 5.4 Add the favicon
     - Only after 5.3. Add `frontend/public/favicon.svg` and one `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` line in `frontend/index.html`. No dependency. Check that the console and network panel no longer show a `/favicon.ico` 404 on a page load. End with `npm run typecheck`, `npm test` and `npm run build` in `frontend/`.
     - _Requirements: 5.2_
-  - [ ] 5.5 User listens to the sounds
+  - [x] 5.5 User listens to the sounds
     - The assistant cannot hear. Give the user the list from 5.2 and ask them to step through it on the local stack: comfortable volume, no clipping, no repeats, silence when muted. Record each result as the user reports it, and report any sound that needs a decision. The same check is repeated on production in Step 9.
     - _Requirements: 4.5_
-  - [ ] 5.6 Confirmation gate: user-provided sound files (AWAITING USER FILES, not assumed)
+  - [x] 5.6 Confirmation gate: user-provided sound files (AWAITING USER FILES, not assumed)
     - The user said they may provide different sound effects later ("I can provide those when the time comes"). **No files exist yet and none are assumed.** Do nothing in this task until the user supplies files. If the user never does, leave it open and record "existing sounds kept" in the journal.
     - When files arrive, first tell the user in plain words what will change (which of the four sounds in `soundEngine.ts` are replaced, which files are added under the frontend assets, and that no dependency is added). Then check each file and report: format the browser plays, file size, duration, that it plays only after "Open it" or "Skip the intro" (no autoplay before the click), that it respects the persistent mute toggle (`floppygram:muted`) and the reduced-motion and mute rules, and any licence note the user supplies (record it in the journal, not guessed).
     - Ask for approval before adding any file to the repository. Only then add the files and wire them in, with the soundEngine tests updated. End with `npm run typecheck`, `npm test` and `npm run build` in `frontend/`, and ask the user to listen again.
     - _Requirements: 1.1, 4.3, 4.4, 4.5, 4.6, 4.7_
 
-- [ ] 6. Checkpoint - Step 3
+- [-] 6. Checkpoint - Step 3
   - Verify typecheck, tests and build in `frontend/`. Confirm Properties 6 and 7 results are recorded and the console is clean. Journal the findings.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: motion and sound audit, favicon".
   - Ensure all tests pass, ask the user if questions arise. Stop for approval before Step 4.

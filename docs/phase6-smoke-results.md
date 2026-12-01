@@ -161,3 +161,107 @@ Deferred minor notes (not fixed; each needs markup or layout work beyond a trivi
 - Add-letter textarea is taller than the 360 px dialog at 200% root font. The dialog scrolls and the textarea is reachable.
 - Recipient Desk CRT title is cut short at 200% root font ("A:\ZOOM TEST DISK WI"). The full name is in the heading.
 - Share dialog Close "x" scrolls away at 200% root font. Esc still closes it.
+
+## 5.1 Motion and reduced motion
+Run with the chrome-devtools MCP against the running Vite dev server (:5173) and the local stack (API :3000), in an isolated context at 1100 x 800, with `prefers-reduced-motion: reduce` emulated. A throwaway local disk (one letter, one link) was created through the API, saved and shared, then deleted; its storage was cleared and the page closed. No tokens, share links, signed URLs or note text are recorded here. No code changed.
+
+### Inventory (every motion found, with its reduced-motion path)
+| Motion | Where | Reduced-motion path |
+|---|---|---|
+| Sleeve rise (`.rise`) | `Sleeve.tsx` | Class omitted when `reduced`; `index.css` also sets `animation: none` |
+| Disk slide (`.rise` on the floppy above the CRT) | `CrtReadingView.tsx` (only while reading, `motion && !ready`) | Not rendered under reduce; ready state shown at once |
+| Boot log timing and progress sweep (`transition-[width] duration-500`) | `CrtReadingView.tsx`, `RecipientReading.tsx`, `CrtReadingScreen.tsx` | `motion ? ... : ""`; lines and 100% bar shown at once |
+| Cursor blink (`.blink`) | `CrtReadingView.tsx`, `Landing.tsx`, `LinkUnavailable.tsx` | Span omitted when `reduced`; `.blink { animation: none }` in `index.css` |
+| Modal fade (`transition-opacity duration-150`) | `ModalShell.tsx` | Empty when `reduced` |
+| Desk action fade-in | `DeskActions.tsx` (`motion-safe:transition-opacity`) | Not applied under reduce |
+| Hover lift and press shift | `motion-safe:` classes in `Btn`, `DialogBtn`, `Polaroid`, `Letter`, `Tag`, `DeskBar`, `DeleteDialog`, `LeaveDialog`, `SleeveView`, `MyDisks` | Not applied under reduce |
+| Global backstop | `index.css` `@media (prefers-reduced-motion: reduce)` | `transition-duration`, `animation-duration` and delays forced to 0s, `scroll-behavior: auto` |
+Search of `frontend/src` found no `animate-`, `motion-reduce:`, `.animate(` or smooth-scroll use. `Landing.tsx` calls `scrollIntoView` without `behavior: smooth`, so it is instant. No eject animation exists. No motion lacks a reduced-motion path.
+
+### Results (`document.getAnimations().length`, expected 0)
+| Screen | Result |
+|---|---|
+| Link unavailable (`/d` with no link) | 0, **Pass** |
+| Sleeve (recipient) | 0; no `.rise` or `.blink` element; 0 elements with a non-zero transition or animation duration, **Pass** |
+| CRT reading (recipient, sampled every 25 ms and on each DOM change after "Open it") | max 0 over 242 samples; the screen was already in its ready state when first sampled, as intended; progress bar `transition-duration` 0s, **Pass** |
+| Desk (recipient) | 0; 0 non-zero durations, **Pass** |
+| Item dialog (opened letter, sampled every 10 ms while opening) | max 0, 0 afterwards, backdrop opacity 1 at once, **Pass** |
+| Share dialog (My Disks) | 0; 0 non-zero durations, **Pass** |
+| Creator desk (extra) | 0, **Pass** |
+| Control, motion allowed (`no-preference`) on the recipient Sleeve | 1 running animation (the rise), so the check does detect motion, **Pass** |
+
+Not run: hover and press movement under a real pointer (the MCP has no hover action). It is covered by the 0s computed durations above, by the `motion-safe:` classes (not generated under reduce) and by `reducedMotion.test.tsx`.
+Note: one 404 resource request appeared in the console on the recipient page, source not identified (probably the missing favicon, which is task 5.3).
+
+## 5.2 Sound
+Run with the chrome-devtools MCP against the running Vite dev server (:5173) and the local stack (API :3000; ports 8000, 9000, 9001, 3000, 5173 were already up and reused, nothing started), in an isolated context. A throwaway local disk (one note, saved, shared) was created through the API from the page, then deleted through the API (200; the share link then returned 404), session and local storage cleared, page closed. No tokens, share links, signed URLs or note text are recorded. No code changed; no defect found.
+
+### Sound inventory (`frontend/src/lib/soundEngine.ts`, Web Audio oscillators, no audio files)
+Durations are the longest tone end in the code (start offset plus length).
+| Name | Where it fires | Rough duration | Notes |
+|---|---|---|---|
+| `playOpen`: since 5.6 plays the recorded `inserting-disc.mp3` (1.8 s); was a synthesized soft low clunk (triangle 140 to 60 Hz plus a square 900 Hz blip), still in the code as `playOpenSynth` | `startSound.ts`, in the sleeve click handler, only for "Open it" (not "Skip the intro"). Used by `SleeveScreen` (creator, preview) and `RecipientSleeve` | 1.8 s (was about 0.15 s) | Source switch: `OPEN_SOUND` in `soundEngine.ts` |
+| `playEject` (new in 5.6): recorded `ejecting-disc.mp3` | `RecipientDesk.tsx`, "Eject" click, before returning to the sleeve | 2.7 s | Recipient desk only |
+| `playReading` (still synthesized; `reading-disk.mp3` is not wired yet) (drive whirr: sawtooth 90 to 150 Hz, plus three square ticks) | `CrtReadingView.tsx`, a `useEffect` on mount of the CRT reading screen | about 0.5 s | Dev StrictMode runs the effect twice, so 10 oscillators were seen at the "Open it" click (2 + 4 + 4); production plays it once |
+| `playUploadComplete` (two rising sine notes, 660 then 880 Hz) | `uploadController.ts`, after a photo upload settles as committed | about 0.21 s | Creator only |
+| `playSaveSuccess` (three sine notes, 523, 659, 784 Hz) | `useSaveDisk.ts`, after a successful Save | about 0.34 s | Creator only |
+
+Gating in code: `init()` creates the `AudioContext` and is called only from `startSound` (sleeve gesture). `play()` returns at once if muted or if there is no context. `setMuted(true)` stops any playing oscillators. The stored value is read once at module load (`muted = readStoredMuted()`), and the store reads it again for `muted` initial state.
+
+### Results
+| Check | Method | Result |
+|---|---|---|
+| No audio context before the gesture | `navigate_page` `initScript` (runs before page scripts) wraps `window.AudioContext` to log every construction, `createOscillator` and `resume`. After load on the recipient sleeve the log was empty. Also empty on the creator edit page (Look and Fill steps), including after toggling Mute and after pressing Save disk (Save sound is silent with no context) | **Pass** |
+| Context created only by "Open it" | Click "Open it" (real click): log shows `click`, then one `new AudioContext` (state running), then oscillators for the clunk and reading whirr | **Pass** |
+| Context created only by "Skip the intro" | Fresh reload, empty log, Skip click: exactly one `new AudioContext`, no oscillators (Skip plays no cue) | **Pass** |
+| Mute survives reload and applies before any sound | Muted on the reading screen (`floppygram:muted` = "true"), reloaded. At load the "Play sounds" checkbox was unchecked and `floppygram:muted` was still "true" before any script ran. After "Open it": a context is created (needed for later unmute) but zero oscillators were created, so nothing played. Mute button still pressed | **Pass** |
+| Unmute persists | Toggled back: `aria-pressed` false, storage "false"; after reload the checkbox was checked | **Pass** |
+| Control name and `aria-pressed` | Name "Mute sounds" (the leading note or check glyph is `aria-hidden`; no `aria-label`) with `aria-pressed` toggling false, true, false and storage matching, on: CRT reading screen, recipient desk, creator Fill step | **Pass** |
+| Creator Desk (Fill step) | Same control present once, toggles correctly | **Pass** |
+| Creator preview sleeve | Same `SleeveScreen` code path as above; not driven separately | Not run |
+| Audible output | Not heard; verified by instrumentation only (oscillator creation), not by listening | Not run |
+
+### Console 404 on the recipient page
+The one 404 resource is `/favicon.ico` (Resource Timing entry `/favicon.ico` with `responseStatus` 404, logged on the "Open it" click). Identified only; not fixed (task 5.3/5.4).
+
+## 5.4 Favicon
+Original floppy-disk icon (option a), no Kiro ghost, no text, no external references, no scripts. `frontend/public/favicon.svg` (32 x 32 viewBox, 355 bytes): ink `#2b2118` body with a clipped corner, mustard `#e6a92b` shutter with an ink slot, paper `#f6ecd9` label with a mustard line. One line added to `frontend/index.html`: `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`. No dependency.
+| Check | Result |
+|---|---|
+| Landing page load on the Vite dev server (:5173, reused; ports 8000, 9000, 9001, 3000 and 5173 were already up, nothing started), isolated browser context | `GET /favicon.svg` 200. No `/favicon.ico` request at all, so no 404. Console: only the Vite debug lines and the React DevTools info line, no errors or warnings. **Pass** |
+| Legibility | The same SVG rendered as images at 16, 32 and 64 px in a page screenshot: the shutter, slot and label stay distinct at 16 px. **Pass** (screenshot viewed, not saved to the repo) |
+| Vite serves `public/` | Yes |
+| `npm run typecheck` | Pass |
+| `npm test` | 62 files, 562 tests passed |
+| `npm run build` | Built; `dist/favicon.svg` present (355 bytes) and `dist/index.html` contains the icon link |
+Only the landing page was loaded; the recipient page 404 seen in 5.2 comes from the same missing default request, which is now not made (the link is in the shared `index.html`). The temporary test images added to the page by script were not persisted. Page closed. No tokens or share links recorded.
+## 5.6 Sound files (inject and eject)
+Approved scope: `inserting-disc.mp3` replaces the synthesized open tone on "Open it"; `ejecting-disc.mp3` plays on the recipient Desk "Eject". `reading-disk.mp3` (12.2 s, being trimmed by the user) is not wired and not bundled. Upload and save sounds stay synthesized. No new dependency or animation.
+### Files
+| File | Size | Duration | Format |
+|---|---|---|---|
+| `frontend/src/assets/sounds/inserting-disc.mp3` | 35,520 bytes | 1.78 s decoded (1.8 s) | MP3, plays in the browser (decoded by Web Audio) |
+| `frontend/src/assets/sounds/ejecting-disc.mp3` | 28,364 bytes | 1.34 s decoded (trimmed from 2.71 s / 54,240 bytes; original kept as `ejecting-disc.original.mp3`, 1.70 s version as `ejecting-disc.v2.mp3`; both local only) | MP3, plays in the browser |
+Build: both appear in `dist/assets` with hashed names (35.52 kB and 54.24 kB, about 90 kB together). `reading-disk.mp3` is absent from `dist` because nothing imports it. The JS bundle is `index-DSFZNZ3R.js`, 374.86 kB (114.73 kB gzip); the engine change adds roughly 1 kB of code and the files are separate assets, not inlined.
+### How it plays
+Vite imports give the file URLs. `soundEngine.ts` `playClip` fetches and decodes the file with the existing `AudioContext` and plays an `AudioBufferSourceNode`. It returns at once if muted or if `init()` has not created the context, so nothing is fetched, decoded or played before the click on "Open it" or "Skip the intro". The decoded buffer is cached after first use. Any fetch or decode error is swallowed. Muting calls `stopAll`, which stops playing clips and cancels clips still loading. `RecipientFlow` unmount calls `stopSounds()`. The Desk's unmount does not stop sound, so the eject clip finishes after the sleeve appears.
+### Browser checks (chrome-devtools MCP, Vite :5173 and local API :3000 reused, nothing started, isolated context)
+Instrumentation (`initScript`) wrapped `AudioContext` (constructor, `decodeAudioData`, `createBufferSource().start/stop`, `createOscillator`), `Audio` and `fetch` for `.mp3`. Throwaway disk with one note, saved and shared through the API, deleted afterward (200; the share link then returned 404). Storage cleared, page closed. No tokens or links recorded.
+| Check | Result |
+|---|---|
+| Nothing before the click | On the sleeve after load the log was empty: no `AudioContext`, no `Audio`, no mp3 fetch. **Pass** |
+| "Open it" plays the inject sound once | One `new AudioContext`, one `fetch inserting-disc.mp3`, one `decode`, one clip start (duration 1.78 s). The 8 oscillators are the reading whirr (dev StrictMode doubles it); there is no open clunk. **Pass** |
+| "Eject" plays the eject sound once | One fetch, one decode, one clip start (2.71 s before the trim; now 1.34 s), no stop logged, so it ran to the end after the sleeve ("Test sent you something.") was showing. **Pass** |
+| Muted: no playback | With "Play sounds" cleared (`floppygram:muted` "true"), Open it, Open the disk and Eject produced an empty log (no fetch, no clip). **Pass** |
+| Muting during playback stops it | Clicked "Mute sounds" 0.5 s into the inject clip: log shows `clip start`, then `clip stop`; `aria-pressed` true, storage "true". **Pass** |
+| Files served with a 200 and an audio type | Dev server: `curl -I` on `inserting-disc.mp3` returned 200, `Content-Type: audio/mpeg`, `Content-Length` 35520; the in-page fetch had a 200 and 35,520 encoded bytes. The Resource Timing entries for both mp3 URLs with initiator `script` are Vite's JS modules (the URL export), not audio. **Pass** (dev). The Vercel content type for the built files is not checked (task 9). |
+### Follow-up: whirr disabled for a listening test
+The overlap was the synthesized `playReading()` whirr, which fired in `CrtReadingView.tsx` when the reading screen appeared. The effect and import are commented out there (to re-enable: uncomment both). `playOpenSynth` is not called (`OPEN_SOUND` is "file"); "Open the disk" and the desk mount play nothing. Re-check on the local stack with a throwaway disk (deleted afterward; the share link then returned 404): after "Open it" the log held one `AudioContext`, one `inserting-disc.mp3` fetch, one clip start (1.78 s) and **zero oscillators**; "Eject" added one `ejecting-disc.mp3` fetch and one clip start (2.71 s before the trim; now 1.34 s), nothing else. Test change: `RecipientReading.test.tsx` now expects `playReading` not to be called. Mute and init gating unchanged. Upload and save sounds unchanged.
+Not run: audible output (the assistant cannot hear; the user listens, as in 5.5), the creator preview sleeve path (same `startSound` code), and the built output served by a real host.
+### Tests
+New `soundClips.test.ts` (6 tests: nothing before init, plays once after init, silent when muted and mute stops a clip, mute or unmount before decode finishes, silent on fetch and decode failure, source switch still exported). `soundEngine.test.ts` "plays all four cues" now calls `playOpenSynth` (changed expectation: `playOpen` is a clip, not an oscillator tone). `soundWiring.test.tsx` start test now expects no oscillators from `playOpen` and checks `playOpenSynth` separately.
+| Command | Result |
+|---|---|
+| `npm run typecheck` | passed |
+| `npm test` | 63 files, 568 tests passed |
+| `npm run build` | passed |

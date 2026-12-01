@@ -6,7 +6,7 @@ import Floppy from "./Floppy";
 import MuteToggle from "./MuteToggle";
 import Screen, { ScreenHeading } from "./Screen";
 import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
-import { playReading } from "../lib/soundEngine";
+// import { playReading } from "../lib/soundEngine"; // disabled with the whirr effect below (task 5.6 listening test)
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 export interface CrtCounts {
@@ -78,10 +78,12 @@ export default function CrtReadingView({
     if (failed) actionsRef.current?.querySelector<HTMLElement>("button")?.focus();
   }, [failed]);
 
-  // The drive whirr plays once when the reading screen appears (silent unless "Open it" started the engine).
-  useEffect(() => {
-    playReading();
-  }, []);
+  // TEMPORARILY DISABLED for the user's listening test (task 5.6): the synthesized drive whirr overlapped
+  // inserting-disc.mp3 after "Open it". reading-disk.mp3 (being trimmed by the user) will replace it.
+  // To turn it back on: uncomment this effect and the `playReading` import above.
+  // useEffect(() => {
+  //   playReading();
+  // }, []);
 
   const lines = ["FLOPPYGRAM BIOS 1.44  ·  DRIVE A: OK", readingLine, ...extraLines];
   if (ready && counts) lines.push(countsLine(counts, zeroAsItems));

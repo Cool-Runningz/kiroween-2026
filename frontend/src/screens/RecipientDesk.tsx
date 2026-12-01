@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PublishedView } from "../api/shared";
 import Crt from "../components/Crt";
+import { playEject } from "../lib/soundEngine";
 import DeskSurface, { type DeskFile } from "../components/DeskSurface";
 import Floppy from "../components/Floppy";
 import ItemModal from "../components/ItemModal";
@@ -135,7 +136,10 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
           {from ? <p className="mt-4 font-hand text-3xl leading-7 text-paper">From {from}.</p> : null}
           <button
             type="button"
-            onClick={onEject}
+            onClick={() => {
+              playEject();
+              onEject();
+            }}
             className="mt-4 min-h-8 px-2 font-mono text-xs uppercase tracking-widest text-paper underline underline-offset-4"
           >
             Eject

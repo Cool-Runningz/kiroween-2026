@@ -90,9 +90,11 @@ describe("RecipientReading", () => {
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
   });
 
-  it("plays the reading sound call once on arrival (silence is the engine's job before init or when muted)", () => {
+  // Changed in task 5.6: the synthesized whirr is temporarily disabled for the user's listening test, so
+  // the reading screen plays nothing on arrival. Restore the old expectation (called once) with the effect.
+  it("plays no synthesized whirr on arrival (temporarily disabled; reading-disk.mp3 will replace it)", () => {
     render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
-    expect(playReading).toHaveBeenCalledTimes(1);
+    expect(playReading).not.toHaveBeenCalled();
   });
 
   it("never logs or fetches anything", async () => {

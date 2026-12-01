@@ -56,11 +56,11 @@ describe("soundEngine", () => {
     expect(ctxCount).toBe(0);
   });
 
-  it("creates the context once on init and plays all four cues", () => {
+  it("creates the context once on init and plays all four synthesized cues", () => {
     engine.init();
     engine.init();
     expect(ctxCount).toBe(1);
-    for (const f of [engine.playOpen, engine.playReading, engine.playUploadComplete, engine.playSaveSuccess]) {
+    for (const f of [engine.playOpenSynth, engine.playReading, engine.playUploadComplete, engine.playSaveSuccess]) {
       const before = created.length;
       f();
       expect(created.length).toBeGreaterThan(before);

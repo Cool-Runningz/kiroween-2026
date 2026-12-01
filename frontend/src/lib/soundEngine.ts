@@ -1,8 +1,18 @@
 /**
- * Sound engine: four short cues synthesized with the Web Audio API.
- * No audio files, no network, no dependency. Every public function is safe to
- * call anywhere: failures are swallowed and never reach UI code.
+ * Sound engine: short cues synthesized with the Web Audio API, plus two recorded clips
+ * (disk inserted, disk ejected) that play through the same AudioContext.
+ * No dependency. Every public function is safe to call anywhere: failures are swallowed
+ * and never reach UI code.
  */
+
+import insertingDiscUrl from "../assets/sounds/inserting-disc.mp3";
+import ejectingDiscUrl from "../assets/sounds/ejecting-disc.mp3";
+
+/**
+ * Which sound "Open it" plays. One-line switch: set to "synth" to go back to the
+ * original synthesized clunk (`playOpenSynth`), or leave "file" for inserting-disc.mp3.
+ */
+export const OPEN_SOUND: "file" | "synth" = "file";
 
 export const MUTE_STORAGE_KEY = "floppygram:muted";
 
@@ -11,6 +21,10 @@ type Ctx = AudioContext;
 let ctx: Ctx | null = null;
 let muted = readStoredMuted();
 const active = new Set<OscillatorNode>();
+const activeClips = new Set<AudioBufferSourceNode>();
+const clipCache = new Map<string, Promise<AudioBuffer | null>>();
+/** Bumped by stopAll so a clip that finishes decoding after a stop never starts. */
+let epoch = 0;
 
 /** The persisted Mute_Preference. A harmless boolean; false when unreadable. */
 export function readStoredMuted(): boolean {
@@ -52,6 +66,15 @@ export function init(): void {
 }
 
 function stopAll(): void {
+  epoch += 1;
+  for (const src of activeClips) {
+    try {
+      src.stop();
+    } catch {
+      /* already stopped */
+    }
+  }
+  activeClips.clear();
   for (const osc of active) {
     try {
       osc.stop();
@@ -103,8 +126,62 @@ function play(tones: Tone[]): void {
   }
 }
 
-/** Disk opened: a soft low clunk. */
+/** Stops every sound that is playing or still loading (used when the recipient flow unmounts). */
+export function stopSounds(): void {
+  stopAll();
+}
+
+/**
+ * Plays a recorded clip. Needs the context that init() creates after the user's click, so
+ * nothing is fetched or played before it. Fails silently on any load or decode error.
+ */
+function playClip(url: string): void {
+  try {
+    if (muted || !ctx) return;
+    const c = ctx;
+    const myEpoch = epoch;
+    let buffer = clipCache.get(url);
+    if (!buffer) {
+      buffer = fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("load"))))
+        .then((bytes) => c.decodeAudioData(bytes))
+        .catch(() => {
+          clipCache.delete(url);
+          return null;
+        });
+      clipCache.set(url, buffer);
+    }
+    void buffer.then((buf) => {
+      try {
+        if (!buf || muted || ctx !== c || epoch !== myEpoch) return;
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(c.destination);
+        activeClips.add(src);
+        src.onended = () => activeClips.delete(src);
+        src.start();
+      } catch {
+        /* silent by design */
+      }
+    });
+  } catch {
+    /* silent by design */
+  }
+}
+
+/** Disk opened: the recorded insert sound, or the synthesized clunk (see OPEN_SOUND). */
 export function playOpen(): void {
+  if (OPEN_SOUND === "file") playClip(insertingDiscUrl);
+  else playOpenSynth();
+}
+
+/** Disk ejected from the desk: the recorded eject sound. */
+export function playEject(): void {
+  playClip(ejectingDiscUrl);
+}
+
+/** The original synthesized open tone: a soft low clunk. Kept so OPEN_SOUND can switch back. */
+export function playOpenSynth(): void {
   play([
     { at: 0, dur: 0.12, freq: 140, freqEnd: 60, type: "triangle", gain: 0.15 },
     { at: 0.09, dur: 0.06, freq: 900, type: "square", gain: 0.03 },
@@ -141,6 +218,7 @@ export function playSaveSuccess(): void {
 /** Test hook: forget the context and reload the stored preference. */
 export function resetForTests(): void {
   stopAll();
+  clipCache.clear();
   ctx = null;
   muted = readStoredMuted();
 }

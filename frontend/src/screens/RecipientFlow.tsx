@@ -3,6 +3,7 @@ import LiveRegion from "../components/LiveRegion";
 import PreviewBanner, { BACK_BUTTON_CLASS, backToEditing } from "../components/PreviewBanner";
 import Screen from "../components/Screen";
 import { NETWORK_ERROR, messageFor } from "../lib/errorMessages";
+import { stopSounds } from "../lib/soundEngine";
 import { readSharingFragment, type FragmentResult } from "../lib/sharingToken";
 import { screenTitles } from "../router/routes";
 import { useRecipientStore, type RecipientSource } from "../store/recipientStore";
@@ -95,7 +96,10 @@ export default function RecipientFlow({ preview }: { preview?: PreviewSource } =
   useEffect(() => {
     if (preview) useRecipientStore.getState().start(preview);
     else if (fragment.kind === "token") useRecipientStore.getState().start({ kind: "shared", token: fragment.token });
-    return () => useRecipientStore.getState().reset();
+    return () => {
+      stopSounds();
+      useRecipientStore.getState().reset();
+    };
     // `preview` is created once per mount by PreviewFlow.
   }, [fragment]);
 
