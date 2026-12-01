@@ -298,7 +298,7 @@ Rules that apply to every task:
     - Run `npm run typecheck`, `npm test` and `npm run build` in both `backend/` and `frontend/`. Confirm via `git status` that the only `backend/template.yaml` change is the `ShareTokenSecret` parameter and its environment line, and that nothing outside this plan changed. Run `phase5-journey.sh` again if the stack is up.
     - _Requirements: 16.3, 17.10_
 
-- [-] 14. Final checkpoint - full verification and commit
+- [x] 14. Final checkpoint - full verification and commit
   - Ensure all tests pass, ask the user if questions arise. Ask the user to run the manual checklist in `docs/a11y-manual-checklist.md` in a browser with VoiceOver and report results.
   - Commit: run `git status` and `git diff --staged`, stage files by name only (including `docs/a11y-manual-checklist.md` and `docs/build-journal.md`), and check nothing sensitive is staged. Commit with a message such as "Phase 5: smoke check, checklist and journal".
   - _Requirements: 17.9, 17.10_
