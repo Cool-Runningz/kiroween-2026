@@ -130,3 +130,11 @@ This local stack is the last rung that still runs the real app. Screenshots only
 5. Screenshots.
 
 Whichever rung is used, the submission says so.
+
+### Cutoff rule (task 9.1, Decision 1C)
+Proposed by the assistant under the user's delegation, changeable at any time. All times Eastern (ET), assuming the user is on Eastern time. The Kiroween 2026 submission period ends Friday 2026-12-04 at 2:00 pm Pacific (5:00 pm ET).
+- D1, first successful deploy by Wed 2026-12-02 11:00 pm ET. If missed, AWS deployment stops. This local stack plus a recording is the submission path.
+- D2, real-AWS verification finished by Thu 2026-12-03 3:00 pm ET. If missed, submit what is verified and say so honestly.
+- D3, demo recording frozen by Thu 2026-12-03 9:00 pm ET. Hard freeze. Nothing changes after it except a blocker.
+- Submission target: Fri 2026-12-04 by 12:00 pm ET, five hours before the deadline.
+This local demo is prepared in parallel, so the fallback is ready if a date is missed.

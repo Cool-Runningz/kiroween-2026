@@ -6,7 +6,7 @@ inclusion: always
 
 ## Tech Stack
 
-**Frontend:** React + TypeScript (strict) + Vite, hosted on Vercel
+**Frontend:** React + TypeScript (strict) + Vite, hosted on AWS Amplify Hosting (Gen 3; Vercel is the documented fallback)
 **Backend:** AWS SAM — API Gateway (REST) + Lambda (single function, internal modules) + DynamoDB + S3 (private bucket)
 
 ## Frontend Libraries

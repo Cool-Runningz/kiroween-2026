@@ -17,7 +17,7 @@ In scope:
 - (b) the accessibility review: the manual VoiceOver checklist, the browser contrast pass, zoom and focus checks, and fixes for what they find;
 - (c) motion and sound polish;
 - (d) the security review;
-- (e) production configuration and the first deployment (SAM backend, Vercel frontend);
+- (e) production configuration and the first deployment (SAM backend, AWS Amplify Hosting frontend; Vercel is the documented fallback) *[Change approved by the user 2026-12-01]*;
 - (f) checks against real AWS for things only checked locally;
 - (g) teardown and cost guardrails;
 - (h) final smoke testing and demo preparation.
@@ -39,14 +39,14 @@ Several parts need things only the user can do: create or confirm an AWS account
 - **Frontend**: The React, TypeScript and Vite application in `frontend/`.
 - **Backend**: The API Gateway, one Lambda, DynamoDB and a private S3 bucket defined in `backend/template.yaml`.
 - **Local_Stack**: DynamoDB Local (port 8000, started with `-sharedDb -inMemory`), MinIO (9000 and 9001), SAM Local (3000) and the Vite dev server (5173), as described in `README.md`.
-- **Deployed_Stack**: The CloudFormation stack named `floppygram` created by `sam deploy`, plus the Vercel deployment of the Frontend.
+- **Deployed_Stack**: The CloudFormation stack named `floppygram` created by `sam deploy`, plus the AWS Amplify Hosting deployment of the Frontend (Vercel only if the documented fallback is used). *[Change approved by the user 2026-12-01: the Frontend is hosted on AWS Amplify Hosting Gen 3; Vercel is kept as the documented fallback.]*
 - **Baseline_Check**: `npm run typecheck`, `npm test` and `npm run build` in `backend/` and `frontend/`.
 - **Manual_Checklist**: `docs/a11y-manual-checklist.md`, including the Phase 4 sections (0 to 4) and the Phase 5 sections (5.0 to 5.9).
 - **VoiceOver_Pass**: A run of the Manual_Checklist by the user with VoiceOver in Safari and Chrome.
 - **Contrast_Pass**: A check in a real browser (axe or DevTools) of color contrast on every screen, because jsdom axe tests cannot judge contrast.
 - **Carried_Gap**: An item that Phase 5 recorded as not done, listed in "Known gaps and deferrals" in `.kiro/specs/phase-5-sharing/tasks.md` (Open Decision 5).
 - **Production_Origin**: The one `https` address of the deployed Frontend that the Backend allows in CORS.
-- **Preview_Origin**: A temporary Vercel address for a branch or pull request deployment, which differs from the Production_Origin.
+- **Preview_Origin**: A temporary Amplify address for the `preview` environment, a branch or a pull request deployment (a Vercel address if the fallback is used), which differs from the Production_Origin.
 - **ShareTokenSecret**: The `NoEcho` template parameter whose value is the server secret from which Sharing_Tokens are derived (Phase 5).
 - **Real_AWS_Check**: A check against the Deployed_Stack that exists because the Local_Stack cannot prove the behavior (Requirement 10).
 - **Demo_Disk**: A prepared saved disk, with a photo, a letter and a link, used to demonstrate the product.
@@ -146,7 +146,7 @@ Several parts need things only the user can do: create or confirm an AWS account
 7. THE assistant SHALL confirm the S3 bucket has Block Public Access fully enabled and no public policy, on the Deployed_Stack.
 8. IF the review finds an issue that needs a Backend or template change, THEN THE assistant SHALL explain it in plain words and ask before changing anything.
 9. THE assistant SHALL write the review's results (what was checked, what was found, what was fixed and what is accepted) into `docs/build-journal.md` without any secret values.
-10. THE Frontend SHALL be served with the referrer policy `no-referrer` on the Deployed_Stack, as a response header and as the existing `<meta name="referrer">` tag in `frontend/index.html`.
+10. THE Frontend SHALL be served with the referrer policy `no-referrer` on the Deployed_Stack through the existing `<meta name="referrer">` tag in `frontend/index.html`. *[Change approved by the user 2026-12-01: the HTTP `Referrer-Policy: no-referrer` response header is no longer required. AWS Amplify Hosting Gen 3 cannot set response headers on a plain static site. The meta tag stays, and the secret part of a Share_Link is in the URL fragment (`#s=`), which browsers never send in a `Referer` header. The assistant judged the remaining risk low and the user approved the change. The earlier wording was: "as a response header and as the existing meta tag".]*
 
 ### Requirement 7: Production configuration
 
@@ -194,11 +194,11 @@ Several parts need things only the user can do: create or confirm an AWS account
 
 1. WHEN the user is ready to deploy, THE assistant SHALL give the user the exact `sam build` and `sam deploy` commands for `backend/`, SHALL explain what each does, and SHALL leave the long-running or credential-using commands to the user (Open Decision 2).
 2. WHEN the deploy completes, THE assistant SHALL read the `ApiUrl` stack output with the user and use it as `VITE_API_BASE_URL` for the production Frontend build.
-3. THE Deployed_Stack SHALL host the Frontend on Vercel as a static Vite build, WHERE the user approves Vercel (Open Decision 2).
-4. THE Frontend deployment SHALL serve `index.html` for every client route, so that a fresh visit or a reload on any of `/`, `/disks`, `/disks/new`, `/disks/<id>`, `/disks/<id>/edit`, `/disks/<id>/preview` and `/d` loads the app and not a 404 (the Vercel rewrite).
-5. THE Frontend deployment SHALL send the `Referrer-Policy: no-referrer` header on every response.
+3. THE Deployed_Stack SHALL host the Frontend on AWS Amplify Hosting (Gen 3) as a static Vite build (`frontend/amplify.jsonc`), and Vercel SHALL remain the documented fallback if the Amplify path does not work (Open Decision 2). *[Change approved by the user 2026-12-01. The earlier wording was: "host the Frontend on Vercel as a static Vite build, WHERE the user approves Vercel".]*
+4. THE Frontend deployment SHALL serve `index.html` for every client route, so that a fresh visit or a reload on any of `/`, `/disks`, `/disks/new`, `/disks/<id>`, `/disks/<id>/edit`, `/disks/<id>/preview` and `/d` loads the app and not a 404 (the Amplify `spa_fallback` setting in `frontend/amplify.jsonc`; the Vercel rewrite if the fallback is used). *[Change approved by the user 2026-12-01.]*
+5. ~~THE Frontend deployment SHALL send the `Referrer-Policy: no-referrer` header on every response.~~ *[Change approved by the user 2026-12-01: this criterion is dropped. Amplify Gen 3 cannot set response headers on a plain static site. The `<meta name="referrer" content="no-referrer">` tag in `frontend/index.html` stays (Requirement 6.10), and the Sharing_Token lives in the URL fragment, which browsers do not send in `Referer`. If the Vercel fallback is used, the header MAY be added back in `vercel.json` without a new approval.]*
 6. WHEN a fresh visit to `/d#s=<token>` loads on the Deployed_Stack, THE Frontend SHALL keep the fragment in the address bar and SHALL send the Sharing_Token only in the `Authorization` header, as Phase 5 Requirement 5 says.
-7. THE assistant SHALL document the production environment variable for the Frontend (`VITE_API_BASE_URL`) and the Vercel project settings (root directory `frontend`, build command, output directory) in `README.md`.
+7. THE assistant SHALL document the production environment variable for the Frontend (`VITE_API_BASE_URL`) and the Amplify app settings (app name, `frontend/amplify.jsonc` with install `npm ci`, build `npm run build`, output directory `dist` and the `spa_fallback` setting; the Vercel project settings if the fallback is used) in `README.md`. *[Change approved by the user 2026-12-01.]*
 8. THE assistant SHALL document in `README.md` the deploy commands, the parameters (names only, never values), the stack outputs and how to redeploy after a change.
 9. IF the deploy fails, THEN THE assistant SHALL help read the CloudFormation event that failed, and SHALL NOT retry in a way that creates a second stack or leaves resources that charge.
 10. WHEN the deploy succeeds, THE assistant SHALL write the Phase 1 tasks 9.1 to 11 results (Open Decision 9) and the Deployed_Stack facts into the journal without secret values.
@@ -228,7 +228,7 @@ Several parts need things only the user can do: create or confirm an AWS account
 
 #### Acceptance Criteria
 
-1. THE assistant SHALL write teardown instructions in `README.md` before the first deploy task starts, covering: emptying the S3 bucket, deleting the CloudFormation stack, confirming that the table, bucket, Lambda, API and log groups are gone, removing the CloudWatch alarm if the user wants to, and removing the Vercel project.
+1. THE assistant SHALL write teardown instructions in `README.md` before the first deploy task starts, covering: emptying the S3 bucket, deleting the CloudFormation stack, confirming that the table, bucket, Lambda, API and log groups are gone, removing the CloudWatch alarm if the user wants to, and removing the Amplify app and the IAM role the Amplify CLI created for its environments (the Vercel project if the fallback was used). *[Change approved by the user 2026-12-01.]*
 2. THE teardown instructions SHALL state that a CloudFormation stack with a non-empty S3 bucket fails to delete, and SHALL give the command to empty it first.
 3. THE assistant SHALL explain that the Lambda's CloudWatch log groups can outlive the stack and SHALL include how to delete them.
 4. WHEN the user runs Teardown, THE assistant SHALL help confirm each resource is gone and SHALL record the result.
@@ -314,7 +314,7 @@ Recommendation: A with C prepared. The brief says to recommend a simpler path if
 
 ### Open Decision 2: Deployment path
 
-Status: Open. Recommended: A for the backend; Vercel for the frontend.
+Status: Open. Recommended: A for the backend; AWS Amplify Hosting for the frontend (changed from Vercel, approved by the user 2026-12-01; Vercel is the documented fallback). *[Change approved by the user 2026-12-01: the assistant may run read-only AWS calls freely and, after saying what each creates, changes or deletes, mutating AWS calls and `aws amplifygen3` commands. `sam build` and `sam deploy` still run in the user's own terminal (Requirement 9.1 stands), and the secret-supply technique and Requirement 7.3 are unchanged.]*
 
 Backend:
 
@@ -328,11 +328,12 @@ Frontend:
 
 | Option | Description | Tradeoffs |
 |---|---|---|
-| Vercel | The steering and brief already name it. A `vercel.json` holds the rewrite and the header. | Matches the plan. Needs a Vercel account and project settings (root `frontend`). Preview deployments get different addresses (see Decision 3). |
+| AWS Amplify Hosting Gen 3 (chosen 2026-12-01) | `frontend/amplify.jsonc` holds the build settings and `spa_fallback`. No response headers can be set. Default address `<app-name>.amplify.app`. | Keeps everything on AWS. The CLI creates a new IAM role. Free-plan cost behaviour is UNVERIFIED. Preview-environment addresses differ from the production address (see Decision 3). |
+| Vercel (documented fallback) | The steering and brief originally named it. A `vercel.json` holds the rewrite and the header. | Matches the plan. Needs a Vercel account and project settings (root `frontend`). Preview deployments get different addresses (see Decision 3). |
 | S3 plus CloudFront | Host the app in AWS. | One provider, but new services and cost, and not in the steering. |
 | No frontend hosting | Demo locally (Decision 1, B). | Nothing to deploy. |
 
-Recommendation: A for the backend and Vercel for the frontend. A `vercel.json` is a new file in the repository and needs the user's approval under Requirement 1.1 only if it adds a dependency (it does not).
+Recommendation (updated 2026-12-01): A for the backend and AWS Amplify Hosting for the frontend, with Vercel as the fallback. Originally: A for the backend and Vercel for the frontend. A `vercel.json` (fallback) or `frontend/amplify.jsonc` is a new file in the repository and needs the user's approval under Requirement 1.1 only if it adds a dependency (it does not).
 
 ### Open Decision 3: Production configuration
 
@@ -343,7 +344,7 @@ Status: Open. Each row has its own recommendation.
 | ShareTokenSecret | (a) a `NoEcho` template parameter, which is the Phase 5 design, held by the Lambda as an environment variable, supplied in a way that keeps the value out of `samconfig.toml`, shell history and the repository (the technique is settled in `design.md`); (b) store it in SSM Parameter Store or Secrets Manager and read it at runtime (new infrastructure, a small cost for Secrets Manager, and code changes). | (a). It is already built and approved. Prevent the value from being saved to `samconfig.toml` (Requirement 7.3), and accept that anyone with read access to the Lambda's configuration in the account can see it. |
 | API CORS origin | (a) one Production_Origin in `AllowedOrigin`; (b) change the Backend to answer from a list of allowed origins (code and template change; the API Gateway CORS setting only takes one value). | (a). Preview deployments will not work against the API, which is fine for a demo. Choose (b) only if Preview_Origins must work. |
 | S3 CORS origins | The S3 `CorsRules` hardcode `https://your-app.vercel.app` and `http://localhost:5173`. Options: (a) replace the placeholder with the Production_Origin and keep localhost; (b) Production_Origin only; (c) add a wildcard such as `https://*.vercel.app` for previews (S3 accepts one `*` per origin, to be confirmed in the real check). | (a) during the build, then (b) before the submission, because a wildcard origin lets any Vercel app use the bucket's signed URLs. |
-| Referrer-Policy and rewrite | `vercel.json` with a rewrite of every path to `/index.html` and a `Referrer-Policy: no-referrer` header, next to the existing meta tag. | Do it. The meta tag already exists, so the header is the second layer. |
+| Referrer-Policy and rewrite | `frontend/amplify.jsonc` with `"spa_fallback": "/index.html"`. The header cannot be set on Amplify and is dropped (change approved 2026-12-01). With the Vercel fallback: `vercel.json` with the rewrite and the header. | Do it. The existing meta tag is the only referrer layer on Amplify, and the secret is in the URL fragment, which is never sent in `Referer`. |
 | Throttling | (a) none (Phase 5 Decision 7, option A); (b) a stage-wide limit through `MethodSettings`; (c) per-visitor limiting or WAF. | (b) with generous numbers, only after checking what the browser shows when API Gateway answers 429 (it may lack the CORS header). Otherwise (a). Not (c). |
 | Cost guardrails | $5 EstimatedCharges alarm and Free Tier alerts (Requirement 8), on-demand DynamoDB, the 7-day lifecycle rule, no hourly resources. | Do all of them before the first deploy. |
 
@@ -409,7 +410,7 @@ Status: Open. Recommended order below; each step ends with approval.
 3. Motion and sound polish, and the favicon if chosen.
 4. Security review of the code and the repository (no AWS needed).
 5. Billing alerts and AWS account readiness (needs the user), then the teardown instructions in `README.md` (Requirement 11.1), which the user reviews and approves before Step 6 starts, then production configuration changes with approval.
-6. First deployment, Frontend on Vercel, `vercel.json`.
+6. First deployment, Frontend on AWS Amplify Hosting (`frontend/amplify.jsonc`; Vercel and `vercel.json` are the fallback) *[Change approved by the user 2026-12-01]*.
 7. Real AWS verification and the log check on the Deployed_Stack.
 8. Mobile check if chosen.
 9. Final smoke test, Demo_Script and the Demo_Disk.
@@ -436,8 +437,8 @@ Recommendation: A, with Requirements 8, 9 and 10 covering the same checks.
 2. **Checklist status text is stale.** The top of the Manual_Checklist says "Every box below is unchecked" and "not run yet", but sections 3.8 and 3.9 and the results in section 4 record automated passes (tick marks, with notes that they are not VoiceOver). Requirement 3.5 asks for the status line to say which boxes are done by automation and which need a person.
 3. **Test counts differ.** The user reports 382 backend and 562 frontend tests. Running the suites for this document gave 382 backend (29 files) and 562 frontend (62 files), which also matches the latest journal entry. Older journal entries show 386, 424 and 542 because they were taken earlier. There is no current conflict.
 4. **`npm run build` is not confirmed.** The Phase 5 journal says it was not run. Only `dist` from an earlier build exists. Requirement 2 runs it first.
-5. **Referrer-Policy meta tag exists.** `frontend/index.html` already has `<meta name="referrer" content="no-referrer">`. Phase 6 adds the header as a second layer and does not remove the tag (Requirement 6.10 and 9.5).
-6. **S3 CORS is hardcoded and covers one site.** `template.yaml` lists `https://your-app.vercel.app` (a placeholder) and `http://localhost:5173` directly, not through the `AllowedOrigin` parameter. One origin will not cover Vercel Preview_Origins. The API CORS (API Gateway and Lambda) is also a single value, so a list of origins needs a Backend change (Open Decision 3).
+5. **Referrer-Policy meta tag exists.** `frontend/index.html` already has `<meta name="referrer" content="no-referrer">`. Phase 6 does not remove the tag. The header as a second layer was dropped on 2026-12-01 because Amplify cannot set response headers (Requirements 6.10 and 9.5, change approved by the user).
+6. **S3 CORS is hardcoded and covers one site.** `template.yaml` lists `https://your-app.vercel.app` (a placeholder) and `http://localhost:5173` directly, not through the `AllowedOrigin` parameter. One origin will not cover Amplify or Vercel Preview_Origins. The API CORS (API Gateway and Lambda) is also a single value, so a list of origins needs a Backend change (Open Decision 3).
 7. **MinIO and S3 differ.** MinIO has no per-bucket CORS and a different permission model, so local CORS, `HeadObject` 404 versus 403, signed-header enforcement and index timing are all unproven on AWS (Requirement 10).
 8. **DynamoDB Local hides index lag.** Real `GSI1` and `GSI2` are eventually consistent. The Phase 5 code was written for this (the `linkReady` probe, strong reads on the main table), but only a lagging fake was tested (Requirement 10.7).
 9. **Throttling and CORS.** When API Gateway rejects a request itself (for example throttling), the Lambda does not run, so the Lambda's CORS headers are absent. The browser may then report a network error and not a clear message. This is to be checked before throttling is turned on (Requirement 7.13). This is hedged because it depends on how the stage is configured.
@@ -445,7 +446,7 @@ Recommendation: A, with Requirements 8, 9 and 10 covering the same checks.
 11. **The secret is visible to account readers.** `NoEcho` hides a parameter in the console and in `describe-stacks`, but the Lambda holds the value as an environment variable that anyone with permission to read its configuration can see. This is accepted for a hackathon, or the user can choose SSM or Secrets Manager (Open Decision 3).
 12. **Broad log permission.** The Lambda's logs statement covers every Lambda log group in the region. This is narrower than `*` but wider than this one function, and is reviewed in Requirement 6.6.
 13. **Runtime availability.** The template uses `nodejs24.x`, which must be supported in the chosen region at deploy time (Requirement 7.15).
-14. **Tooling gaps.** The AWS CLI and the Vercel CLI are not installed (SAM CLI 1.174.1 and Docker are). Deployment steps that need the CLI wait for the user (Requirements 8.5 and 9.1).
+14. **Tooling gaps.** The AWS CLI was not installed when this was written (the user has since installed it); the Vercel CLI is needed only for the fallback; SAM CLI 1.174.1 and Docker are installed. Deployment steps that need the CLI wait for the user (Requirements 8.5 and 9.1).
 15. **Mobile and tour.** Both stay out of scope (Phase 4 Open Decision 10 and the deferred guided tour). Phase 5 recorded phones as a known gap, and Open Decision 6 asks whether to look at it.
 16. **Frontend env file for production.** Only `frontend/.env.development` exists, with a localhost address. The production API address comes from the stack output at build time (Requirement 7.11). `.env.production` is not git-ignored, so it must hold only the public API address and never a secret.
 17. **Phase 5 tasks marked complete with gaps.** Phase 5's task file ticks every task but lists known gaps and deferrals. Those gaps are the Carried_Gaps here (Open Decision 5).

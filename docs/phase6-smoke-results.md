@@ -361,3 +361,46 @@ Result: 18 of 18 pass. No fixes were made in this task.
 - The My disks Share dialog held the link in a read-only text box that is readable by the page and by tool output. Expected for a copy field.
 - The photo fixture could not go through the MCP file chooser because the MCP accepts only paths inside its own configured roots, which did not include this repository or `/tmp`.
 - A leftover recipient page from an earlier phase (Phase 5, unavailable-link state) was still open in its own isolated context; left alone.
+
+## 9.6 Cost budget
+
+Gate G3 (one cost alert exists). The user created the budget in the AWS console, because the assistant's create call was blocked by Kiro's permission layer and the assistant did not work around the block. The assistant then checked it with read-only calls through the aws-mcp. No account ID and no email address was returned, and none is recorded here.
+
+### Verified (read-only)
+- One budget exists, named `Monthly Cost Budget`. This is the console default name. The planned name `floppygram-monthly-10usd` was not used.
+- Limit: 25 USD. TimeUnit `MONTHLY`, type `COST`.
+- Three notifications: ACTUAL greater than 100%, ACTUAL greater than 85%, and FORECASTED greater than 100%.
+- Each notification has 2 subscribers, both of type EMAIL. The assistant did not see the addresses.
+- The optional CloudWatch `EstimatedCharges` alarm was NOT created.
+
+### Differences from the recommendation (accepted by the user)
+- Limit: the recommendation was 10 USD; the user chose 25 USD. Their reasoning: the Free plan has a 100 USD credit ceiling and they expect no charge unless they upgrade. This matches the AWS docs the assistant read: no charges unless you upgrade to a paid plan, and the free plan ends after 6 months or when credits are used.
+- Alerts: the recommendation was 50% actual, 80% actual and 100% forecast. The user's are 100% actual, 85% actual and 100% forecast.
+
+### UNVERIFIED
+- Why each alert has two email subscribers. It may be a console default.
+- Whether AWS requires a confirmation click for budget emails.
+
+### Result
+G3 is satisfied on the existence of the alert. The "confirmed email subscription" wording is not verified. The user should confirm that the first alert email, if any, arrives, or that no confirmation email is pending in the inbox.
+
+## 9.19 Git history scan
+Read-only pattern check over all 55 commits (`git log --all -p`, one branch `main`, no tags). This is a pattern check, not proof that nothing sensitive is in history. Counts and file names only; no matched values are recorded.
+
+| Pattern | Matches | Classification |
+|---|---|---|
+| 64-character hex | 2 | Both public: the SHA-256 of `"abc"` in `backend/src/lib/tokens.test.ts` (commit a753aa3, a test fixture) and a Docker image digest in `docs/build-journal.md` (commit a47037f, documentation). Not secrets. |
+| `AKIA`/`ASIA` + 16 characters | 0 | none |
+| `X-Amz-Signature=` + 16 hex | 0 | none |
+| `-----BEGIN ... PRIVATE KEY-----` | 0 | none |
+| `#s=`/`#t=` + 43 base64url characters | 0 | none |
+| Secret-name assignments with 8+ character value | 1 | `backend/src/lib/objectStore.test.ts` (a47037f): a placeholder value for a local test (`dummy-...`). Not real. |
+| Bearer token | 1 | `backend/src/app.test.ts` (a753aa3): a fake test header. Not real. |
+| `NAME=value` lines added in shell scripts | 85 | Variables in `backend/scripts/*.sh` and one design doc. No secret names. |
+| `.env` content | 1 file | `frontend/.env.development` holds `VITE_API_BASE_URL` only. |
+
+Files that ever existed in history: `backend/env.json.example`, `frontend/.env.development`, `tasks.meta.json` for phases 1 to 5 (task tracking, no secrets), and two sound files (`inserting-disc.mp3`, `ejecting-disc.mp3`). Never in history: `backend/env.json`, `.aws-sam/`, `node_modules/`, `dist/`, `*.pem`, `*.key`, credentials files, `docs/bugs-and-polish.md`, `reading-disk.mp3`. No blob over 300 KB. `backend/samconfig.toml` is tracked; `ShareTokenSecret` count in it is 0 and its history has no secret-named lines.
+
+Ignore rules: `.gitignore` covers `backend/env.json`, `**/.env.local`, `.aws-sam`, `node_modules`, `dist`. Gaps: other `.env*` names (for example `.env`, `.env.production`) and `*.pem`/`*.key` are not ignored. `docs/bugs-and-polish.md` is excluded only through `.git/info/exclude` (local, not shared), is not tracked and is not in history. Proposed addition (not made, needs approval): `.env`, `.env.*.local`, `*.pem`, `*.key`. `frontend/.env.production` is meant to be tracked (public addresses only).
+
+Not covered by this check: other secret formats (passwords, API keys of other vendors, short or oddly encoded tokens), secrets inside binary files, anything in third-party dependencies, personal data such as emails in text, and GitHub's own secret scanning, which runs after the push. Result: no real secret found by these patterns.

@@ -2,6 +2,163 @@
 
 A running log of what we built, why, and what it teaches. Newest entries first. Maintained by the Build Journal hook (.kiro/hooks/build-journal.json).
 ---
+## 2026-12-01 - Phase 6: Git history scan before the public push (task 9.19)
+**Covers:** phase-6-polish-and-launch task 9.19 (history scan part; the push itself is not done)
+**What was built:**
+- No product code. A read-only scan of all 55 commits for secret shapes, a check of which sensitive files ever existed, and a check of the ignore rules. Results are in `docs/phase6-smoke-results.md` under "9.19 Git history scan".
+**Concepts explained:**
+- **Why history is public in a public repo:** a push sends every commit, not just the latest files. A secret deleted in a later commit is still readable in the older one.
+- **What a pattern check can find:** known shapes, such as AWS key prefixes, 64-character hex and private key headers.
+- **What it cannot find:** unusual secret formats, secrets in binary files, personal data in plain text, and anything the patterns do not describe. It is not proof.
+**Decisions:**
+- Hits are classified by reading their file and commit, without printing values. All were test fixtures, a public hash example, a Docker digest or placeholders.
+- Ignore-rule gaps (`.env*`, `*.pem`, `*.key`) are proposed, not changed.
+**Challenges:**
+- Matching without printing values meant annotating hits with file and commit and masking the rest.
+**Takeaways:**
+- Scan before the first public push, because after it the only safe response to a leaked secret is rotation.
+**Who did what:**
+- Kiro ran the scan and wrote the notes. The user decides on the public push.
+- Understanding not confirmed.
+- Check yourself: Why does deleting a secret in a new commit not remove it from a public repository?
+---
+## 2026-12-01 - Phase 6: Teardown instructions written (task 9.7)
+**Covers:** phase-6-polish-and-launch task 9.7 (requirement 11.1 to 11.3, 11.5)
+**What was built:**
+- No code and nothing run. A new "Teardown" section at the end of `README.md`: empty the app bucket, delete the `floppygram` stack, handle the separate `aws-sam-cli-managed-default` stack, delete Lambda and Amplify log groups, delete the Amplify app and its leftover role, delete the Budget, check for Stage B leftovers, then a read-only "confirm each is gone" list.
+**Concepts explained:**
+- **Why empty the bucket first:** CloudFormation will not delete a bucket that still holds objects, so the stack delete fails.
+- **Versioned bucket:** the SAM artifact bucket keeps old versions and delete markers, so a plain delete leaves data behind. Every version and marker must go.
+- **Leftovers:** log groups, the SAM artifact stack and the Amplify role are not removed with the main stack, and AWS never removes them by itself.
+**Decisions:**
+- The profile is written as `kiroween-2026` everywhere, noted as a local label.
+- The template has no bucket output, so the bucket name is read from the stack's resources.
+**Challenges:**
+- UNVERIFIED: the `sam delete` prompts, what Amplify app delete leaves besides log groups, and the name of the CLI-created role.
+**Takeaways:**
+- Teardown text written before deploy is a draft. It is re-checked against what was actually created after the first deploy.
+**Who did what:**
+- Kiro wrote the section from the design and the Amplify skill notes. The user decides when to run it.
+- Understanding not confirmed.
+- Check yourself: Why is deleting the `floppygram` stack not enough to stop all charges?
+---
+## 2026-12-01 - Phase 6: Cost budget in place (task 9.6)
+**Covers:** phase-6-polish-and-launch task 9.6 (gate G3, one cost alert exists)
+**What was built:**
+- No code. The user created an AWS Budget in the console. The assistant checked it read-only through the aws-mcp and recorded the facts in `docs/phase6-smoke-results.md` under "9.6 Cost budget". No account ID or email address was returned or written down.
+- The budget is named `Monthly Cost Budget` (the console default; the planned name was not used), limit 25 USD, monthly, type cost. It has three alerts: actual above 100%, actual above 85%, and forecast above 100%. Each alert has 2 email subscribers. The optional CloudWatch `EstimatedCharges` alarm was not created.
+**Concepts explained:**
+- **Budget vs billing alarm:** a budget is a spending limit you set in AWS Budgets, and it emails you when spending crosses a percentage of it. A billing alarm is a CloudWatch alarm on the `EstimatedCharges` number. Think of the budget as a spending cap with a warning, and the alarm as a single threshold on one meter.
+- **Actual vs forecasted alerts:** an actual alert fires after the money is already spent. A forecast alert fires when AWS predicts, from your usage so far this month, that you will pass the limit. Forecast gives earlier warning but can be wrong early in the month.
+- **Why Budgets is queried in us-east-1:** AWS Budgets is a global billing service whose API endpoint lives in us-east-1, even though the account's home region for our app is us-east-2. Asking it there does not mean the budget is in the wrong place.
+- **Free plan credit ceiling:** the new Free plan gives 100 USD in credits, and it ends after 6 months or when the credits are used. The AWS docs the assistant read say there are no charges unless you upgrade to a paid plan.
+**Decisions:**
+- The user chose 25 USD instead of the recommended 10, reasoning that the credit ceiling is 100 USD and they expect no charge without upgrading. The alert percentages (100%, 85%, forecast 100%) also differ from the recommended 50%, 80% and forecast 100%. Both were accepted.
+- The user took the console route after the assistant's MCP create call was blocked by Kiro's permission layer. The assistant did not work around the block.
+- G3 is satisfied on the existence of the alert.
+**Challenges:**
+- Unverified: why each alert has two email subscribers (possibly a console default), and whether AWS needs a confirmation click for budget emails. The wording "confirmed email subscription" in the gate could not be checked, because the assistant never saw the addresses.
+- With a 25 USD limit and a 100% first actual alert, the first warning arrives later than the recommended 50%.
+**Takeaways:**
+- A block from the permission layer is a signal to hand the step to the user, not a puzzle to get around.
+- Read-only verification can prove an alert exists. It cannot prove that an email will arrive.
+**Who did what:**
+- The user created the budget in the console and chose the limit and alert levels. Kiro verified it read-only and wrote the documentation.
+- Understanding not confirmed.
+- Check yourself: What is the difference between an actual and a forecasted alert, and why might a forecast alert early in the month be unreliable?
+---
+## 2026-12-01 - Phase 6: Frontend hosting moves to AWS Amplify, MCP enabled, Budgets (decision record)
+**Covers:** phase-6-polish-and-launch tasks 9.4, 9.6, 9.7, 9.16, 11.5, 19 and 21 (Open Questions 6 and 15, Decision 2A), plus requirements 6.10 and 9.3 to 9.5
+**What was built:**
+- No code. The Phase 6 `design.md`, `tasks.md` and `requirements.md` were revised, and one line of `.kiro/steering/tech-conventions.md` now says the frontend is hosted on AWS Amplify Hosting (Gen 3) with Vercel as the documented fallback. Nothing was deployed, no AWS command was run and no AWS resource was created.
+- `design.md`: a "Frontend hosting update" note, new concepts, an amended Decision 2A ("Who runs what"), a rewritten address-ordering diagram, an Amplify configuration section (with a proposed `frontend/amplify.jsonc`), the Vercel plan kept under "Fallback: Vercel", a Budgets-first cost section, Amplify teardown steps, and new Findings 15 and 16.
+- `tasks.md`: task 9.4 became the Amplify gate, 9.6 became the Budgets gate (monthly limit and email), 9.16 now writes `frontend/amplify.jsonc`, new task 9.19 (git history scan, then a public GitHub push only with the user's yes) and 9.20 (create the app and run a preview build check), and 11.5 became the Amplify production deploy.
+- `requirements.md`: the places that named Vercel as the host were changed and marked "Change approved by the user 2026-12-01". Requirement 9.5 (the HTTP `Referrer-Policy` header) was dropped.
+**Concepts explained:**
+- **Amplify Hosting:** AWS's version of Vercel or Netlify. You run one command, AWS builds your site (`npm ci`, then `npm run build`) and serves the `dist` folder. For us it serves only the React files. The API, database and photo storage stay in the SAM stack.
+- **App and environments:** an Amplify app is one website with a unique name. It has two built-in environments, `preview` and `production`. The production address is `<app-name>.amplify.app`. The preview address has an id in it and is not the same, so the API (which allows only one website address) refuses requests from it. That is expected: preview is only a "does it build" check.
+- **`amplify.jsonc` and `spa_fallback`:** the config file for the build. A React app draws pages like `/disks/123` in the browser, so a reload on that address needs the server to answer with `index.html`. `spa_fallback` says that. It is the Amplify version of Vercel's rewrite.
+- **Response headers:** extra lines a server sends with a page. Amplify cannot add custom ones to a plain static site, so we cannot send `Referrer-Policy: no-referrer` as a header. The `<meta name="referrer">` tag in `index.html` still tells the browser the same thing. Also, the secret part of a share link sits after the `#` in the address (the fragment), and browsers never send the fragment to any server or in the `Referer` header. That is why the assistant judged the risk low.
+- **Environment role:** the Amplify CLI makes an IAM role for each environment, with `PowerUserAccess` (nearly everything except managing IAM). It is a new IAM resource, so it needs a yes and goes into teardown.
+- **MCP:** a connection that lets the assistant make AWS calls with your `floppygram` profile. It is a convenience, not a loophole: the rules for what needs a yes are written down.
+- **AWS Budgets:** emails you when your spending, or the forecast of it, passes a limit. Unlike the CloudWatch billing alarm it works from any region.
+**Decisions:**
+- Use Amplify Hosting Gen 3 for the frontend ("try and do all of it on AWS"). Vercel stays the fallback and its plan text was kept, not deleted. Switch criterion: if the Amplify preview build or the SPA fallback is not working by about 2026-12-02 12:00 pm ET, or the production address cannot be obtained without extra approvals, go back to Vercel.
+- Drop the HTTP `Referrer-Policy` header requirement. The user approved this requirements change after the assistant described the risk as low.
+- Change Decision 2A: the assistant may run read-only AWS calls freely, and mutating AWS and `aws amplifygen3` commands after saying what they create, change or delete. Production deploys, deletes, IAM role creation and anything that costs money wait for the user's yes. `sam build` and `sam deploy` stay in the user's terminal, and the ShareTokenSecret technique, Stage A and Requirement 7.3 are unchanged. The assistant never reads, prints or logs the secret, Lambda environment values, account numbers, credentials or signed URLs.
+- Cost limit: an AWS Budgets email alert. The assistant recommends 10 USD per month with alerts at 50% and 80% of actual spend and 100% of forecast, but the amount and email are the user's to choose (task 9.6). The expected bonus credits are not relied on. The CloudWatch alarm is only an optional second net.
+- Do not add the preview address to the API or S3 CORS rules. Journeys and photo upload run on the production address.
+- Keep the git history scan and the user's yes as gates before the first push to the public `kiroween-2026` repository.
+**Challenges:**
+- Amplify facts came from the skill documents, not from a deploy. Several things are UNVERIFIED: cost on the free plan, whether the production address is known before the first production deploy, which command creates the IAM role, what `app delete` leaves behind (log groups and possibly roles), and how `deploy` run from the `frontend/` folder treats the parent git repository.
+- The order problem (the backend needs the website address, the website needs the API address) is kept. The plan is to read the production address from `app get` or the CLI output, and if it is not shown before a production deploy exists, make one placeholder production deploy with the user's yes.
+- The requirements file said Vercel in many places. The edits were kept to those lines and each carries a dated note, so the history of the change stays readable.
+**Takeaways:**
+- When a platform cannot do something (here, custom headers), check whether the thing it protected can be protected another way (the fragment never leaves the browser) before accepting or rejecting the change. Record the risk and who accepted it.
+- Giving the assistant access to the account does not remove the gates. It changes who types the command, not who decides about deploys, deletes, IAM and spending.
+- Keep a documented fallback with a clear switch time, so a hosting problem does not eat the hackathon schedule.
+**Who did what:**
+- The user chose Amplify, approved dropping the header requirement and the one steering line, connected the MCP server, gave the access rules and asked for Budgets. Kiro read the Amplify skill documents and rewrote the spec files and this entry.
+- Understanding not confirmed.
+- Check yourself: Why can pages on the Amplify `preview` address not call the API, and why is that fine? And why does dropping the `Referrer-Policy` header not expose the secret part of a share link?
+---
+## 2026-12-01 - Phase 6: AWS account, home region us-east-2 and sign-in (task 9.2, 9.3)
+**Covers:** phase-6-polish-and-launch tasks 9.2 and 9.3 (Open Question 5, Decision 2A, Open Question 8)
+**What was built:**
+- No code. The Phase 6 `design.md` and `tasks.md` were updated: every deploy-region mention changed from `us-east-1` to `us-east-2`, each marked "Region update 2026-12-01", with a note near the top of both files and a new Finding 14 in the design. `requirements.md`, `backend/samconfig.toml` and `backend/template.yaml` were not touched.
+- Account facts recorded (checked 2026-12-01, no account number): the account was created today, so the new Free plan applies. AWS docs say new accounts get $100 in credits at sign-up and up to $100 more for exploring, and the plan ends after 6 months or when credits are used, whichever is first. It is not confirmed which of our services the Free plan restricts.
+- Sign-in: `aws login` (browser flow) as the account owner through the local profile `floppygram`. This is broad access, accepted for a short-lived personal sandbox. The IAM Identity Center user was offered and not chosen.
+- Decision 2A confirmed: the user runs `sam` and AWS commands and never pastes credentials. `aws sts get-caller-identity --profile floppygram` succeeded (success only). AWS CLI 2.43.1 is installed by the user.
+- New fact: the account's home region is us-east-2 (Ohio). The user approved moving the plan there.
+- The billing alarm is now unverified. Task 9.6 first checks whether the CloudWatch `EstimatedCharges` alarm can be created from this account, and uses AWS Budgets if it cannot. This gates Stage B (G3).
+- `backend/samconfig.toml` still says `us-east-1`. Changing it is added as a tell-first step in task 11.2.
+**Concepts explained:**
+- **Home region:** accounts made through the "new AWS experience" are assigned one region, based on the contact country, and the regional services (Lambda, DynamoDB, S3, API Gateway) are hosted there. The CLI refused services outside it. Think of it as a data center your account is "registered" to. This is why the plan moved to us-east-2 and why we cannot just pick the region we like.
+- **CLI profile:** a named block in a local file on your computer (under `~/.aws`) that says which login and default region the CLI uses. `floppygram` is only a label. It is not a secret and is not stored in AWS.
+- **`aws login` sessions vs access keys:** `aws login` opens the browser and gives the CLI a temporary session that expires and is renewed by signing in again. An access key is a permanent password-like pair of strings that sits in a file until someone deletes it. Temporary sessions are safer, because a leaked one stops working. The catch is that this one acts as the account owner, so it can do anything in the account.
+- **Why the billing alarm region matters:** AWS publishes the "estimated charges" numbers only in us-east-1. A CloudWatch alarm has to live in the same region as its metric. If this account is blocked from us-east-1, that alarm cannot exist. AWS Budgets is a separate, global service that can send an email when spending passes a limit, so it is the fallback.
+**Decisions:**
+- Move everything to us-east-2, which also keeps the bucket and the Lambda in one region, so there is no cross-region redirect risk for browser uploads.
+- Treat the billing alert as unverified until it is actually created, and block Stage B (the AWS-touching test) until one alert route exists.
+- Do not edit `samconfig.toml` until the user has seen the one-line diff.
+**Challenges:**
+- The assistant recommended us-east-1 before knowing the account's home region. The reasoning (billing alarms live there, redirects with other regions) was sound in general but wrong for this account. The wrong assumption was caught by the CLI prompt, which said regional services outside the home region are denied. Lesson: ask what the account allows before recommending a region.
+- Free Plan limits on specific services are not confirmed, so a deploy could still be refused for a reason we do not know yet.
+**Takeaways:**
+- A recommendation made before checking the account's facts is a guess. Check the facts first, then recommend.
+- Cost alerts are part of the deployment plan, not an extra, and their region constraint can change which tool you use.
+**Who did what:**
+- The user created the account, installed the CLI, signed in, ran the identity check, answered the questions and approved the region move. Kiro fetched the AWS docs, updated the spec files and wrote this entry.
+- Understanding not confirmed.
+- Check yourself: Why can the billing alarm not simply be created in us-east-2 with everything else, and what is the fallback if us-east-1 is denied?
+---
+## 2026-12-01 - Phase 6: Cutoff dates and fallback rule (task 9.1)
+**Covers:** phase-6-polish-and-launch task 9.1 (Open Question 2, Decision 1C)
+**What was built:**
+- No code. The cutoff dates and rule were recorded in this entry and in a short "Cutoff rule" note under the fallback ladder in `docs/demo-runbook.md`. `docs/phase6-smoke-results.md` has no natural place for them, so it was not touched.
+- The user said they did not understand the question and told Kiro to do whatever it thinks is best. The dates below are therefore **proposed by the assistant under the user's delegation and can be changed at any time**. All times are Eastern (ET); this assumes the user is on Eastern time.
+- Facts used: the submission period ends Friday 2026-12-04 at 2:00 pm Pacific (5:00 pm ET), per kiroween.devpost.com/rules and kiro.dev/events. Only search snippets were seen, so the deadline is not confirmed from the full pages. Today is Tuesday 2026-12-01, about 12:20 pm ET.
+- D1, first successful deploy by Wed 2026-12-02, 11:00 pm ET.
+- D2, real-AWS verification finished by Thu 2026-12-03, 3:00 pm ET.
+- D3, demo recording frozen by Thu 2026-12-03, 9:00 pm ET.
+- Submission target: Fri 2026-12-04 by 12:00 pm ET, five hours before the 5:00 pm ET deadline.
+- Cutoff rule (Decision 1C, confirmed as delegated): the local demo is prepared in parallel (runbook and rehearsal exist, tasks 7.5 and 7.6). Miss D1: AWS deployment stops, and the local demo plus a recording is the submission path. Miss D2: submit with what is verified and say so honestly. D3 is a hard freeze, and nothing changes after it except a blocker.
+**Concepts explained:**
+- **What a cutoff date is for:** a deadline for a decision, not just for work. Without one, "one more try at the deploy" can use every remaining hour. A date set in advance turns "should I keep trying?" into a rule that was agreed while calm.
+- **Why a fallback is prepared in parallel:** if the fallback is only started after the main path fails, there is no time left to build it. Preparing it beside the main path costs little now and means a missed date changes the plan, not the outcome.
+**Decisions:**
+- Leave about 16 hours between D1 and D2 and 6 hours between D2 and D3, so a late deploy still leaves one verification pass and one recording pass. This is less than the one-day gap the task recommended, because only about three days remain.
+- Put the submission target five hours ahead of the deadline, to absorb a slow upload or a form problem.
+**Challenges:**
+- The schedule is tight, about three days. The biggest risks are: (1) no confirmed AWS account yet, so account status and the billing alarm come first; (2) the two-stage secret test (Stage A, then Stage B), which needs the user's separate approvals; (3) requirement 7.3, which blocks deployment if no technique for entering the secret is verified.
+**Takeaways:**
+- A fallback with a date attached is a plan. Without the date it is only a hope.
+- When a question is delegated, record who proposed the answer and that it can change.
+**Who did what:**
+- The user delegated the choice. Kiro proposed the dates and rule and wrote them down.
+- Understanding not confirmed (Kiro-decided work).
+- Check yourself: If D1 passes with no successful deploy, what is the submission path, and why does that path not need any new work at that point?
+---
 ## 2026-12-01 - Phase 6: Local rehearsal and Step 4 wrap-up
 **Covers:** phase-6-polish-and-launch tasks 7.5-7.6 and the B-4 fix
 **What was built:**
