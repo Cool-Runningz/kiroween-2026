@@ -4,6 +4,48 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: Recipient downloads and the journey script
+
+**Covers:** phase-5-sharing tasks 3.1-3.5 and 4
+
+**What was built:**
+
+- `createDownloadUrl` takes optional `downloadName` and `ttlSeconds`. Without them it still gives the plain `attachment` disposition and 300 s lifetime, so the existing `objectStore.test.ts` is untouched.
+- `sanitizeDownloadName` in `backend/src/lib/downloadName.ts`, which turns a stored file name into a safe download name.
+- `POST /shared/files/{fileId}/download`: checks access in the same order as `GET /shared/disk`, then mints a 60-second URL at click time.
+- `backend/scripts/phase5-journey.sh`: 68 checks, all passing against the local stack.
+
+**Concepts explained:**
+
+- **Signed S3 URL:** a temporary link to a private object, with a signature that proves the server allowed it. Anyone holding it can download until it expires. It lives 60 s and is minted on demand, so a revoked share link cannot mint new ones. A URL already issued stays valid until it expires, which is why it is short.
+- **Content-Disposition `attachment` and header injection:** this header tells the browser to save the file instead of showing it, and it carries a file name. A name with quotes or line breaks could add extra header text, so the name is cleaned to a small safe character set first.
+- **Re-checking the filter at click time:** the recipient's page may be minutes old. The route reads the disk and file again, so a file removed or a link turned off since then is refused (404 or 410, same order as in "Phase 5: Backend sharing operations and the published-view read path").
+- **Journey script vs unit tests:** unit tests use in-memory fakes and are fast. The script drives the real local stack (SAM Local, DynamoDB Local, MinIO) over HTTP, so it catches wiring problems fakes cannot, such as a missing route in a stale build.
+
+**Decisions:**
+
+- 60-second URL lifetime instead of 5 minutes: the browser starts the download right away, and a shorter window leaves less time for a leaked URL.
+- Sanitizer deviations: the extension is canonicalised from the MIME type, `.webp` files get a 99-character base, and an unknown MIME type gives `.bin`.
+
+**Challenges:**
+
+- The first journey run aborted because SAM Local served a stale build without the new routes, until you rebuilt and restarted it.
+- Then one check failed from a macOS bash 3.2 empty-array expansion under `set -u`. That was a script bug, now fixed.
+
+**Takeaways:**
+
+- A passing unit suite does not prove the running stack has your code. Run an end-to-end check.
+- Short-lived, on-demand URLs make revocation mostly work without tracking them.
+- Anything that goes into a header must be cleaned first.
+
+**Who did what:**
+
+- You rebuilt and restarted SAM Local with logging to `/tmp/sam-local.log`.
+- Kiro implemented the rest. Understanding not confirmed.
+- Check yourself: (1) Why is the download URL minted when the recipient clicks, not when the page loads? (2) What can a revoked share link no longer do, and what can an already issued URL still do?
+
+---
+
 ## 2026-11-30 - Phase 5: Backend sharing operations and the published-view read path
 
 **Covers:** phase-5-sharing tasks 1.1-1.12 (and 2.2)

@@ -264,6 +264,7 @@ const EXEMPT: Record<string, string> = {
   "POST /disks": "creates a new disk; targets no existing disk",
   "DELETE /disks/{diskId}": "resumes the sweep (the one exempt route)",
   "GET /shared/disk": "recipient route; a deleting disk is indistinguishable from unknown (covered in shared.test.ts)",
+  "POST /shared/files/{fileId}/download": "recipient route; a deleting disk is indistinguishable from unknown (covered in shared.test.ts)",
 };
 
 function snapshot(diskIds: string[]) {

@@ -24,7 +24,7 @@ import {
   regenerateSharingHandler,
   previewHandler,
 } from "./modules/sharing";
-import { getSharedDiskHandler } from "./modules/shared";
+import { downloadSharedFileHandler, getSharedDiskHandler } from "./modules/shared";
 import { notFound, serverError } from "./lib/response";
 import { Route, findRoute } from "./lib/router";
 
@@ -50,6 +50,7 @@ export const routes: Route[] = [
   { method: "POST", template: "/disks/{diskId}/sharing/regenerate", handler: regenerateSharingHandler },
   { method: "GET", template: "/disks/{diskId}/preview", handler: previewHandler },
   { method: "GET", template: "/shared/disk", handler: getSharedDiskHandler },
+  { method: "POST", template: "/shared/files/{fileId}/download", handler: downloadSharedFileHandler },
 ];
 
 export const handler = async (

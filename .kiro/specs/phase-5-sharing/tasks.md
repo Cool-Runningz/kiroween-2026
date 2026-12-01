@@ -110,8 +110,8 @@ Rules that apply to every task:
     - File `backend/src/modules/shared.idempotent.property.test.ts`.
     - **Validates: Requirements 4.16**
 
-- [ ] 2. Checkpoint - backend sharing milestone, journal and commit
-  - [-] 2.1 Verify and commit step 1
+- [x] 2. Checkpoint - backend sharing milestone, journal and commit
+  - [x] 2.1 Verify and commit step 1
     - Run `npm run typecheck` and `npm test` in `backend/`. Ensure all tests pass, ask the user if questions arise. Confirm `git status` shows `backend/template.yaml` changed only by the `ShareTokenSecret` parameter and its one environment line, and that `backend/env.json` is not staged.
     - Commit with a message such as "Phase 5: sharing routes and published view", staging files by name only and following the commit rules above.
     - _Requirements: 17.10_
@@ -119,8 +119,8 @@ Rules that apply to every task:
     - Add to `docs/build-journal.md` a Phase 5 entry started now: the `deletingMatrix.test.ts` route-list change (the updated expectation, why, and the exemption reason), the `SHARE_TOKEN_SECRET` setup note (no value), and the `sam local` NoEcho result. Include this file in the step 1 commit or a follow-up commit.
     - _Requirements: 16.3_
 
-- [ ] 3. Recipient download operation and journey script
-  - [~] 3.1 Object store `downloadName` and `ttlSeconds`, sanitizer and constant
+- [x] 3. Recipient download operation and journey script
+  - [x] 3.1 Object store `downloadName` and `ttlSeconds`, sanitizer and constant
     - Add `KEEP_URL_TTL_SECONDS = 60` to `lib/fileConstants.ts`. Add optional `downloadName` and `ttlSeconds` to `createDownloadUrl` in `lib/objectStore.ts`; omitting both must give exactly today's `attachment` disposition and 300-second lifetime, so the existing `objectStore.test.ts` assertions stay untouched. `ResponseContentType` stays the stored MIME type.
     - Create `lib/downloadName.ts` with `sanitizeDownloadName(fileName, mimeType)` per design.md (NFKD, replace characters outside `A-Z a-z 0-9 space . _ - ( )`, collapse, trim, 100-character base, extension matching the MIME type, `photo.<ext>` fallback).
     - Add new tests in `objectStore.test.ts` for `downloadName` and `ttlSeconds`, and example tests in `downloadName.test.ts`.
@@ -129,18 +129,18 @@ Rules that apply to every task:
     - **Property 11: The file-name sanitizer always produces a safe header value**
     - File `backend/src/lib/downloadName.property.test.ts`.
     - **Validates: Requirements 10.3**
-  - [~] 3.3 `POST /shared/files/{fileId}/download` route
+  - [x] 3.3 `POST /shared/files/{fileId}/download` route
     - In `modules/shared.ts` add the route and register it in `app.ts`. Same access order 4.2 (a) to (e) with a strong disk read first; only after access is ok call `getPublishedFile`; a file that fails the Generation_Filter, is missing, is not a photo, or has a non-UUID id answers the generic 404; sharing off with the current token answers 410 `LINK_OFF`. Mint one URL per request with the sanitized name and a 60-second lifetime, answer `{ url, expiresAt }` with `no-store`. No write in the route. Add the route to `EXEMPT` in `deletingMatrix.test.ts` with the same reason as `GET /shared/disk`.
     - _Requirements: 3.3, 10.1, 10.2, 10.3, 10.4, 10.12, 14.6, 16.3_
-  - [~] 3.4 Download route tests
+  - [x] 3.4 Download route tests
     - `modules/shared.download.test.ts`: happy path (one URL, sanitized name, 60 seconds, stored content type), off gives 410, mismatched hash gives 404, deleting and never-saved give 404, a file outside the Generation_Filter gives 404, a note or link id gives 404, identical 404 bodies for refusals, zero writes, no URL or token in console output.
     - _Requirements: 10.2, 10.12, 14.4, 14.6, 17.2, 17.3_
-  - [~] 3.5 `backend/scripts/phase5-journey.sh`
+  - [x] 3.5 `backend/scripts/phase5-journey.sh`
     - In the style of `phase3-journey.sh`: create a disk, add items, save, read the sharing state (never shared), turn sharing on, read `GET /shared/disk` and check the item set, edit without saving and confirm the published view is unchanged, Save and confirm it changes, request a Keep this URL, turn sharing off and confirm 410, regenerate and confirm the old token is refused, delete the disk and confirm 404. Pass tokens only in `Authorization`, keep them in shell variables fed to `curl` via stdin, never echo them, and fail if a sharing token or `X-Amz-Signature` appears in the SAM Local log. Use generous `curl` timeouts for the first cold request.
     - Check ports 8000 (with `-sharedDb -inMemory`), 9000, 9001 and 3000 first. If the stack is not running, tell the user the commands from `README.md` and `backend/` (`sam build`, then `sam local start-api --port 3000 --env-vars env.json`, with `SHARE_TOKEN_SECRET` set in `env.json`) and wait; do not start them. Run the script once the stack is up and report the result.
     - _Requirements: 17.8_
 
-- [~] 4. Checkpoint - recipient download milestone and commit
+- [-] 4. Checkpoint - recipient download milestone and commit
   - Run `npm run typecheck` and `npm test` in `backend/`. Ensure all tests pass, ask the user if questions arise. Confirm the journey script passed against the local stack, or tell the user what is left to run.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: Keep this download and journey script".
   - _Requirements: 17.8, 17.10_

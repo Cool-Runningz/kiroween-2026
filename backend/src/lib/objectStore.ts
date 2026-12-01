@@ -27,6 +27,10 @@ export interface ObjectStore {
     fileId: string;
     mimeType: string;
     fileName: string;
+    /** When set, disposition becomes `attachment; filename="<downloadName>"`. Caller passes a sanitized value. */
+    downloadName?: string;
+    /** Defaults to DOWNLOAD_URL_TTL_SECONDS. */
+    ttlSeconds?: number;
   }): Promise<{ url: string; expiresAt: string }>;
 
   /** HeadObject. Returns null on 404. Throws on every other error, including 403. */
@@ -155,17 +159,20 @@ class S3ObjectStore implements ObjectStore {
     fileId: string;
     mimeType: string;
     fileName: string;
+    downloadName?: string;
+    ttlSeconds?: number;
   }): Promise<{ url: string; expiresAt: string }> {
+    const ttl = input.ttlSeconds ?? DOWNLOAD_URL_TTL_SECONDS;
     const command = new GetObjectCommand({
       Bucket: bucketName(),
       Key: committedKey(input.diskId, input.fileId),
-      ResponseContentDisposition: "attachment",
+      ResponseContentDisposition: input.downloadName
+        ? `attachment; filename="${input.downloadName}"`
+        : "attachment",
       ResponseContentType: input.mimeType,
     });
-    const expiresAt = new Date(Date.now() + DOWNLOAD_URL_TTL_SECONDS * 1000).toISOString();
-    const url = await getSignedUrl(presignClient(), command, {
-      expiresIn: DOWNLOAD_URL_TTL_SECONDS,
-    });
+    const expiresAt = new Date(Date.now() + ttl * 1000).toISOString();
+    const url = await getSignedUrl(presignClient(), command, { expiresIn: ttl });
     return { url, expiresAt };
   }
 

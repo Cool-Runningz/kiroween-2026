@@ -10,6 +10,7 @@ import { setDisksRepository } from "../modules/disks";
 import { setProbeDelayMs } from "../modules/sharing";
 import { SHARE_SECRET_ENV } from "../lib/shareTokens";
 import { setFileStore, setObjectStore } from "../lib/storeProviders";
+import { hashToken } from "../lib/tokens";
 import { createFakeDisksRepository } from "./fakeDisksRepository";
 import { createFakeFileStore } from "./fakeFileStore";
 import { FakeObjectStore } from "./fakeObjectStore";
@@ -22,6 +23,9 @@ export const META = { name: "Mixtape", creatorLabel: "Alex", colors: ["classic-g
 export const repo = createFakeDisksRepository();
 export const files = createFakeFileStore(repo);
 
+/** The object store installed by setupHarness (reset on every setup). */
+export const objects = new FakeObjectStore();
+
 let savedSecret: string | undefined;
 
 export function setupHarness(): void {
@@ -31,7 +35,8 @@ export function setupHarness(): void {
   files.reset();
   setDisksRepository(repo);
   setFileStore(files);
-  setObjectStore(new FakeObjectStore());
+  objects.reset();
+  setObjectStore(objects);
   setProbeDelayMs(1);
 }
 
@@ -77,6 +82,26 @@ export async function seedDisk(save: boolean): Promise<Seeded> {
     expect(saved.statusCode).toBe(200);
   }
   return { diskId, token };
+}
+
+/** Adds a committed photo to the working state of a disk (not saved). Returns its fileId. */
+export async function addPhoto(
+  s: Seeded,
+  fileId: string,
+  fileName = "holiday.jpg",
+  mimeType = "image/jpeg",
+  expectedGeneration = 0
+): Promise<string> {
+  const hash = hashToken(s.token);
+  const reserved = await files.reservePhotoUpload(s.diskId, hash, { fileId, fileName, mimeType, sizeBytes: 1000 }, expectedGeneration);
+  expect(reserved.outcome).toBe("created");
+  const claim = await files.claimConfirmation(s.diskId, hash, fileId);
+  if (claim.outcome !== "claimed") throw new Error("claim failed");
+  const key = `uploads/committed/${s.diskId}/${fileId}`;
+  const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  objects.seedObject(key, bytes, mimeType, 1000);
+  expect((await files.finalizeConfirmation(s.diskId, fileId, claim.leaseId, key)).outcome).toBe("finalized");
+  return fileId;
 }
 
 export const sharingPath = (diskId: string) => `/disks/${diskId}/sharing`;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { KEEP_URL_TTL_SECONDS } from "./fileConstants";
 import { getObjectStore } from "./objectStore";
 
 // Offline: presigning is computed locally from dummy credentials. No network, no MinIO.
@@ -107,6 +108,27 @@ describe("ObjectStore download URL", () => {
   it("expires in 300 seconds", async () => {
     const u = await downloadUrl();
     expect(u.searchParams.get("X-Amz-Expires")).toBe("300");
+  });
+});
+
+describe("ObjectStore download URL options", () => {
+  const base = { diskId: DISK_ID, fileId: FILE_ID, mimeType: "image/png", fileName: "x.png" };
+
+  it("adds the file name to the disposition and keeps the stored content type", async () => {
+    const { url } = await getObjectStore().createDownloadUrl({ ...base, downloadName: "Beach day.png" });
+    const u = new URL(url);
+    expect(u.searchParams.get("response-content-disposition")).toBe('attachment; filename="Beach day.png"');
+    expect(u.searchParams.get("response-content-type")).toBe("image/png");
+    expect(u.searchParams.get("X-Amz-Expires")).toBe("300");
+  });
+
+  it("honors ttlSeconds in the signature and in expiresAt", async () => {
+    const before = Date.now();
+    const { url, expiresAt } = await getObjectStore().createDownloadUrl({ ...base, ttlSeconds: KEEP_URL_TTL_SECONDS });
+    expect(new URL(url).searchParams.get("X-Amz-Expires")).toBe("60");
+    const delta = Date.parse(expiresAt) - before;
+    expect(delta).toBeGreaterThanOrEqual(59_000);
+    expect(delta).toBeLessThanOrEqual(61_000);
   });
 });
 

@@ -215,6 +215,11 @@
         "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796089579878
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089629662
       }
     ],
     "2.2 Journal the updated expectation": [
@@ -239,6 +244,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672102
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089632500
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089686059
       }
     ],
     "3.3 `POST /shared/files/{fileId}/download` route": [
@@ -246,6 +261,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672133
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089688234
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089726481
       }
     ],
     "3.4 Download route tests": [
@@ -253,6 +278,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672167
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089729058
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089839063
       }
     ],
     "3.5 `backend/scripts/phase5-journey.sh`": [
@@ -260,6 +295,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672198
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089729755
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796093125573
       }
     ],
     "4. Checkpoint - recipient download milestone and commit": [
@@ -267,6 +312,11 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672237
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796093129714
       }
     ],
     "5.1 Magic Patterns gate for undesigned Share states": [
@@ -554,6 +604,20 @@
         "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796089527085
+      }
+    ],
+    "2. Checkpoint - backend sharing milestone, journal and commit": [
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089629698
+      }
+    ],
+    "3. Recipient download operation and journey script": [
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796093125663
       }
     ]
   }
