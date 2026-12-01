@@ -34,7 +34,7 @@ export default function DialogBtn({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`min-h-11 px-6 py-2.5 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`.trim()}
+      className={`min-h-11 px-6 py-2.5 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition-[background-color,color,box-shadow,transform] disabled:cursor-not-allowed disabled:opacity-50 ${v} ${className}`.trim()}
     >
       {children}
     </button>

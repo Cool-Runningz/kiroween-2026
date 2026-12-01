@@ -64,6 +64,8 @@ describe("SleeveScreen", () => {
     expect(screen.queryByText(/sent you something/i)).toBeNull();
     expect(screen.queryByText(/keep this|share/i)).toBeNull();
     expect(container.querySelector("[aria-hidden='true'] button, [aria-hidden='true'] a")).toBeNull();
+    // Phase 6 contrast fix: small eyebrow on felt is paper/90 (paper/80 was 4.41:1 at the lightest dot).
+    expect(screen.getByText("Your disk").className).toContain("text-paper/90");
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });

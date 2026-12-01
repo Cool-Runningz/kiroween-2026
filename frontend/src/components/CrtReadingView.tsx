@@ -177,7 +177,7 @@ export default function CrtReadingView({
           </Btn>
         )}
       </div>
-      <p className="mt-4 font-mono text-xs text-paper/80">{footnote}</p>
+      <p className="mt-4 font-mono text-xs text-paper/90">{footnote}</p>
       <MuteToggle className="mt-2 text-paper/90" />
     </Screen>
   );

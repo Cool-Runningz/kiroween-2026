@@ -19,7 +19,7 @@ interface BtnProps {
 
 // Flat, square-cornered, hard offset shadow, no gradients (ported from reference/hybrid.tsx).
 const base =
-  "inline-block px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-block px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition-[background-color,color,box-shadow,transform] disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<BtnVariant, string> = {
   primary:

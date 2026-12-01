@@ -1,6 +1,6 @@
 # Manual accessibility checklist (Phase 4)
 
-**Status: not run yet.** Every box below is unchecked. Nothing here has been checked against real S3; the local stack uses MinIO, so photo upload results say nothing about the deployed bucket.
+**Status: partly checked by automation. No person has run this checklist, and no screen-reader testing is claimed.** The ticked boxes were ticked by automation only: axe, accessibility-tree, live-region and keyboard checks (sections 3.8 and 3.9, and the notes in section 4), and the Phase 6 real-browser contrast, 200% zoom emulation and focus-ring checks recorded in `docs/phase6-smoke-results.md` (sections 1.1 and 1.4). Each ticked box says "automation, not VoiceOver" or names its method. The VoiceOver pass was **not run in Phase 6, by the user's choice**. Every VoiceOver box (sections 3.1 to 3.7 and the Phase 5 section) remains unchecked, as do boxes with no recorded pass or with a deferred note. Nothing here has been checked against real S3; the local stack uses MinIO, so photo upload results say nothing about the deployed bucket.
 
 jsdom axe tests cannot judge color contrast, so Part 1 covers contrast in a real browser. Record results next to each item (pass, fail, notes) when you run it.
 
@@ -25,18 +25,18 @@ Use the commands in the README sections "Local development", "Phase 2: run and v
 Run axe (or inspect contrast in DevTools) on each surface. Expected: no color-contrast violations at WCAG 2.2 AA (4.5:1 normal text, 3:1 large text and UI parts).
 
 - [ ] Landing
-- [ ] My Disks (empty and with several disks)
-- [ ] Look step of the creator flow
-- [ ] Sleeve screen
+- [x] My Disks (empty and with several disks) (automation, not VoiceOver: axe plus computed-ratio check, Phase 6 task 3.3; the one failure was fixed and re-measured in 3.6)
+- [x] Look step of the creator flow (automation, not VoiceOver: Phase 6 task 3.3, no failures)
+- [x] Sleeve screen (automation, not VoiceOver: Phase 6 task 3.3; two failures fixed and re-measured in 3.6)
 - [ ] CRT (reading, DISK READY, NO DISK FOUND), including dim phosphor text
-- [ ] Desk with contents
+- [x] Desk with contents (automation, not VoiceOver: creator and recipient Desk, Phase 6 task 3.3, no failures)
 - [ ] Each dialog: opened letter, link/tag, photo, add or edit letter, add or edit link, unsaved-changes, delete, rename, first-disk notice
-- [ ] Small mono labels using `ink/60`, `ink/70` or `paper/80` over the felt surface
+- [x] Small mono labels using `ink/60`, `ink/70` or `paper/80` over the felt surface (automation, not VoiceOver: Phase 6 tasks 3.3 and 3.6; labels now `ink/80` and `paper/90`, re-measured 5.11:1 at the lightest felt pixel. The CRT footnote was not re-measured, only its class change confirmed)
 - [ ] Same labels over the walnut surface
 - [ ] Same labels over the slate surface
 - [ ] Mustard text on felt
 - [ ] Mustard focus ring against paper
-- [ ] Text over the textured areas of felt, walnut and slate is checked at the lightest and darkest spots, not only at one sample point. (DevTools only samples one color, so compare against a screenshot where needed.)
+- [x] Text over the textured areas of felt, walnut and slate is checked (automation, not VoiceOver: Phase 6 task 3.3 measured the lightest and darkest texture pixels; walnut and slate were a class swap on felt screens because no real screen uses them) at the lightest and darkest spots, not only at one sample point. (DevTools only samples one color, so compare against a screenshot where needed.)
 - [ ] Text on Kiro purple (Kiro Edition) is white or cream. Expected: no ink text on `#8F46FF`.
 
 ### 1.2 Focus visibility
@@ -65,7 +65,7 @@ Set the viewport to 320 px wide (DevTools responsive mode).
 
 Set browser zoom to 200% at a desktop width (and repeat at 320 px if you can).
 
-- [ ] Landing, My Disks and creator steps: text is not clipped or overlapping, no content lost
+- [x] Landing, My Disks and creator steps: text is not clipped or overlapping, no content lost (automation, not VoiceOver: Phase 6 task 3.4 emulation at 640 x 400 CSS px, device scale factor 2, not a real Cmd-plus run; My Disks and New disk form failures fixed and re-measured in 3.6)
 - [ ] Sleeve and desk: all objects and the mute control are still reachable
 - [ ] Dialogs: scroll within the dialog if needed, buttons stay reachable
 
@@ -205,7 +205,7 @@ Notes: "Save disk" on the Desk and Fill step is ink (rgb(43, 33, 24)) with cream
 
 # Phase 5: sharing and recipient experience
 
-**Status: not run yet.** Every box below is unchecked. The wording in quotes is what the app is meant to say. If VoiceOver reads it slightly differently (for example it adds "dialog" or "button"), that is fine. Mark fail if the text is missing, wrong, read twice, or read at a confusing time.
+**Status: VoiceOver not run; two contrast boxes ticked by automation.** The VoiceOver pass was **not run in Phase 6, by the user's choice**, so every VoiceOver box below (5.1 to 5.8) remains unchecked and no screen-reader testing is claimed. The only ticked boxes are two in 5.0, ticked from the Phase 6 real-browser contrast check recorded in `docs/phase6-smoke-results.md` (automation, not VoiceOver). The wording in quotes is what the app is meant to say. If VoiceOver reads it slightly differently (for example it adds "dialog" or "button"), that is fine. Mark fail if the text is missing, wrong, read twice, or read at a confusing time.
 
 Run date: ____  Browser (Safari or Chrome) and version: ____  macOS version: ____  Tester: ____
 
@@ -220,8 +220,8 @@ jsdom axe cannot check color contrast, so check these in a real browser. Expecte
 - [ ] CRT (reading, DISK READY, error), including the dim phosphor text
 - [ ] Desk on felt, walnut and slate, including the hint line and small mono labels
 - [ ] Opened item dialog (photo, letter, link) on paper
-- [ ] Link unavailable screens (missing, off, gone)
-- [ ] Preview banner and the never-saved preview screen
+- [x] Link unavailable screens (missing, off, gone) (automation, not VoiceOver: Phase 6 task 3.3, axe 0 violations, lowest 5.11:1)
+- [x] Preview banner and the never-saved preview screen (automation, not VoiceOver: Phase 6 task 3.3, axe 0 violations, lowest 4.62:1 and 5.84:1)
 - [ ] "Keep this" and "Copy link" buttons, and their error text
 - [ ] Focus ring visible on felt and on paper in each of the above
 

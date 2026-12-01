@@ -68,7 +68,7 @@ function DiskCard({
           edition={editionFromColors(disk.colors)}
         />
       </div>
-      <div className="-mt-3 bg-paper px-4 py-3 text-ink shadow-lg">
+      <div className="on-paper -mt-3 bg-paper px-4 py-3 text-ink shadow-lg">
         {editionFromColors(disk.colors) === "kiro" && <p className="sr-only">Kiro Edition</p>}
         <p className="font-mono text-xs uppercase tracking-widest text-ink/70">{counts}</p>
         <p className="mt-0.5 flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
@@ -216,7 +216,7 @@ export default function MyDisks() {
 
   return (
     <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 py-10 text-paper">
-      <header className="flex items-end justify-between">
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
         <div>
           <p aria-hidden="true" className="font-hand text-4xl text-mustard">
             your shelf
@@ -225,7 +225,7 @@ export default function MyDisks() {
             My disks
           </ScreenHeading>
         </div>
-        <div className={`flex items-center gap-5 ${mono}`}>
+        <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${mono}`}>
           <label className="flex items-center gap-2 border-b-2 border-paper pb-1">
             <span>Find</span>
             <input
@@ -246,7 +246,7 @@ export default function MyDisks() {
         </div>
       </header>
 
-      <p className="mt-4 max-w-xl font-mono text-xs uppercase tracking-widest text-paper/80">
+      <p className="mt-4 max-w-xl font-mono text-xs uppercase tracking-widest text-paper/90">
         This browser keeps the private edit links for these disks. Bookmark yours, or copy it somewhere safe.{" "}
         <button type="button" onClick={forgetBrowser} className={`${linkButton} uppercase`}>
           Forget this browser

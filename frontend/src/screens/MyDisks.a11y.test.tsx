@@ -91,6 +91,13 @@ describe("My Disks", () => {
     // No visible chip. Only the Kiro disk (c) conveys the edition, in screen-reader-only text.
     expect(screen.getAllByText("Kiro Edition", { selector: "p.sr-only" })).toHaveLength(1);
     expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
+    // Phase 6 fixes: card controls sit in .on-paper (ink focus ring); toolbar wraps; hint is paper/90.
+    for (const name of ["Rename Summer", "Share Summer", "Delete Summer"]) {
+      expect((screen.getByRole("button", { name }) as HTMLElement).closest(".on-paper")).not.toBeNull();
+    }
+    expect(screen.getByRole("link", { name: "Edit Summer" }).closest(".on-paper")).not.toBeNull();
+    expect(screen.getByRole("banner").className).toContain("flex-wrap");
+    expect(screen.getByText(/This browser keeps the private edit links/).className).toContain("text-paper/90");
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });

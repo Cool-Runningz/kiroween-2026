@@ -54,7 +54,7 @@ export default function Sleeve({ disk }: SleeveProps) {
           clipPath: "polygon(0 22%, 18% 22%, 24% 0, 76% 0, 82% 22%, 100% 22%, 100% 100%, 0 100%)",
         }}
       >
-        <p className={`font-mono text-xs uppercase tracking-[0.25em] ${ed === "none" ? "text-ink/70" : "text-ink/80"}`}>
+        <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink/80">
           {!disk ? "Nothing in here" : ed === "none" ? "Handle with care · 3½\"" : `${EDITIONS[ed].name} · Handle with care`}
         </p>
         {ed !== "none" && (

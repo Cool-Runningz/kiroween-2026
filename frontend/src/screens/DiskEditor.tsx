@@ -333,7 +333,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     <Screen
       title={editing ? "Edit disk" : "New disk"}
       customHeading
-      className="grid min-h-screen w-full text-ink lg:grid-cols-[1fr_520px]"
+      className="grid min-h-screen w-full grid-cols-1 text-ink lg:grid-cols-[1fr_520px]"
     >
       <LiveRegion message={announcement} />
 

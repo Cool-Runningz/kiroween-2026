@@ -39,6 +39,8 @@ describe("Sleeve", () => {
     expect(container.querySelector("svg")?.textContent).toContain("SUMMER_24");
     expect(container.querySelector(".rise")).not.toBeNull();
     expect(container.textContent).toContain("Handle with care");
+    // Phase 6 contrast fix: ink/70 on kraft was 4.36:1; ink/80 passes 4.5:1.
+    expect(container.querySelector("p.text-ink\\/80")?.textContent).toContain("Handle with care");
   });
 
   it("shows the disk already risen under reduced motion", () => {

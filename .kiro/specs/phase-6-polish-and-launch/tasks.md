@@ -52,45 +52,45 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
     - Add one Phase 6 bullet under "Specs" in the "How we used Kiro" section of `README.md`. This is the only README edit in Step 1. Other README edits wait for their steps (teardown in Step 5, finalization in Step 10).
     - _Requirements: 1.8_
 
-- [-] 2. Checkpoint - Step 1
+- [x] 2. Checkpoint - Step 1
   - Verify `npm run typecheck`, `npm test` and `npm run build` pass in both packages. Confirm the baseline entry and the gap answers are in `docs/build-journal.md`.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: baseline check and README bullet".
   - Ensure all tests pass, ask the user if questions arise. Stop for the user's approval before Step 2.
   - _Requirements: 1.6, 1.7, 14.2, 14.5_
 
-- [ ] 3. Step 2: Accessibility review
-  - [ ] 3.1 Record the answered gate: VoiceOver timing (Q11) - ANSWERED, no question to ask
+- [x] 3. Step 2: Accessibility review
+  - [x] 3.1 Record the answered gate: VoiceOver timing (Q11) - ANSWERED, no question to ask
     - The user answered: "Let's not worry about testing with VO, but the other a11y checks can happen." The VoiceOver pass will **not** be run in Phase 6. Do not ask again. All other accessibility checks stay in scope: real-browser contrast pass, 200% zoom, focus rings on paper panels, axe, keyboard checks and reduced motion.
     - Record the answer in `docs/build-journal.md`, including that this departs from the requirements' VoiceOver_Pass (Requirement 3) by the user's choice. Do not edit `requirements.md`.
     - _Requirements: 3.1, 3.10, Open Question 11_
-  - [ ] 3.2 List what already has automated results
+  - [x] 3.2 List what already has automated results
     - Read `docs/a11y-manual-checklist.md` (Phase 4 sections 0 to 4 and Phase 5 sections 5.0 to 5.9) and `docs/phase5-smoke-results.md`. List, for the user, each checklist item that already has a recorded automated result, so the user's time goes only to items that need a person. Do not re-run what Phase 5 already proved except the final production subset in Step 9.
     - _Requirements: 3.2_
-  - [ ] 3.3 Contrast pass in a real browser
+  - [x] 3.3 Contrast pass in a real browser
     - Check ports first, reuse the running services, and ask the user to start any that are missing with the `README.md` commands. With the chrome-devtools MCP (axe color-contrast via `evaluate_script`, or the DevTools checker) check: the Share dialog (on, off, never saved, needs a new link, Make a new link confirmation), the recipient Sleeve, CRT, Desk, item dialog and Link unavailable screens on felt, walnut and slate, the Preview banner, and the small mono labels at reduced opacity. Record each result in `docs/phase6-smoke-results.md`.
     - jsdom axe cannot judge contrast, which is why this is a real-browser pass.
     - _Requirements: 3.6_
-  - [ ] 3.4 True 200% zoom check
+  - [x] 3.4 True 200% zoom check
     - Use the emulation the design describes (a 640 by 400 CSS pixel viewport at device scale factor 2, and a root font size of 200%) on the creator and recipient screens. Check no horizontal scroll, no clipped controls, scrollable dialogs and visible focus. If the emulation is unconvincing, ask the user to do a real Cmd-plus run on four screens. Record the result.
     - _Requirements: 3.8_
-  - [ ] 3.5 Focus ring on paper panels
+  - [x] 3.5 Focus ring on paper panels
     - Tab through the Share dialog, the item dialog, the editor panel and the shelf cards. Read the computed outline and ring with `evaluate_script`. Expect a visible ring at least 3:1 on cream (the ink ring on `.on-paper` panels). Record the result.
     - _Requirements: 3.8_
-  - [ ] 3.6 Fix what the passes found
+  - [x] 3.6 Fix what the passes found
     - For each failing pairing, zoom problem or focus problem: adjust the pairing (tokens in `frontend/src/index.css` or the component), add or update a test with an axe check in the same change, and record the change and its reason in `docs/build-journal.md`. If a fix needs a backend change, tell the user first (Requirement 1.2). Re-run the affected check and mark it passed only after the re-run passes.
     - End with `npm run typecheck`, `npm test` and `npm run build` in `frontend/`.
     - _Requirements: 3.4, 3.7, 3.9_
-  - [ ] 3.7 Update the checklist status line
+  - [x] 3.7 Update the checklist status line
     - Rewrite the stale status line at the top of `docs/a11y-manual-checklist.md` ("Every box below is unchecked") so it says honestly: which boxes were ticked by automation (axe, accessibility tree, live-region and keyboard checks), that the VoiceOver pass was **not run in Phase 6** by the user's choice, and that the VoiceOver boxes remain unchecked. Tick no box a person has not run. Do not state or imply that screen-reader testing happened.
     - _Requirements: 3.5, 3.10_
-  - [ ] 3.8 Record that the VoiceOver pass was not run (replaces the VoiceOver run task)
+  - [x] 3.8 Record that the VoiceOver pass was not run (replaces the VoiceOver run task)
     - No VoiceOver session happens in Phase 6. Add a plain entry to `docs/build-journal.md` and a "not run" row in `docs/phase6-smoke-results.md`: VoiceOver not run, by the user's choice; screen-reader behavior is covered only by automated axe, accessibility-tree and live-region checks. No pass is claimed.
     - _Requirements: 3.10, 14.6_
-  - [ ] 3.9 Carry the VoiceOver statement into the README and claim review (replaces the VoiceOver fix task)
+  - [x] 3.9 Carry the VoiceOver statement into the README and claim review (replaces the VoiceOver fix task)
     - Make sure the README known limits (task 19.2) and the claim review (task 19.6) say the VoiceOver pass was not run and make no screen-reader testing claim. Nothing to fix in this task unless automation finds a problem, which is handled in 3.6.
     - _Requirements: 3.10, 15.2_
 
-- [ ] 4. Checkpoint - Step 2
+- [-] 4. Checkpoint - Step 2
   - Verify typecheck, tests and build in `frontend/` if code changed. Confirm `docs/phase6-smoke-results.md` and the checklist reflect only what was run. Journal the findings and fixes.
   - Run `git status` and `git diff --staged`, stage files by name only, check nothing sensitive is staged, and commit with a message such as "Phase 6: accessibility review".
   - Ensure all tests pass, ask the user if questions arise. Stop for approval before Step 3.

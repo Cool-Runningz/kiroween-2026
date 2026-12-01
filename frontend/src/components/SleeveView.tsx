@@ -70,7 +70,7 @@ export default function SleeveView({
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
     <Screen key="ready" title={title} customHeading className={shell}>
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/80">{eyebrow}</p>
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/90">{eyebrow}</p>
       <ScreenHeading className="mt-3 max-w-4xl break-words text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
         {headline}
       </ScreenHeading>

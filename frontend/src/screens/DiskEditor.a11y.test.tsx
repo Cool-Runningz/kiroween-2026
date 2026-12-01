@@ -55,6 +55,8 @@ describe("Disk Editor, Look step", () => {
   it("has no axe violations and one h1", async () => {
     const { container } = render(<Router />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    // Phase 6 zoom fix: a single minmax(0,1fr) column below lg so the panel cannot widen the page.
+    expect(container.querySelector("main")?.className ?? container.firstElementChild?.className).toContain("grid-cols-1");
     const results = await axe.run(container, axeOptions);
     expect(results.violations).toEqual([]);
   });

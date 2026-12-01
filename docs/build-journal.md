@@ -4,6 +4,65 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-12-01 - Phase 6: Accessibility review (Step 2)
+**Covers:** phase-6-polish-and-launch tasks 3.1-3.9
+**What was built:**
+- Real-browser checks on the local stack: contrast on every screen (axe plus a computed-ratio check), 200% zoom emulation, and the focus ring on paper panels. Results are in `docs/phase6-smoke-results.md`.
+- Frontend-only fixes: sleeve line `ink/70` to `ink/80` (4.36 to 5.65:1); small felt labels `paper/80` to `paper/90` (4.41 to 5.11:1 at the lightest felt pixel); My Disks toolbar wraps; New disk form is one column below `lg`; shelf cards wrapped in `.on-paper` (focus ring 1.78 to 13.44:1); red buttons no longer animate the outline colour.
+- Assertions added to four existing a11y and sleeve test files. Frontend `typecheck`, `npm test` (562 tests, 62 files) and `build` pass. Nothing under `backend/` changed.
+- `docs/a11y-manual-checklist.md` ticks only boxes that automation covered, each marked "automation, not VoiceOver".
+**Concepts explained:**
+- **Why jsdom axe cannot judge contrast:** jsdom has no layout engine or painting, so it does not know the real colours behind text. Contrast needs a real browser.
+- **Text over a textured background:** felt is a base colour with a dot pattern. One sample point can miss the worst case, so text is measured against the lightest and the darkest pixel the texture can produce.
+- **200% zoom:** it halves the CSS viewport. A 1280 px window at 200% behaves like 640 CSS px at device scale factor 2. Emulating that is a good layout check but is not a real Cmd-plus, which has browser UI and zoom-level behaviour.
+- **Focus ring contrast:** the ring is a UI part and needs 3:1 against the background it sits on. The mustard ring is 1.78:1 on cream paper, so `.on-paper` switches it to ink (13.44:1).
+- **axe "incomplete" versus "violation":** a violation is a proven failure. Incomplete means axe could not decide (for example a gradient behind text). It is not a pass, so a second measurement was needed.
+**Decisions:**
+- VoiceOver was skipped by the user's choice, which departs from Requirement 3. No screen-reader pass is claimed.
+- Fixes were the smallest frontend-only token and class changes.
+- Three minor 200% items were deferred (add-letter textarea taller than its dialog, recipient CRT title cut short, Share dialog Close "x" scrolls away). The user said they are okay with this.
+**Challenges:**
+- The felt labels came back only "incomplete" in axe, so a second measurement was needed to find the F2 failure.
+- The Share "needs a new link" state could not be reached from the UI. It is covered by jsdom tests only.
+- The browser tool echoed a throwaway share fragment once in its own output. That disk was deleted and nothing was recorded.
+- No screen uses walnut or slate, so they were checked by swapping the root class on felt screens.
+**Takeaways:**
+- A tool that says "incomplete" has not passed anything. Measure it another way.
+- Say what an emulation is. Emulated 200% zoom is evidence for layout, and a real Cmd-plus check is still worth doing on four screens.
+**Who did what:**
+- The user decided to skip VoiceOver and accepted the deferred zoom items. Kiro ran the checks and made the fixes.
+- Understanding not confirmed (Kiro-implemented work).
+- Check yourself: (1) Why is one colour sample not enough over a dotted felt background? (2) What is the difference between an axe violation and an incomplete result?
+
+---
+
+## 2026-12-01 - Phase 6: Task 3.6, fixes from the contrast, zoom and focus passes
+**Changed (frontend only, no new dependency):**
+- Contrast F1: sleeve line "Handle with care" `text-ink/70` to `text-ink/80` (`Sleeve.tsx`). Was 4.36:1 on kraft, now 5.65:1.
+- Contrast F2: `text-paper/80` to `text-paper/90` on the sleeve eyebrow (`SleeveView.tsx`), the CRT footnote (`CrtReadingView.tsx`) and the My Disks hint line (`MyDisks.tsx`). Was 4.41:1 at the lightest felt dot, now 5.11:1. Landing's footer line and the `Capacity` dark variant also use `paper/80`; they were not in the failing list and were left alone.
+- Zoom Z1: My Disks header and toolbar row wrap (`flex-wrap` plus gaps). Zoom Z2: New disk screen uses `grid-cols-1` below `lg` (`DiskEditor.tsx`). Both now report `scrollWidth` 640 on a 640 px viewport at 16px and at 200% root font.
+- Focus F1: `on-paper` on the shelf card's paper block (`MyDisks.tsx`). Focus ring on card controls is now the ink ring (13.44:1).
+- White outline flash on red primary buttons: `Btn.tsx` and `DialogBtn.tsx` now transition only background-color, color, box-shadow and transform, so the outline colour no longer animates from `currentColor`. Not seen in four samples after the change.
+**Tests:** added assertions to `MyDisks.a11y.test.tsx` (card controls inside `.on-paper`, header `flex-wrap`, hint `paper/90`), `Sleeve.test.tsx` (`ink/80`), `SleeveScreen.a11y.test.tsx` (eyebrow `paper/90`) and `DiskEditor.a11y.test.tsx` (`grid-cols-1`). The existing axe checks in those files still pass. No existing expectation changed.
+**Deferred minor notes:** add-letter textarea taller than the dialog at 200% root font; recipient Desk CRT title cut short at 200%; Share dialog Close "x" scrolls away at 200%. Each is reachable by scrolling or Esc.
+**Re-check:** done in the browser for F1, F2 (sleeve eyebrow, My Disks hint, Forget button), Z1, Z2, Focus F1 and the outline flash; see `docs/phase6-smoke-results.md`. Throwaway local disk deleted.
+
+## 2026-12-01 - Phase 6: VoiceOver timing answered (Q11)
+**Covers:** phase-6-polish-and-launch task 3.1
+**What was built:**
+- No product code. This entry records the user's answer to Open Question 11 (when to run the VoiceOver pass).
+**Decisions:**
+- The user answered: "Let's not worry about testing with VO, but the other a11y checks can happen."
+- The VoiceOver pass will not be run in Phase 6.
+- This departs from Requirement 3 (VoiceOver_Pass) by the user's choice. `requirements.md` is not edited.
+- All other accessibility checks stay in scope: real-browser contrast pass, 200% zoom, focus rings on paper panels, axe, keyboard checks and reduced motion.
+**Takeaways:**
+- Without a VoiceOver session, screen-reader behavior is covered only by automated axe, accessibility-tree and live-region checks. No screen-reader pass is claimed.
+**Who did what:**
+- The user made the decision. Kiro recorded it.
+- Understanding not confirmed.
+---
+
 ## 2026-12-01 - Phase 6: Baseline checks and carried gaps
 **Covers:** phase-6-polish-and-launch tasks 1.1-1.4
 **What was built:**
