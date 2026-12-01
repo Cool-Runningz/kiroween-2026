@@ -11,6 +11,7 @@ import type {
   DiskRecord,
   DisksRepository,
   SaveDiskResult,
+  SharingWriteResult,
 } from "../lib/disksRepository";
 
 export interface IdentityRecord {
@@ -36,6 +37,15 @@ export interface FakeDisksRepository extends DisksRepository {
   /** Set totalPublishedSize directly. Throws if the disk does not exist. */
   setTotalPublishedSize(diskId: string, size: number): void;
   getStoredDisk(diskId: string): DiskRecord | undefined;
+  /**
+   * Freeze the GSI2 view at its current state. While frozen, findDiskIdsByShareKey answers from that
+   * snapshot: a key written after the freeze is not found yet, a key replaced or removed after the freeze is still found.
+   */
+  freezeIndex(): void;
+  /** Let GSI2 catch up with the main table again. */
+  thawIndex(): void;
+  /** Number of write calls (create, draft update, save, delete, sharing writes) attempted since construction or reset. Reads and test helpers do not count. */
+  writeCount(): number;
   /**
    * The live (uncloned) disk map keyed by PK. Shared with the fake file store so
    * counter updates land on the same Disk_Items. Tests should not use this directly.
@@ -94,12 +104,67 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     return disk;
   };
 
+  // GSI2 is a separate view of the main table. null = in step with the live disks; a map = frozen snapshot (diskId -> GSI2PK).
+  let frozenIndex: Map<string, string> | null = null;
+  let writes = 0;
+
+  const ownedLive = (disk: DiskRecord | undefined, tokenHash: string): disk is DiskRecord =>
+    !!disk && disk.GSI1PK === mgmt(tokenHash) && disk.deleting !== true;
+
   return {
+    async setSharingEnabled(diskId, tokenHash, enabled, firstShareKey): Promise<SharingWriteResult> {
+      writes += 1;
+      const disk = disks.get(diskKey(diskId));
+      // Same conditions as the real UpdateItem: owner, not deleting, and savedAt when enabling.
+      if (!ownedLive(disk, tokenHash)) return { outcome: "not-found" };
+      if (enabled && disk.savedAt === undefined) return { outcome: "not-saved" };
+      if (enabled) {
+        disk.sharingEnabled = true;
+        // if_not_exists on both attributes, written together.
+        if (disk.shareCounter === undefined) disk.shareCounter = 1;
+        if (disk.GSI2PK === undefined) disk.GSI2PK = firstShareKey;
+      } else {
+        disk.sharingEnabled = false;
+      }
+      return { outcome: "ok", disk: clone(disk) };
+    },
+
+    async regenerateShareLink(diskId, tokenHash, expectedCounter, newKey): Promise<SharingWriteResult> {
+      writes += 1;
+      const disk = disks.get(diskKey(diskId));
+      if (!ownedLive(disk, tokenHash)) return { outcome: "not-found" };
+      if (disk.shareCounter === undefined) return { outcome: "no-link" };
+      if (disk.shareCounter !== expectedCounter) return { outcome: "stale" };
+      disk.shareCounter += 1;
+      disk.GSI2PK = newKey; // sharingEnabled is never touched
+      return { outcome: "ok", disk: clone(disk) };
+    },
+
+    async findDiskIdsByShareKey(shareKey) {
+      if (frozenIndex) {
+        return [...frozenIndex].filter(([, key]) => key === shareKey).map(([diskId]) => diskId);
+      }
+      return [...disks.values()].filter((d) => d.GSI2PK === shareKey).map((d) => d.diskId);
+    },
+
+    freezeIndex() {
+      if (frozenIndex) return;
+      frozenIndex = new Map(
+        [...disks.values()].flatMap((d): [string, string][] => (d.GSI2PK ? [[d.diskId, d.GSI2PK]] : []))
+      );
+    },
+    thawIndex() {
+      frozenIndex = null;
+    },
+    writeCount() {
+      return writes;
+    },
     async identityExists(tokenHash) {
       return identities.has(ownerKey(tokenHash));
     },
 
     async createDiskWithNewIdentity(input) {
+      writes += 1;
       const item = buildDiskItem(input);
       // Both puts are conditional on attribute_not_exists(PK); the transaction is all or nothing.
       if (identities.has(ownerKey(input.tokenHash)) || disks.has(item.PK)) {
@@ -115,6 +180,7 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     },
 
     async createDisk(input) {
+      writes += 1;
       const item = buildDiskItem(input);
       if (disks.has(item.PK)) throw new Error("Repository operation failed");
       disks.set(item.PK, item);
@@ -137,6 +203,7 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     },
 
     async updateDiskDraft(diskId, tokenHash, draft: DiskDraft) {
+      writes += 1;
       const disk = disks.get(diskKey(diskId));
       if (!disk || disk.GSI1PK !== mgmt(tokenHash) || disk.deleting === true) return null;
       disk.draft = {
@@ -149,6 +216,7 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     },
 
     async saveDisk(diskId, tokenHash, expectedGeneration): Promise<SaveDiskResult> {
+      writes += 1;
       const disk = disks.get(diskKey(diskId));
       if (!disk || disk.GSI1PK !== mgmt(tokenHash) || disk.deleting === true) {
         return { outcome: "not-found" };
@@ -166,6 +234,7 @@ export function createFakeDisksRepository(): FakeDisksRepository {
     },
 
     async deleteDisk(diskId, tokenHash) {
+      writes += 1;
       const disk = disks.get(diskKey(diskId));
       if (!disk || disk.GSI1PK !== mgmt(tokenHash)) return false;
       disks.delete(diskKey(diskId)); // never touches the identity
@@ -216,6 +285,8 @@ export function createFakeDisksRepository(): FakeDisksRepository {
       identities.clear();
       forcedList = null;
       forcedCount = null;
+      frozenIndex = null;
+      writes = 0;
     },
   };
 }

@@ -26,6 +26,16 @@ export class FakeObjectStore implements ObjectStore {
   /** Number of list pages fetched by listByPrefix calls since construction or reset. */
   listPageCount = 0;
 
+  /** Inputs of every createDownloadUrl call, in order. */
+  readonly downloadCalls: Array<{
+    diskId: string;
+    fileId: string;
+    mimeType: string;
+    fileName: string;
+    downloadName?: string;
+    ttlSeconds?: number;
+  }> = [];
+
   // ---- ObjectStore ----
 
   async createUploadUrl(input: {
@@ -45,10 +55,15 @@ export class FakeObjectStore implements ObjectStore {
     fileId: string;
     mimeType: string;
     fileName: string;
+    downloadName?: string;
+    ttlSeconds?: number;
   }): Promise<{ url: string; expiresAt: string }> {
+    this.downloadCalls.push({ ...input });
     return {
       url: `fake://download/${input.diskId}/${input.fileId}`,
-      expiresAt: new Date(Date.now() + DOWNLOAD_URL_TTL_SECONDS * 1000).toISOString(),
+      expiresAt: new Date(
+        Date.now() + (input.ttlSeconds ?? DOWNLOAD_URL_TTL_SECONDS) * 1000
+      ).toISOString(),
     };
   }
 
@@ -159,5 +174,6 @@ export class FakeObjectStore implements ObjectStore {
     this.deleteFailures.clear();
     this.pageSize = Infinity;
     this.listPageCount = 0;
+    this.downloadCalls.length = 0;
   }
 }

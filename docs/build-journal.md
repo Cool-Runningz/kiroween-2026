@@ -4,6 +4,47 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: Backend sharing operations and the published-view read path
+
+**Covers:** phase-5-sharing tasks 1.1-1.12 (and 2.2)
+
+**What was built:**
+- Sharing operations for the creator: read sharing state, turn the link on or off, make a new link (`GET` and `PUT /disks/{diskId}/sharing`, `POST /disks/{diskId}/sharing/regenerate`), plus a creator preview route (`GET /disks/{diskId}/preview`).
+- The recipient route `GET /shared/disk`, which returns the published view of a disk for a sharing token.
+- Token derivation in `backend/src/lib/shareTokens.ts` using a server secret, and a template parameter for that secret.
+
+**Concepts explained:**
+- **HMAC-derived tokens:** the token is computed from the disk and a server secret with HMAC (a keyed hash), so the server can recompute it on demand. The table stores only its hash, yet the link can be shown again by recomputing it. If the secret changes, the recomputed token no longer matches the stored hash. `needsNewLink` reports that, and "Make a new link" stores a fresh hash.
+- **Eventually consistent GSI vs strongly consistent read:** see "Phase 2: Spec approved, test library and disk options added" for the basics. A recipient looks the disk up through the GSI (it can lag), so every recipient read then re-reads the disk by its main key and compares the stored `GSI2PK` with the token's. A stale index entry cannot grant access.
+- **A consistent snapshot of one generation:** a disk's files are read in several pages. The read fixes one `publishedGeneration` first, so a Save in the middle cannot mix files from two generations.
+- **404 vs 410 order:** the checks run in a fixed order. Unknown, deleted and never-saved disks all answer the same 404, so a caller cannot tell them apart. 410 `LINK_OFF` is only for the current token on a saved disk that is not being deleted.
+- **CloudFormation `NoEcho`:** a parameter marked `NoEcho` is hidden in console and CLI output. It is not hidden from the Lambda, which receives it as an environment variable.
+
+**Decisions:**
+- Derive the token instead of storing it (needed so the link can be shown again).
+- 410 `LINK_OFF` only for the current token on a saved, non-deleting disk.
+- A bounded `linkReady` probe (3 tries, about 150 ms) instead of promising the link works immediately.
+- Build the preview route (Decision 5, option B).
+- Fail closed with a 500 if the secret is missing.
+
+**Challenges:**
+- The `deletingMatrix` route-list test failed after the new routes were registered, until its list was updated (expected).
+- `readPublishedSnapshot` needed a third `deps` argument to avoid an import cycle.
+- The first `/health` after a SAM Local restart returned 404, then 200. The cause is unknown.
+
+**Updated test expectation (Requirement 16.3):** `backend/src/modules/deletingMatrix.test.ts` gained four matrix rows (`GET` and `PUT /disks/{diskId}/sharing`, `POST /disks/{diskId}/sharing/regenerate`, `GET /disks/{diskId}/preview`) and one `EXEMPT` entry (`GET /shared/disk`). No existing assertion changed. The route-coverage test now expects 5 more routes.
+
+**Takeaways:**
+- A token you can recompute needs a secret you must keep stable. Changing it breaks old links until each is regenerated.
+- Never trust an index alone for access. Confirm against the main item.
+
+**Who did what:**
+- You approved the decisions and the template change, chose the preview, generated the approval gates, asked whether Kiro could verify things itself, and restarted SAM Local.
+- Kiro implemented everything else. It generated the secret into the git-ignored `backend/env.json` without printing it, and ran `sam build` and `sam validate --lint` (the secret appeared 0 times in the output). Understanding not confirmed for the Kiro-implemented concepts.
+- Check yourself: (1) Why can the link be shown again if only a hash is stored? (2) Why does a recipient read re-read the disk after the GSI lookup?
+
+---
+
 ## 2026-11-29 - Phase 4: Dialog designs ported, browser-check bugs fixed, and a quieter Kiro Edition
 
 **Covers:** phase-4-desk-experience, tasks 25.1-25.6

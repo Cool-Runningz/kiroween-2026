@@ -16,6 +16,7 @@ import { randomUUID } from "node:crypto";
 import { CAPACITY_LIMIT_BYTES, ITEM_LIMIT, LEASE_MS, LEASE_SAFETY_MS } from "../lib/fileConstants";
 import type { DiskRecord } from "../lib/disksRepository";
 import type { FileRecord, FileStore, FileType, ItemAddOutcome } from "../lib/fileStore";
+import { isInPublishedView } from "../lib/publishedView";
 import type { FakeDisksRepository } from "./fakeDisksRepository";
 
 export interface FakeFileStore extends FileStore {
@@ -50,6 +51,13 @@ export interface FakeFileStoreOptions {
    * interleave in whatever order the hook produces. Omitted = fully synchronous as before.
    */
   yieldPoint?: () => Promise<void>;
+  /** File_Items per page in listPublishedFiles (like a DynamoDB Query page). Default: one page. */
+  pageSize?: number;
+  /**
+   * Awaited after each listPublishedFiles page has been read (pageNumber starts at 1, the last page included)
+   * and before the next page is read. A test can run a Save or edits here. Each page reads current state.
+   */
+  onPage?: (pageNumber: number) => Promise<void>;
 }
 
 export function createFakeFileStore(
@@ -167,6 +175,30 @@ export function createFakeFileStore(
   }
 
   const store: FakeFileStore = {
+    /** No ownership check and no writes. Pages are read in SK order, each from the state at that moment, all filtered with `generation`. */
+    async listPublishedFiles(diskId, generation) {
+      const size = options.pageSize ?? Infinity;
+      const out: FileRecord[] = [];
+      let lastSk: string | undefined;
+      for (let pageNumber = 1; ; pageNumber += 1) {
+        const remaining = [...files.values()]
+          .filter((f) => f.diskId === diskId && (lastSk === undefined || f.SK > lastSk))
+          .sort((a, b) => (a.SK < b.SK ? -1 : a.SK > b.SK ? 1 : 0));
+        const page = remaining.slice(0, size);
+        for (const f of page) if (isInPublishedView(f, generation)) out.push(clone(f));
+        if (page.length > 0) lastSk = page[page.length - 1].SK;
+        const more = remaining.length > page.length;
+        if (options.onPage) await options.onPage(pageNumber);
+        if (!more) break;
+      }
+      return out;
+    },
+
+    async getPublishedFile(diskId, fileId, generation) {
+      const f = files.get(fileKey(diskId, fileId));
+      return f && isInPublishedView(f, generation) ? clone(f) : null;
+    },
+
     async reservePhotoUpload(diskId, tokenHash, input, expectedGeneration) {
       return addItem(diskId, tokenHash, { ...input, type: "photo" }, expectedGeneration);
     },

@@ -1,6 +1,7 @@
 import type { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { handler, routes } from "../app";
+import { SHARE_SECRET_ENV } from "../lib/shareTokens";
 import { setFileStore, setObjectStore } from "../lib/storeProviders";
 import { hashToken } from "../lib/tokens";
 import { createFakeDisksRepository } from "../test/fakeDisksRepository";
@@ -21,8 +22,12 @@ import { setDisksRepository } from "./disks";
 const repo = createFakeDisksRepository();
 const files = createFakeFileStore(repo);
 let objects = new FakeObjectStore();
+let savedShareSecret: string | undefined;
 
 beforeEach(() => {
+  // The sharing routes derive links from this secret; a throwaway value, never printed.
+  savedShareSecret = process.env[SHARE_SECRET_ENV];
+  process.env[SHARE_SECRET_ENV] = "a1".repeat(32);
   repo.reset();
   files.reset();
   objects = new FakeObjectStore();
@@ -32,6 +37,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (savedShareSecret === undefined) delete process.env[SHARE_SECRET_ENV];
+  else process.env[SHARE_SECRET_ENV] = savedShareSecret;
   vi.restoreAllMocks();
   setDisksRepository(null);
   setFileStore(null);
@@ -222,6 +229,32 @@ const MATRIX: Record<string, MatrixCase[]> = {
       request: (f) => ({ method: "DELETE", path: `/disks/${f.diskId}/files/${f.committedPhotoId}` }),
     },
   ],
+  "GET /disks/{diskId}/sharing": [
+    { name: "read sharing", liveStatus: 200, request: (f) => ({ method: "GET", path: `/disks/${f.diskId}/sharing` }) },
+  ],
+  "PUT /disks/{diskId}/sharing": [
+    {
+      name: "set sharing",
+      liveStatus: 200,
+      request: (f) => ({ method: "PUT", path: `/disks/${f.diskId}/sharing`, body: { enabled: false } }),
+    },
+  ],
+  "POST /disks/{diskId}/sharing/regenerate": [
+    {
+      name: "regenerate link",
+      // The live twin has no link yet, so it is refused with 409 NO_LINK_YET, not 404.
+      liveStatus: 409,
+      request: (f) => ({ method: "POST", path: `/disks/${f.diskId}/sharing/regenerate` }),
+    },
+  ],
+  "GET /disks/{diskId}/preview": [
+    {
+      name: "preview",
+      // The live twin was never saved, so it is refused with 409 NOT_SAVED_YET, not 404.
+      liveStatus: 409,
+      request: (f) => ({ method: "GET", path: `/disks/${f.diskId}/preview` }),
+    },
+  ],
 };
 
 /** Registered routes that are not matrix rows, each with the reason and its own test below. */
@@ -230,6 +263,7 @@ const EXEMPT: Record<string, string> = {
   "GET /disks": "lists the creator's disks and omits deleting ones",
   "POST /disks": "creates a new disk; targets no existing disk",
   "DELETE /disks/{diskId}": "resumes the sweep (the one exempt route)",
+  "GET /shared/disk": "recipient route; a deleting disk is indistinguishable from unknown (covered in shared.test.ts)",
 };
 
 function snapshot(diskIds: string[]) {

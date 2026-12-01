@@ -1,0 +1,560 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Approval gate: tell the user what changes and why, then wait": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671540
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088678402
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088680385
+      }
+    ],
+    "1.2 Token module `backend/src/lib/shareTokens.ts`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671574
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088684305
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088735871
+      }
+    ],
+    "1.3 Template parameter, env files and the `sam local` NoEcho check": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671657
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088743009
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089118028
+      }
+    ],
+    "1.4 Published-view rules, response helper and auth export": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671688
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088684347
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088736446
+      }
+    ],
+    "1.5 Repository and file-store additions": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671722
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088743070
+      },
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088802312
+      }
+    ],
+    "1.6 Test fakes: lagging index, paging hook, write counter": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671760
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089124687
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089202559
+      }
+    ],
+    "1.7 Published snapshot reader and access functions": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671839
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089204648
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089286831
+      }
+    ],
+    "1.8 Creator routes in `modules/sharing.ts` and `app.ts`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671871
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089289087
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089340487
+      }
+    ],
+    "1.9 Recipient read route in `modules/shared.ts` and `app.ts`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671905
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089343736
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089460142
+      }
+    ],
+    "1.10 Update the `deletingMatrix` route list (known test update)": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671944
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089463305
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089526939
+      }
+    ],
+    "1.11 Creator route tests including `needsNewLink`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088671980
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089344075
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089460829
+      }
+    ],
+    "1.12 Recipient route tests and no-secrets-in-logs check": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672013
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089464109
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089527037
+      }
+    ],
+    "2.1 Verify and commit step 1": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672043
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089579878
+      }
+    ],
+    "2.2 Journal the updated expectation": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672071
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089534630
+      },
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089577202
+      }
+    ],
+    "3.1 Object store `downloadName` and `ttlSeconds`, sanitizer and constant": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672102
+      }
+    ],
+    "3.3 `POST /shared/files/{fileId}/download` route": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672133
+      }
+    ],
+    "3.4 Download route tests": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672167
+      }
+    ],
+    "3.5 `backend/scripts/phase5-journey.sh`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672198
+      }
+    ],
+    "4. Checkpoint - recipient download milestone and commit": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672237
+      }
+    ],
+    "5.1 Magic Patterns gate for undesigned Share states": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672269
+      }
+    ],
+    "5.2 Error messages for the new codes": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672301
+      }
+    ],
+    "5.3 Sharing API module and `patchDisk`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672331
+      }
+    ],
+    "5.4 `useSharing` hook": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672363
+      }
+    ],
+    "5.5 `NewLinkDialog`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672393
+      }
+    ],
+    "5.6 `ShareDialog` and `SharePanel`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672422
+      }
+    ],
+    "5.7 My Disks Share button, status text and the known test update": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672455
+      }
+    ],
+    "6.1 Verify and commit step 3": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672488
+      }
+    ],
+    "6.2 Journal the updated expectation": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672521
+      }
+    ],
+    "7.1 Record the baseline": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672555
+      }
+    ],
+    "7.2 Optional props on desk components": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672588
+      }
+    ],
+    "7.3 Extract `SleeveView`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672622
+      }
+    ],
+    "7.4 Extract `CrtReadingView`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672655
+      }
+    ],
+    "7.5 Extract `DeskSurface`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672688
+      }
+    ],
+    "7.6 Confirm and journal": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672722
+      }
+    ],
+    "8. Checkpoint - seam milestone and commit": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672756
+      }
+    ],
+    "9.1 Confirmation gate: URL shape, edition, Keep behavior, CRT text": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672788
+      }
+    ],
+    "9.2 Branded token types and the fragment reader": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672821
+      }
+    ],
+    "9.3 Router `/d` route, titles, `no-referrer` and `noindex`": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672855
+      }
+    ],
+    "9.4 Recipient API and store": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672888
+      }
+    ],
+    "9.5 Small recipient libraries": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672919
+      }
+    ],
+    "9.6 `RecipientFlow` and recipient Sleeve": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088672973
+      }
+    ],
+    "9.7 Recipient CRT reading": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673004
+      }
+    ],
+    "9.8 Recipient bar and Desk": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673039
+      }
+    ],
+    "9.9 Item modal and Keep this": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673072
+      }
+    ],
+    "9.10 Link unavailable": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673107
+      }
+    ],
+    "9.11 Recipient accessibility and motion sweep": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673139
+      }
+    ],
+    "9.12 Recipient flow tests": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673171
+      }
+    ],
+    "10. Checkpoint - recipient flow milestone and commit": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673205
+      }
+    ],
+    "11.1 Confirmation gate: preview and its entry": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673242
+      }
+    ],
+    "11.2 Preview route and source": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673272
+      }
+    ],
+    "11.3 Banner, disabled Keep, never-saved message and Back to editing": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673305
+      }
+    ],
+    "11.4 Desk Preview button": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673337
+      }
+    ],
+    "11.5 Preview tests": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673371
+      }
+    ],
+    "12. Checkpoint - creator preview milestone and commit": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673405
+      }
+    ],
+    "13.1 Browser smoke check with the chrome-devtools MCP": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673441
+      }
+    ],
+    "13.2 Manual VoiceOver checklist": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673472
+      }
+    ],
+    "13.3 Build journal entry": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673503
+      }
+    ],
+    "13.4 Final regression run": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673535
+      }
+    ],
+    "14. Final checkpoint - full verification and commit": [
+      {
+        "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796088673568
+      }
+    ],
+    "1. Backend sharing operations and the Generation_Filter read path": [
+      {
+        "executionId": "cc38b1bb-74d6-4319-8716-8747ad3c5ccd",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796089527085
+      }
+    ]
+  }
+}

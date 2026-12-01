@@ -7,7 +7,7 @@ export type AuthResult = { ok: true; tokenHash: string } | { ok: false };
 const BEARER_PREFIX = "Bearer ";
 
 /** Finds the Authorization header value, matching the header name case-insensitively. */
-function findAuthorizationHeader(event: APIGatewayProxyEvent): string | undefined {
+export function findAuthorizationHeader(event: APIGatewayProxyEvent): string | undefined {
   const headers = event.headers;
   if (!headers) return undefined;
   for (const key of Object.keys(headers)) {

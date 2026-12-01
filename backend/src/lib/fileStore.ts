@@ -19,6 +19,7 @@ import type { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { getDocumentClient } from "./db";
 import { CAPACITY_LIMIT_BYTES, ITEM_LIMIT, LEASE_MS, LEASE_SAFETY_MS } from "./fileConstants";
 import type { DiskRecord } from "./disksRepository";
+import { isInPublishedView } from "./publishedView";
 
 export type FileType = "photo" | "note" | "link";
 
@@ -129,6 +130,14 @@ export interface FileStore {
     tokenHash: string
   ): Promise<{ files: FileRecord[]; pendingUploads: FileRecord[] } | null>;
   getFile(diskId: string, tokenHash: string, fileId: string): Promise<FileRecord | null>;
+
+  /**
+   * Every File_Item of the disk, consistent reads, all pages, each filtered with
+   * isInPublishedView(file, generation). No ownership check: callers check access first.
+   */
+  listPublishedFiles(diskId: string, generation: number): Promise<FileRecord[]>;
+  /** One consistent GetItem; returns the record only if isInPublishedView(file, generation). */
+  getPublishedFile(diskId: string, fileId: string, generation: number): Promise<FileRecord | null>;
 
   /** Sets the Deleting_Marker; idempotent. False when the disk is missing or not owned. */
   startDiskDeletion(diskId: string, tokenHash: string): Promise<boolean>;
@@ -838,6 +847,40 @@ export function createDynamoFileStore(
       }
     },
 
+    async listPublishedFiles(diskId, generation) {
+      try {
+        const out: FileRecord[] = [];
+        let startKey: Record<string, unknown> | undefined;
+        do {
+          const res = await doc.send(
+            new QueryCommand({
+              TableName: tableName(),
+              KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
+              ExpressionAttributeValues: { ":pk": `DISK#${diskId}`, ":prefix": "FILE#" },
+              ConsistentRead: true,
+              ExclusiveStartKey: startKey,
+            })
+          );
+          for (const f of (res.Items ?? []) as FileRecord[]) {
+            if (isInPublishedView(f, generation)) out.push(f);
+          }
+          startKey = res.LastEvaluatedKey;
+        } while (startKey);
+        return out;
+      } catch (error) {
+        return failGeneric(error, "listPublishedFiles");
+      }
+    },
+
+    async getPublishedFile(diskId, fileId, generation) {
+      try {
+        const f = await getFileItem(diskId, fileId);
+        return f && isInPublishedView(f, generation) ? f : null;
+      } catch (error) {
+        return failGeneric(error, "getPublishedFile");
+      }
+    },
+
     /** Returns the item as stored (including a removed one); callers decide what that means. */
     async getFile(diskId, tokenHash, fileId) {
       try {
@@ -871,6 +914,8 @@ function createStubFileStore(): FileStore {
     removeFile: async () => notImplemented("removeFile"),
     listWorkingFiles: async () => notImplemented("listWorkingFiles"),
     getFile: async () => notImplemented("getFile"),
+    listPublishedFiles: async () => notImplemented("listPublishedFiles"),
+    getPublishedFile: async () => notImplemented("getPublishedFile"),
     startDiskDeletion: async () => notImplemented("startDiskDeletion"),
     listAllFileItemsForDelete: async () => notImplemented("listAllFileItemsForDelete"),
     deleteFileItems: async () => notImplemented("deleteFileItems"),

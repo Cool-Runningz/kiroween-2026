@@ -18,6 +18,13 @@ import {
   editFileHandler,
   removeFileHandler,
 } from "./modules/files";
+import {
+  getSharingHandler,
+  setSharingHandler,
+  regenerateSharingHandler,
+  previewHandler,
+} from "./modules/sharing";
+import { getSharedDiskHandler } from "./modules/shared";
 import { notFound, serverError } from "./lib/response";
 import { Route, findRoute } from "./lib/router";
 
@@ -38,6 +45,11 @@ export const routes: Route[] = [
   { method: "POST", template: "/disks/{diskId}/files", handler: createFileHandler },
   { method: "PUT", template: "/disks/{diskId}/files/{fileId}", handler: editFileHandler },
   { method: "DELETE", template: "/disks/{diskId}/files/{fileId}", handler: removeFileHandler },
+  { method: "GET", template: "/disks/{diskId}/sharing", handler: getSharingHandler },
+  { method: "PUT", template: "/disks/{diskId}/sharing", handler: setSharingHandler },
+  { method: "POST", template: "/disks/{diskId}/sharing/regenerate", handler: regenerateSharingHandler },
+  { method: "GET", template: "/disks/{diskId}/preview", handler: previewHandler },
+  { method: "GET", template: "/shared/disk", handler: getSharedDiskHandler },
 ];
 
 export const handler = async (

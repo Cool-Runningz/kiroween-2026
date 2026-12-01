@@ -20,6 +20,7 @@ import {
   conflict,
   conflictWithRetry,
   created,
+  noStore,
   notFound,
   ok,
   serverError,
@@ -112,9 +113,6 @@ async function toPublicFile(file: FileRecord, diskId: string): Promise<PublicFil
   return base;
 }
 
-function withNoStore(result: APIGatewayProxyResult): APIGatewayProxyResult {
-  return { ...result, headers: { ...result.headers, "Cache-Control": "no-store" } };
-}
 
 // --- Handlers --------------------------------------------------------------
 
@@ -203,7 +201,7 @@ export async function retryUploadHandler(
     sizeBytes: file.sizeBytes ?? 0,
     mimeType: file.mimeType ?? "",
   });
-  return withNoStore(
+  return noStore(
     ok({
       file: toPendingFile(file),
       uploadUrl: upload.url,
@@ -227,7 +225,7 @@ export async function listFilesHandler(
 
   const files = await Promise.all(listing.files.map((f) => toPublicFile(f, diskId)));
   const pendingUploads = listing.pendingUploads.map(toPublicPending);
-  return withNoStore(ok({ files, pendingUploads }));
+  return noStore(ok({ files, pendingUploads }));
 }
 
 // --- Notes, links and removal ------------------------------------------------
@@ -324,7 +322,7 @@ export async function editFileHandler(
   );
   switch (result.outcome) {
     case "created":
-      return withNoStore(ok({ file: await toPublicFile(result.file, diskId) }));
+      return noStore(ok({ file: await toPublicFile(result.file, diskId) }));
     case "stale":
       return conflict("Disk was changed elsewhere; reload and try again", "STALE_WRITE");
     case "not-found":
@@ -351,7 +349,7 @@ export async function removeFileHandler(
   const result = await fileStore().removeFile(diskId, auth.tokenHash, fileId, generation);
   switch (result.outcome) {
     case "removed":
-      return withNoStore(ok({ fileId }));
+      return noStore(ok({ fileId }));
     case "stale":
       return conflict("Disk was changed elsewhere; reload and try again", "STALE_WRITE");
     case "not-found":
@@ -411,7 +409,7 @@ export async function confirmUploadHandler(
       return inProgress();
     case "already-committed":
       // A retry after success: nothing to do and no S3 calls except the download URL.
-      return withNoStore(ok({ file: await toPublicFile(claim.file, diskId) }));
+      return noStore(ok({ file: await toPublicFile(claim.file, diskId) }));
     case "claimed":
       break;
   }
@@ -481,7 +479,7 @@ export async function confirmUploadHandler(
       logHandlerError(err, "confirm.deletePending");
     }
     const committed: FileRecord = { ...file, uploadStatus: "committed", s3Key: committedKey };
-    return withNoStore(ok({ file: await toPublicFile(committed, diskId) }));
+    return noStore(ok({ file: await toPublicFile(committed, diskId) }));
   } catch (err) {
     logHandlerError(err, "confirm");
     await release();
@@ -511,9 +509,9 @@ export async function cancelUploadHandler(
   switch (result.outcome) {
     case "cancelled":
       await deleteBothKeysBestEffort(diskId, fileId);
-      return withNoStore(ok({ fileId }));
+      return noStore(ok({ fileId }));
     case "already-gone":
-      return withNoStore(ok({ fileId }));
+      return noStore(ok({ fileId }));
     case "already-committed":
       return conflict("This photo is already saved to the disk; remove it instead", "ALREADY_COMMITTED");
     case "lease-live":

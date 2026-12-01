@@ -28,7 +28,9 @@ export interface DiskRecord {
   PK: string; // DISK#<diskId>
   SK: "METADATA";
   GSI1PK: string; // MGMT#<tokenHash>
-  GSI2PK?: string; // absent in Phase 2
+  GSI2PK?: string; // SHARE#<sha256(token)>; absent until first shared
+  /** Share link counter (Phase 5). Written together with GSI2PK, never returned to clients. */
+  shareCounter?: number;
 
   diskId: string;
 
@@ -67,6 +69,13 @@ export type SaveDiskResult =
   | { outcome: "uploads-in-flight" }
   | { outcome: "not-found" };
 
+export type SharingWriteResult =
+  | { outcome: "ok"; disk: DiskRecord }
+  | { outcome: "not-found" } // missing, not owned or deleting
+  | { outcome: "not-saved" } // enable on a never-saved disk
+  | { outcome: "no-link" } // regenerate before any link exists
+  | { outcome: "stale" }; // regenerate lost the counter race
+
 export interface DisksRepository {
   /** Strongly consistent GetItem on OWNER#<hash>. Never touches GSI1. */
   identityExists(tokenHash: string): Promise<boolean>;
@@ -94,6 +103,25 @@ export interface DisksRepository {
   ): Promise<SaveDiskResult>;
   /** Returns true if the disk existed and was owned by the token hash. */
   deleteDisk(diskId: string, tokenHash: string): Promise<boolean>;
+  /**
+   * enabled=true: SET sharingEnabled, and shareCounter/GSI2PK only if absent (requires savedAt).
+   * enabled=false: SET sharingEnabled=false. Touches only sharingEnabled, shareCounter, GSI2PK.
+   */
+  setSharingEnabled(
+    diskId: string,
+    tokenHash: string,
+    enabled: boolean,
+    firstShareKey: string
+  ): Promise<SharingWriteResult>;
+  /** SET shareCounter = shareCounter + 1, GSI2PK = :newKey, if shareCounter = :expected. Never touches sharingEnabled. */
+  regenerateShareLink(
+    diskId: string,
+    tokenHash: string,
+    expectedCounter: number,
+    newKey: string
+  ): Promise<SharingWriteResult>;
+  /** GSI2 query, eventually consistent. Returns diskIds only; callers re-read the Disk_Item. */
+  findDiskIdsByShareKey(shareKey: string): Promise<string[]>;
 }
 
 /** Atomic guard: the Deleting_Marker must not be set. The values map needs :false. */
@@ -164,6 +192,13 @@ export function createDynamoDisksRepository(
       startKey = res.LastEvaluatedKey;
     } while (startKey);
     return { items, count };
+  }
+
+  async function readDisk(diskId: string): Promise<DiskRecord | undefined> {
+    const res = await doc.send(
+      new GetCommand({ TableName: tableName(), Key: key(diskId), ConsistentRead: true })
+    );
+    return res.Item as DiskRecord | undefined;
   }
 
   return {
@@ -364,6 +399,107 @@ export function createDynamoDisksRepository(
       } catch (error) {
         if (error instanceof ConditionalCheckFailedException) return false;
         return failGeneric(error, "deleteDisk");
+      }
+    },
+
+    async setSharingEnabled(diskId, tokenHash, enabled, firstShareKey) {
+      const base = `attribute_exists(PK) AND GSI1PK = :hash AND ${NOT_DELETING}`;
+      try {
+        const res = await doc.send(
+          new UpdateCommand({
+            TableName: tableName(),
+            Key: key(diskId),
+            UpdateExpression: enabled
+              ? "SET sharingEnabled = :true, shareCounter = if_not_exists(shareCounter, :one), " +
+                "GSI2PK = if_not_exists(GSI2PK, :firstKey)"
+              : "SET sharingEnabled = :false",
+            ConditionExpression: enabled ? `${base} AND attribute_exists(savedAt)` : base,
+            ExpressionAttributeValues: {
+              ":hash": `MGMT#${tokenHash}`,
+              ":false": false,
+              ...(enabled ? { ":true": true, ":one": 1, ":firstKey": firstShareKey } : {}),
+            },
+            ReturnValues: "ALL_NEW",
+          })
+        );
+        return { outcome: "ok", disk: res.Attributes as DiskRecord };
+      } catch (error) {
+        if (!(error instanceof ConditionalCheckFailedException)) {
+          return failGeneric(error, "setSharingEnabled");
+        }
+      }
+      try {
+        const current = await readDisk(diskId);
+        if (!current || current.GSI1PK !== `MGMT#${tokenHash}` || current.deleting === true) {
+          return { outcome: "not-found" };
+        }
+        if (enabled && current.savedAt === undefined) return { outcome: "not-saved" };
+        // State changed between the write and the read; the caller may retry.
+        return { outcome: "stale" };
+      } catch (error) {
+        return failGeneric(error, "setSharingEnabled.classify");
+      }
+    },
+
+    async regenerateShareLink(diskId, tokenHash, expectedCounter, newKey) {
+      try {
+        const res = await doc.send(
+          new UpdateCommand({
+            TableName: tableName(),
+            Key: key(diskId),
+            UpdateExpression: "SET shareCounter = shareCounter + :one, GSI2PK = :newKey",
+            ConditionExpression:
+              `attribute_exists(PK) AND GSI1PK = :hash AND ${NOT_DELETING} AND shareCounter = :expected`,
+            ExpressionAttributeValues: {
+              ":hash": `MGMT#${tokenHash}`,
+              ":false": false,
+              ":one": 1,
+              ":expected": expectedCounter,
+              ":newKey": newKey,
+            },
+            ReturnValues: "ALL_NEW",
+          })
+        );
+        return { outcome: "ok", disk: res.Attributes as DiskRecord };
+      } catch (error) {
+        if (!(error instanceof ConditionalCheckFailedException)) {
+          return failGeneric(error, "regenerateShareLink");
+        }
+      }
+      try {
+        const current = await readDisk(diskId);
+        if (!current || current.GSI1PK !== `MGMT#${tokenHash}` || current.deleting === true) {
+          return { outcome: "not-found" };
+        }
+        if (current.shareCounter === undefined) return { outcome: "no-link" };
+        return { outcome: "stale" };
+      } catch (error) {
+        return failGeneric(error, "regenerateShareLink.classify");
+      }
+    },
+
+    async findDiskIdsByShareKey(shareKey) {
+      try {
+        const ids: string[] = [];
+        let startKey: Record<string, unknown> | undefined;
+        do {
+          const res = await doc.send(
+            new QueryCommand({
+              TableName: tableName(),
+              IndexName: "GSI2",
+              KeyConditionExpression: "GSI2PK = :key",
+              ExpressionAttributeValues: { ":key": shareKey },
+              ExclusiveStartKey: startKey,
+            })
+          );
+          for (const item of res.Items ?? []) {
+            if (typeof item.diskId === "string") ids.push(item.diskId);
+          }
+          startKey = res.LastEvaluatedKey;
+        } while (startKey);
+        return ids;
+      } catch (error) {
+        return failGeneric(error, "findDiskIdsByShareKey");
       }
     },
   };

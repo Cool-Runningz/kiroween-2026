@@ -18,6 +18,11 @@ function json(statusCode: number, body: unknown): APIGatewayProxyResult {
   };
 }
 
+/** Adds `Cache-Control: no-store` to any response, keeping its other headers. */
+export function noStore(result: APIGatewayProxyResult): APIGatewayProxyResult {
+  return { ...result, headers: { ...result.headers, "Cache-Control": "no-store" } };
+}
+
 export function ok(body: unknown): APIGatewayProxyResult {
   return json(200, body);
 }
@@ -39,6 +44,11 @@ export function unauthorized(message = "Unauthorized"): APIGatewayProxyResult {
 
 export function notFound(message = "Not found"): APIGatewayProxyResult {
   return json(404, { error: message, code: "NOT_FOUND" });
+}
+
+/** 410 for a recipient who holds the disk's current link while sharing is off. */
+export function linkOff(): APIGatewayProxyResult {
+  return json(410, { error: "This link is off", code: "LINK_OFF" });
 }
 
 export function badRequest(message: string, code: string): APIGatewayProxyResult {
