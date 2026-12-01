@@ -912,6 +912,11 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796098377803
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098448243
       }
     ],
     "13.1 Browser smoke check with the chrome-devtools MCP": [
@@ -919,6 +924,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673441
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098454278
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098964344
       }
     ],
     "13.2 Manual VoiceOver checklist": [
@@ -926,6 +941,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673472
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098454343
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098964479
       }
     ],
     "13.3 Build journal entry": [
@@ -933,6 +958,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673503
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098968336
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796099013393
       }
     ],
     "13.4 Final regression run": [
@@ -940,6 +975,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673535
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796098968399
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796099013466
       }
     ],
     "14. Final checkpoint - full verification and commit": [
@@ -947,6 +992,11 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673568
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796099016043
       }
     ],
     "1. Backend sharing operations and the Generation_Filter read path": [
@@ -1003,6 +1053,13 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796098375390
+      }
+    ],
+    "13. Smoke check and polish": [
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796099013534
       }
     ]
   }

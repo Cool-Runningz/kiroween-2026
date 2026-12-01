@@ -200,3 +200,128 @@ Passed by automation:
 - Console: no errors or warnings on the pages visited; one 404 during a Desk Save call was not identified (likely favicon).
 
 Notes: "Save disk" on the Desk and Fill step is ink (rgb(43, 33, 24)) with cream text, and "Delete forever" is also ink, not rgb(168, 50, 28). Both are AA. After Save on the Fill step, the earlier "Look updated…" live-region message stays beside "Saved".
+
+---
+
+# Phase 5: sharing and recipient experience
+
+**Status: not run yet.** Every box below is unchecked. The wording in quotes is what the app is meant to say. If VoiceOver reads it slightly differently (for example it adds "dialog" or "button"), that is fine. Mark fail if the text is missing, wrong, read twice, or read at a confusing time.
+
+Run date: ____  Browser (Safari or Chrome) and version: ____  macOS version: ____  Tester: ____
+
+Setup: VoiceOver on with Cmd+F5. Use the local stack from section 0. You need one saved disk with a photo, a letter and a link, one never-saved disk, and a second browser window or private window for the recipient side. Do not paste share links or tokens into this file. Repeat the whole section once in Safari and once in Chrome, and note which one each result is for.
+
+## 5.0 Contrast pass in a real browser (axe or DevTools)
+
+jsdom axe cannot check color contrast, so check these in a real browser. Expected: no color-contrast violations at WCAG 2.2 AA.
+
+- [ ] Share dialog on paper (on, off, never saved, needs a new link, Make a new link confirmation)
+- [ ] Recipient Sleeve on felt, then on walnut and slate if the disk uses them
+- [ ] CRT (reading, DISK READY, error), including the dim phosphor text
+- [ ] Desk on felt, walnut and slate, including the hint line and small mono labels
+- [ ] Opened item dialog (photo, letter, link) on paper
+- [ ] Link unavailable screens (missing, off, gone)
+- [ ] Preview banner and the never-saved preview screen
+- [ ] "Keep this" and "Copy link" buttons, and their error text
+- [ ] Focus ring visible on felt and on paper in each of the above
+
+## 5.1 Sharing (creator): Share dialog
+
+Start on My Disks or the Desk, with a saved disk.
+
+- [ ] **Open the dialog.** Tab to the Share button ("Share <name>" on My Disks) and press Enter. Hear: the dialog name, then focus on the dialog heading. Pass/fail: [ ] pass [ ] fail
+- [ ] **Link field.** Tab to the link field. Hear: its label, the link text, and that it is read-only. Pass/fail: [ ] pass [ ] fail
+- [ ] **Copy link.** Activate "Copy link". Hear: "Link copied to your clipboard". Hear it once only. Pass/fail: [ ] pass [ ] fail
+- [ ] **Turn sharing off.** Activate the switch. Hear: "Sharing is off". The state of the switch is also read when you land on it. Pass/fail: [ ] pass [ ] fail
+- [ ] **Link field when off.** Hear: "No link while sharing is off" (or the field is skipped), and "Copy link" is announced as dimmed or unavailable. Pass/fail: [ ] pass [ ] fail
+- [ ] **Turn sharing on.** Hear: "Sharing is on", and the link field and Copy link work again. Pass/fail: [ ] pass [ ] fail
+- [ ] **Never-saved disk.** Open Share on the never-saved disk. Hear: the sentence that says the disk must be saved first, and the switch and Copy link announced as dimmed. Pass/fail: [ ] pass [ ] fail
+- [ ] **Needs a new link.** Open Share on a disk whose link can't be shown (for example after the browser lost it). Hear: "This link can't be shown any more. Make a new link to get one you can copy." Copy link is dimmed. Pass/fail: [ ] pass [ ] fail
+- [ ] **Make a new link.** Activate "Make a new link". Hear: an alert dialog with its name and text, and focus lands on a safe choice (the keep option). Pass/fail: [ ] pass [ ] fail
+- [ ] **Keep this link** (or Esc). The alert dialog closes, focus returns to "Make a new link", and the link is unchanged. Pass/fail: [ ] pass [ ] fail
+- [ ] **Make new link.** Confirm. The alert dialog closes, the new link is read or announced, and Copy link works. Pass/fail: [ ] pass [ ] fail
+- [ ] **Copy fails.** If you can block the clipboard, activate Copy link. Hear: the error as an alert, and the link field is still reachable to copy by hand. Pass/fail: [ ] pass [ ] fail
+- [ ] **Focus trap.** Tab and Shift+Tab many times. Focus stays inside the dialog and never reaches the page behind it. Pass/fail: [ ] pass [ ] fail
+- [ ] **Close.** Press Esc (and then try the Close button). Focus returns to the Share button that opened it. On My Disks, if the disk no longer exists, focus goes to the next card's action. Pass/fail: [ ] pass [ ] fail
+- [ ] **My Disks status.** Each card reads its status as text: "Shared", "Link off" or "Never saved". Pass/fail: [ ] pass [ ] fail
+
+## 5.2 Arrival (recipient): sleeve
+
+Open a real share link in a fresh private window.
+
+- [ ] **Sleeve headline.** On load, hear the page title or h1 and who the disk is from, and a description of the disk (plastic color). Nothing is read twice. Pass/fail: [ ] pass [ ] fail
+- [ ] **Open it.** Tab to it. Hear: "Open it", button. Pass/fail: [ ] pass [ ] fail
+- [ ] **Skip the intro.** Tab to it. Hear: "Skip the intro", button. Activating it goes straight on to reading. Pass/fail: [ ] pass [ ] fail
+- [ ] **Play sounds.** Hear the sounds choice with its name and state, and that sound only starts after "Open it". Pass/fail: [ ] pass [ ] fail
+- [ ] **Tab order.** Order is headline, then the sleeve controls, with nothing skipped and no trap. Pass/fail: [ ] pass [ ] fail
+- [ ] **Decorations.** The decorative disk art, stickers and sparkles are skipped. Pass/fail: [ ] pass [ ] fail
+- [ ] **Reduce motion on.** With "Reduce motion" on, the sleeve does not animate and the controls read the same. Pass/fail: [ ] pass [ ] fail
+
+## 5.3 Reading (CRT)
+
+- [ ] **Progress bar.** While reading, hear a progress bar with a name (for example "Reading the disk"). It does not announce every percent. Pass/fail: [ ] pass [ ] fail
+- [ ] **Disk ready.** When reading ends, hear "Disk ready" once. Pass/fail: [ ] pass [ ] fail
+- [ ] **Open the disk.** Tab to it. Hear: "Open the disk", button. Activating it moves to the desk. Pass/fail: [ ] pass [ ] fail
+- [ ] **Footnote.** The text "Nothing is installed, and nothing is saved to your computer unless you choose Keep this." is readable. Pass/fail: [ ] pass [ ] fail
+- [ ] **Error state.** If reading fails (for example turn the network off before reading), hear the error as an alert and a Try again control. Pass/fail: [ ] pass [ ] fail
+- [ ] **CRT decoration.** Phosphor text that duplicates the status is not read twice. Pass/fail: [ ] pass [ ] fail
+
+## 5.4 The desk
+
+- [ ] **Landing point.** After "Open the disk", focus and the reading position land somewhere sensible (the heading or the first object), and the disk name is read. Pass/fail: [ ] pass [ ] fail
+- [ ] **Photos.** Each Polaroid is a button with a meaningful name (caption or "Photo"). Pass/fail: [ ] pass [ ] fail
+- [ ] **Letters.** Each letter is a button with its title or first words as the name. Pass/fail: [ ] pass [ ] fail
+- [ ] **Links.** Each tag is a link (not a button) with its label, and it opens in a new tab or says it does. Pass/fail: [ ] pass [ ] fail
+- [ ] **Tab order.** Top to bottom, left to right, matching what you see. No object is skipped or read twice. Pass/fail: [ ] pass [ ] fail
+- [ ] **Hint line.** The hint line on the desk is read in the page flow, and does not interrupt other speech. Pass/fail: [ ] pass [ ] fail
+- [ ] **Mute sounds.** Tab to it. Hear: "Mute sounds", with a toggle or pressed state. Activate it and hear the state change, while the name stays the same. Reload and check the state kept. Pass/fail: [ ] pass [ ] fail
+- [ ] **Empty disk.** On a disk with no items, hear "DISK EMPTY" or an equivalent plain sentence, and nothing broken or silent. Pass/fail: [ ] pass [ ] fail
+- [ ] **Reload.** Reload on the desk. The desk comes back without asking for the link again. Pass/fail: [ ] pass [ ] fail
+
+## 5.5 Opening an item
+
+- [ ] **Open a photo.** Activate a Polaroid. Hear: a dialog with a name (the caption or "Photo"), and the photo's alt text or caption. Pass/fail: [ ] pass [ ] fail
+- [ ] **Open a letter.** Hear: a dialog with the letter's title, and the full text readable in order. Pass/fail: [ ] pass [ ] fail
+- [ ] **Focus moves in.** Focus lands inside the dialog on opening. Pass/fail: [ ] pass [ ] fail
+- [ ] **Focus trap.** Tab and Shift+Tab many times. Focus stays inside and never reaches the desk behind it. The desk behind is not read. Pass/fail: [ ] pass [ ] fail
+- [ ] **Esc.** Esc closes the dialog. Pass/fail: [ ] pass [ ] fail
+- [ ] **Focus returns.** Focus is back on the exact photo or letter that opened it, and its name is read again. Pass/fail: [ ] pass [ ] fail
+- [ ] **Close button.** The Close button has a clear name and gives the same result as Esc. Pass/fail: [ ] pass [ ] fail
+
+## 5.6 Keeping an item
+
+- [ ] **Keep a photo.** In an opened photo, activate "Keep this". Hear: "Download started". Heard once, and the file arrives. Pass/fail: [ ] pass [ ] fail
+- [ ] **Keep a letter.** Same, with "Keep this" on a letter. Hear: "Download started". Pass/fail: [ ] pass [ ] fail
+- [ ] **Copy a link.** On a tag, the action reads "Copy link" and then "Link copied". Pass/fail: [ ] pass [ ] fail
+- [ ] **Keep fails.** Turn sharing off from the creator window, then Keep a photo. Hear: the failure as an alert in plain words (no status codes), and focus is not lost. Pass/fail: [ ] pass [ ] fail
+- [ ] **Letter or copy fails.** If you can force a failure, hear "Couldn't save the letter. Try again." or the copy failure as an alert. Pass/fail: [ ] pass [ ] fail
+- [ ] **Not repeated.** The status is not read again when you move focus away and back. Pass/fail: [ ] pass [ ] fail
+
+## 5.7 Unavailable screen
+
+Open a wrong token, then turn sharing off and Keep or refresh, to see each screen.
+
+- [ ] **Alert text.** On load, hear the screen's message as an alert once, for example "We can't find that disk." plus its explanation. Pass/fail: [ ] pass [ ] fail
+- [ ] **Heading focus.** Focus is on the h1, and it is read first. Pass/fail: [ ] pass [ ] fail
+- [ ] **Each variant.** The missing, off and gone screens each have distinct, plain text. Pass/fail: [ ] pass [ ] fail
+- [ ] **CRT text.** The CRT line (for example "NOTHING LIVES AT THIS ADDRESS.") is not read twice. Pass/fail: [ ] pass [ ] fail
+- [ ] **Nothing exposed.** No token, status code or response body is read anywhere. Pass/fail: [ ] pass [ ] fail
+
+## 5.8 Creator preview
+
+From the editor or Desk of a saved disk, open the preview.
+
+- [ ] **Banner.** Hear the preview banner early (before the sleeve controls), saying this is a preview of the saved disk. Pass/fail: [ ] pass [ ] fail
+- [ ] **Back to editing.** Tab to it. Hear: "Back to editing", button. Activating it returns to the editor or Desk. Pass/fail: [ ] pass [ ] fail
+- [ ] **Walk through.** Sleeve, reading and desk all work with the same announcements as 5.2 to 5.4. Pass/fail: [ ] pass [ ] fail
+- [ ] **Keep disabled.** In an opened photo or letter, "Keep this" is announced as dimmed, and the reason "Keep this is off in preview." is read with it (the button is linked to the reason). Pass/fail: [ ] pass [ ] fail
+- [ ] **Tags in preview.** The reason line is read once on the desk when links are present. Pass/fail: [ ] pass [ ] fail
+- [ ] **Never-saved disk.** Open the preview on a never-saved disk. Hear: "Nothing has been saved yet, so there is nothing to preview." and a "Back to editing" button, and the banner does not repeat the button. Pass/fail: [ ] pass [ ] fail
+- [ ] **No token in the address bar.** The preview address contains no management token and no share token. Pass/fail: [ ] pass [ ] fail
+
+## 5.9 Phase 5 results
+
+- [ ] Every failure is written below with the surface, the browser (Safari or Chrome), the step and what VoiceOver said.
+
+Failures and notes:
+

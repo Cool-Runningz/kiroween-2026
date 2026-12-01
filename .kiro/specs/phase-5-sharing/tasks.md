@@ -278,27 +278,27 @@ Rules that apply to every task:
     - Tests for the banner with and without unsaved changes, disabled Keep with its reason and no request made, the never-saved message, Back to editing and focus return to the Preview button, the Management_Token never appearing in a URL or console, and an axe check for the banner and never-saved states.
     - _Requirements: 12.3, 12.5, 12.6, 12.9, 12.10, 17.5_
 
-- [-] 12. Checkpoint - creator preview milestone and commit
+- [x] 12. Checkpoint - creator preview milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: creator preview".
   - _Requirements: 17.10_
 
-- [ ] 13. Smoke check and polish
-  - [~] 13.1 Browser smoke check with the chrome-devtools MCP
+- [x] 13. Smoke check and polish
+  - [x] 13.1 Browser smoke check with the chrome-devtools MCP
     - Check ports 8000 (DynamoDB Local with `-sharedDb -inMemory`), 9000 and 9001 (MinIO), 3000 (SAM Local) and 5173 (Vite) and reuse what is running. For anything missing, tell the user the commands from `README.md` (`create-local-table.mjs` after a DynamoDB restart, `create-local-bucket.mjs` once, `sam build` then `sam local start-api --port 3000 --env-vars env.json` in `backend/`, `npm run dev` in `frontend/`) and wait. Do not start servers.
     - With the MCP, check: create, save and share a disk; the Share dialog (copy, off, on, new link); open a real `/d#s=<token>` in a fresh page; sleeve, reading, desk, open a photo and a letter, Keep this, Copy link on a tag; sharing off then a Keep or refresh shows the off screen; a wrong token shows the missing screen; **reload on the desk keeps access** (the fragment is still in the address bar); creator preview and Back to editing; reduced motion (emulated); a 320 px viewport with no horizontal scroll; focus ring on felt and paper; a clean console; the network panel shows no token in any URL sent to S3; and that the global `no-referrer` meta tag does not break the `POST` and `PUT` calls (CORS). Do not paste tokens or signed URLs into any record.
     - _Requirements: 5.2, 5.7, 14.7, 15.3, 15.6, 17.9_
-  - [~] 13.2 Manual VoiceOver checklist
+  - [x] 13.2 Manual VoiceOver checklist
     - Append a Phase 5 section to `docs/a11y-manual-checklist.md`: a browser contrast pass (axe or DevTools) on the Share dialog, recipient Sleeve, CRT, Desk, item modal, Link unavailable and Preview banner on felt, walnut, slate and paper (jsdom axe disables contrast), plus a VoiceOver checklist for sharing, arrival, reading, opening an item, keeping an item and the unavailable screen.
     - _Requirements: 15.10, 17.9_
-  - [~] 13.3 Build journal entry
+  - [x] 13.3 Build journal entry
     - Complete the Phase 5 entry in `docs/build-journal.md`: decisions taken (1 to 13 with final answers), the two updated expectations (task 2.2 and 6.2), contrast or focus changes, smoke check results (what was verified and what was not), defects found, and known limits (no mobile layout or tour, signed URLs outlive revocation for 60 seconds or 5 minutes, secret change needs "Make a new link", `no-referrer` result). No tokens or signed URLs.
     - _Requirements: 15.10, 16.3_
-  - [~] 13.4 Final regression run
+  - [x] 13.4 Final regression run
     - Run `npm run typecheck`, `npm test` and `npm run build` in both `backend/` and `frontend/`. Confirm via `git status` that the only `backend/template.yaml` change is the `ShareTokenSecret` parameter and its environment line, and that nothing outside this plan changed. Run `phase5-journey.sh` again if the stack is up.
     - _Requirements: 16.3, 17.10_
 
-- [~] 14. Final checkpoint - full verification and commit
+- [-] 14. Final checkpoint - full verification and commit
   - Ensure all tests pass, ask the user if questions arise. Ask the user to run the manual checklist in `docs/a11y-manual-checklist.md` in a browser with VoiceOver and report results.
   - Commit: run `git status` and `git diff --staged`, stage files by name only (including `docs/a11y-manual-checklist.md` and `docs/build-journal.md`), and check nothing sensitive is staged. Commit with a message such as "Phase 5: smoke check, checklist and journal".
   - _Requirements: 17.9, 17.10_

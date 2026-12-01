@@ -4,6 +4,33 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: Smoke check, accessibility checklist and wrap-up
+**Covers:** phase-5-sharing tasks 13.1-13.4
+**What was built:**
+- A browser smoke run against the local stack (SAM Local, Vite, DynamoDB Local, MinIO), driven through the chrome-devtools MCP. Results are in `docs/phase5-smoke-results.md`: 21 checks, all passed, no Phase 5 bug found.
+- The Phase 5 section of `docs/a11y-manual-checklist.md` (sections 5.0-5.9). Every box is unchecked until the user's VoiceOver pass.
+- The final regression run: `npm test` and `npm run typecheck` in both packages. Backend: 382 tests in 29 files. Frontend: 562 tests in 62 files (386 before Phase 5). `npm run build` was not run.
+**Concepts explained:**
+- **Three layers of confidence:** unit tests check one function or component in isolation and run in seconds. The journey script (`phase5-journey.sh`) calls the real API in order, so it shows the backend pieces fit together. A smoke test opens the real app in a real browser and walks the main path. It is shallow on purpose: it answers "does it basically work end to end?". Each layer catches what the others cannot.
+- **Why `Referrer-Policy: no-referrer` was tested against cross-origin POST and PUT:** the policy only controls the `Referer` header. The CORS preflight and the `Origin` header are separate, so they should be unaffected. "Should" is not proof, so the run made real cross-origin `POST` (with preflight) and `PUT` calls, and they succeeded.
+- **Why reduced motion and 320px run in a real browser:** jsdom (the fake browser in unit tests) does not evaluate CSS, so it cannot tell whether an animation runs or whether the page scrolls sideways. The real browser reported 0 running animations and `scrollWidth` 320 at a 320 px width.
+**Decisions:**
+- Reload on the desk shows the sleeve again, by design. The fragment stays in the address bar, so access is kept, but the step lives in the UI store and resets.
+- Recipient checks ran in a separate browser context, so no creator state leaked in.
+**Challenges:**
+- Some shell `curl` calls hung mid-session. The old-link-404-after-regenerate check was not repeated in the browser. Backend tests and the journey script cover it.
+- `/favicon.ico` returns 404 on every page load. It is outside Phase 5 and nothing was changed.
+- Not covered: a browser photo upload `PUT` to S3 (the photo was made with curl), true 200% zoom, and the focus ring on paper.
+**Takeaways:**
+- Test at several layers. A passing unit suite does not show that CSS or CORS behave.
+- Write down what a check did not cover, next to what it did.
+- When you expect a header to leave CORS alone, make one real request to confirm.
+**Who did what:**
+- The user started SAM Local and Vite and will do the VoiceOver pass.
+- Kiro ran the smoke check through the chrome-devtools MCP.
+- Understanding not confirmed.
+- Check yourself: (1) What can a smoke test show that the journey script cannot? (2) Why can jsdom not check reduced motion?
+---
 ## 2026-11-30 - Phase 5: Creator preview
 **Covers:** phase-5-sharing tasks 11.1-11.5 and 12
 **What was built:**
