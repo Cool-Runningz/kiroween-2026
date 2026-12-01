@@ -119,13 +119,17 @@ sequenceDiagram
   H->>D: Query GSI2 SHARE#hash (eventually consistent)
   D-->>H: diskId (or none -> 404)
   H->>D: GetItem DISK#id, ConsistentRead
-  H->>H: exists, not deleting, GSI2PK == SHARE#hash (constant time)? else 404
-  H->>H: sharingEnabled? else 410 LINK_OFF. savedAt? else 404
+  H->>H: (a) stored GSI2PK == SHARE#hash (constant time)? else 404
+  H->>H: (b) not deleting? else 404
+  H->>H: (c) savedAt present? else 404
+  H->>H: (d) sharingEnabled? else 410 LINK_OFF
   H->>D: Query DISK#id FILE# pages, ConsistentRead, filter with generation N
   H->>D: GetItem DISK#id, ConsistentRead (final check)
-  H->>H: not deleting, sharingEnabled, GSI2PK unchanged? else 404
+  H->>H: same order (a) to (d): GSI2PK mismatch or deleting? 404. sharing now off? 410
   H-->>B: 200 published view (Cache-Control: no-store)
 ```
+
+The recipient classification order is fixed (Requirement 4.2): (a) a missing or non-matching stored `GSI2PK` gives 404, (b) a Deleting_Marker gives 404, (c) a never-saved disk gives 404, (d) `sharingEnabled` false gives 410 `LINK_OFF`, (e) otherwise access is granted. A 410 is therefore reachable only by a holder of the disk's current token, and only for a saved disk that is not being deleted.
 
 ## Components and Interfaces
 
@@ -349,23 +353,23 @@ The result always matches `^[A-Za-z0-9 ._()-]{1,104}$` and ends in an allowed ex
 One function serves both the recipient route and the creator preview, so the two cannot show different things (Requirement 12.11):
 
 ```ts
-type Access = (disk: DiskRecord) => "ok" | "off" | "deny";
+type Access = (disk: DiskRecord) => "ok" | "off" | "deny" | "not-saved";
 async function readPublishedSnapshot(diskId: string, access: Access):
   Promise<{ outcome: "ok"; view: PublishedView } | { outcome: "off" } | { outcome: "deny" } | { outcome: "not-saved" }>;
 ```
 
 Steps, exactly per Requirements 4.2 and 4.6:
 
-1. `getDiskById(diskId)` (strong). `access(disk)`: `deny` → 404, `off` → 410 (recipient only).
-2. No `savedAt` → `not-saved` (recipient answers the generic 404, preview answers 409 `NOT_SAVED_YET`).
+1. `getDiskById(diskId)` (strong). `access(disk)`: `deny` → 404, `not-saved` → 404 for a recipient (preview answers 409 `NOT_SAVED_YET`), `off` → 410 (recipient only). `off` is returned only after the other checks pass (see the recipient access function below).
+2. `access` returned `ok`, so the disk is saved and `savedAt` is present.
 3. `N = disk.publishedGeneration`. Copy `name`, `creatorLabel`, `colors`, `labelStyle`, `savedAt` from this one read. `draft` is never read (Requirement 4.3).
 4. `listPublishedFiles(diskId, N)`: every page, consistent reads, each page filtered with the same `N`. No re-read of the generation and no retry.
-5. Final `getDiskById(diskId)` (strong). `access(final)` must be `ok` (not deleting, sharing on, `GSI2PK` unchanged for recipients; owned and not deleting for preview). Anything else → `deny` → generic 404, as Requirement 4.6(v) requires. A Save during step 4 does not fail this check, and the response is the generation-N snapshot (Requirement 4.6(vi)).
+5. Final `getDiskById(diskId)` (strong). `access(final)` uses the same order as step 1. A `deny` (stored `GSI2PK` no longer matches, or a Deleting_Marker) → generic 404, and `off` (sharing now off) → 410 `LINK_OFF`, as Requirement 4.6(v) requires. Only `ok` returns the snapshot (owned and not deleting for preview). A Save during step 4 does not fail this check, and the response is the generation-N snapshot (Requirement 4.6(vi)).
 6. Order with `orderPublishedFiles`, project each record through an explicit allow-list (`toPublishedFile`; never `...record`), and sign a 5-minute preview URL per photo without `downloadName`.
 
-Recipient access function: `exists && deleting !== true && shareKeysEqual(disk.GSI2PK, presentedKey)` else `deny`; then `sharingEnabled ? ok : off`. Checking the hash before `sharingEnabled` matters: after "Make a new link", a holder of the **old** token gets the generic 404, not "taken back", even if the index still points at the disk (Requirements 3.2, 4.2).
+Recipient access function, in this order (Requirement 4.2): (a) disk missing, or `shareKeysEqual(disk.GSI2PK, presentedKey)` false → `deny`; (b) `deleting === true` → `deny`; (c) no `savedAt` → `not-saved`; (d) `sharingEnabled` false → `off`; (e) otherwise `ok`. `off` is returned only after the hash match, not-deleting and saved checks have passed, so a mismatched hash, a deleting disk or a never-saved disk with sharing off answers 404, not 410. Checking the hash before `sharingEnabled` matters: after "Make a new link", a holder of the **old** token gets the generic 404, not "taken back", even if the index still points at the disk (Requirements 3.2, 4.2).
 
-Preview access function: `exists && GSI1PK === MGMT#<hash> && deleting !== true`, independent of sharing (Requirement 12.7).
+Preview access function: not (`exists && GSI1PK === MGMT#<hash> && deleting !== true`) → `deny`; no `savedAt` → `not-saved`; otherwise `ok`. It never returns `off` and is independent of sharing (Requirement 12.7).
 
 #### Recipient module: `backend/src/modules/shared.ts` (new)
 
@@ -381,8 +385,8 @@ The 404 body is the existing `notFound()` output, byte-identical for every refus
 `POST /shared/files/{fileId}/download`:
 
 1. Steps 1 to 3 as above. `fileId` not a UUID → 404.
-2. Strong `getDiskById`, recipient access, `savedAt` present.
-3. `getPublishedFile(diskId, fileId, N)`. Missing, not in the published view, or not a photo → 404.
+2. Strong `getDiskById`, then the recipient access function in the order of Requirement 4.2 (a) to (e) (hash match, not deleting, saved, then sharing on). `deny` and `not-saved` → 404, `off` → 410 `LINK_OFF`.
+3. Only after access is `ok`: `getPublishedFile(diskId, fileId, N)`. Missing, not in the published view (fails the Generation_Filter), or not a photo → 404.
 4. `createDownloadUrl({ ..., downloadName: sanitizeDownloadName(file.fileName, file.mimeType), ttlSeconds: 60 })`. One URL per request (Requirement 10.12).
 5. 200 `{ url, expiresAt }` with `no-store`.
 
@@ -674,19 +678,19 @@ For any disk and any interleaving where a Save and further edits occur while the
 
 ### Property 4: Revocation and regeneration control access correctly
 
-For any disk and any sequence of turn-on, turn-off and regenerate operations, a recipient read is granted if and only if sharing is currently on and the presented token's hash equals the disk's current `GSI2PK`; turning off then on again restores access to the same token; and after a regenerate the immediately preceding token is refused even when the eventually consistent index still returns the disk.
+For any disk and any sequence of turn-on, turn-off and regenerate operations, a recipient read is granted if and only if the presented token's hash equals the disk's current `GSI2PK`, the disk is not being deleted, the disk has been saved, and sharing is currently on; the read answers 410 `LINK_OFF` only when the first three hold and sharing is off, and answers 404 in every other refusal, checked in that order; turning off then on again restores access to the same token; and after a regenerate the immediately preceding token is refused even when the eventually consistent index still returns the disk.
 
 **Validates: Requirements 1.4, 1.5, 1.6, 1.13, 3.1, 3.2, 3.3, 3.8, 4.2**
 
 ### Property 5: A refused recipient read returns no disk, file or URL data
 
-For any disk state that refuses a recipient read (off, deleting, never saved, token mismatch, or index miss), the response body contains none of the disk fields, file fields or signed URLs, only the generic error shape.
+For any disk state that refuses a recipient read (off with a matching token, deleting, never saved, token mismatch, or index miss), the response body contains none of the disk fields, file fields or signed URLs, only the generic error shape.
 
 **Validates: Requirements 3.1, 4.6**
 
 ### Property 6: Unknown, malformed, deleted, index-miss and stale-hash reads are indistinguishable
 
-For any malformed token, any token that matches no disk, any token for a deleted or being-deleted disk, any token whose lookup misses because the index has not caught up, and any superseded token after a regenerate, the recipient read returns the identical 404 body (distinct only from the single "off" case).
+For any malformed token, any token that matches no disk, any token for a deleted or being-deleted disk, any token for a never-saved disk, any token whose lookup misses because the index has not caught up, and any superseded token after a regenerate, with `sharingEnabled` either true or false, the recipient read returns the identical 404 body (distinct only from the single "off" case, which needs the current token on a saved disk that is not being deleted).
 
 **Validates: Requirements 1.12, 4.8, 11.9**
 
@@ -746,7 +750,7 @@ Each is one `fc.assert(fc.property(...))`, tagged `// Feature: phase-5-sharing, 
 | Property | Where | Generators and oracle |
 |---|---|---|
 | 1, 2, 3, 10 | `backend/src/modules/shared.publishedView.test.ts` | Random op sequences (add photo/note/link, edit, remove, save) applied to the fake stores; a simple model recomputes the expected set. Property 3 uses a fake file store whose paging hook runs a Save and edits between pages (Requirement 17.11). |
-| 4, 6 | `backend/src/modules/shared.revocation.test.ts` | Random on/off/regenerate sequences; a lagging-index fake that can still return an old or a not-yet-present key (Requirement 17.11). Asserts grant rule, same-link restore, old-token refusal, and byte-identical 404 bodies. |
+| 4, 6 | `backend/src/modules/shared.revocation.test.ts` | Random on/off/regenerate sequences; a lagging-index fake that can still return an old or a not-yet-present key (Requirement 17.11). Asserts grant rule, same-link restore, old-token refusal, byte-identical 404 bodies, and the classification order: with sharing off, a mismatched hash, a deleting disk and a never-saved disk (matching or stale hash) each answer 404, and only a matching hash on a saved, non-deleting disk answers 410. |
 | 5, 7 | `backend/src/modules/shared.projection.test.ts` | Random disks and files; assert refusals carry only the error shape and that granted responses have only allow-listed fields (deep key scan). |
 | 8 | `frontend/src/lib/sharingSecrets.test.ts` | Random token-shaped strings through `sharingToken.ts`, `api/shared.ts` and `recipientStore`; spy `console.*`, scan built URLs and all storages. |
 | 9 | `backend/src/lib/shareTokens.test.ts` | Random secrets, diskIds, counters; determinism, distinctness, format, independence from a random management token. |
@@ -757,7 +761,7 @@ Each is one `fc.assert(fc.property(...))`, tagged `// Feature: phase-5-sharing, 
 
 - `backend/src/modules/sharing.needsNewLink.test.ts` (run once with sharing **on** and once with sharing **off**): derive a link with secret A and turn sharing on, then off and on as needed; change the secret to B; assert `GET /sharing` answers `needsNewLink: true`, no `sharingToken`, `linkReady: false` and no `GSI2` probe call; assert the old link L1 still opens `GET /shared/disk` when sharing is on; call `regenerate`; assert `needsNewLink: false`, a new link L2 (when sharing is on) that opens the disk, L1 now refused with the generic 404 (also when the lagging index still returns the disk), and that `sharingEnabled` is unchanged by the repair. Also assert `PUT enabled=true` while `needsNewLink` succeeds with no link and no new error code, and that `needsNewLink` is never written to the Disk_Item.
 - `backend/src/modules/sharing.test.ts`: GET/PUT/regenerate/preview happy paths and each error code; first-share creates `shareCounter=1` and a `GSI2PK`; a concurrent first-share race (two `setSharingEnabled(true)` on the fake with a yield hook) ends with one token and `shareCounter=1`; never-saved enable → 409; `no-store` present; token absent when off; `linkReady` true and false with the lagging fake, at most 3 probe calls.
-- `backend/src/modules/shared.test.ts`: happy read; off → 410; deleted, unknown, malformed, index-miss → identical 404; download mints one 60-second URL with a sanitized name and the stored content type; no write happens in a recipient op (fakes assert zero writes).
+- `backend/src/modules/shared.test.ts`: happy read; off with the current token on a saved disk → 410; off with a mismatched hash → 404 not 410; deleting disk with sharing off → 404 not 410; never-saved disk (matching or stale hash, sharing off or on) → 404; sharing turned off between the last file page and the final check → 410; stale hash or Deleting_Marker at the final check → 404; download route follows the same order, then a file that fails the Generation_Filter → 404; deleted, unknown, malformed, index-miss → identical 404; download mints one 60-second URL with a sanitized name and the stored content type; no write happens in a recipient op (fakes assert zero writes).
 - `backend/src/modules/deletingMatrix.test.ts`: **update the route-coverage list.** Add matrix rows for `GET/PUT /disks/{diskId}/sharing`, `POST /disks/{diskId}/sharing/regenerate` and `GET /disks/{diskId}/preview` (each must answer the generic 404 on a deleting disk). Add `GET /shared/disk` and `POST /shared/files/{fileId}/download` to `EXEMPT` with the reason "recipient route; a deleting disk is indistinguishable from unknown (covered in shared.test.ts)". This is one of the three known test updates (Requirement 16.3).
 - `backend/src/lib/objectStore.test.ts`: **unchanged.** A new test in the same file checks that passing `downloadName` adds `attachment; filename="..."` and that `ttlSeconds` shortens the expiry; the existing line-98 assertion stays because the default path is untouched (Requirement 16.3).
 - Frontend: `ShareDialog.test.tsx` (open, `needsNewLink` on and off: notice shown instead of the link, Copy link disabled, switch available, "Make a new link" repairs it and the dialog stays off when it was off, announcement made, copy with announcement, toggle off with announcement, never-saved disabled, `linkReady` false with fake timers, regenerate confirm, focus return), `RecipientFlow.test.tsx` (sleeve→reading→desk, malformed token → unavailable without a fetch, 410 → off screen, `noindex` added and removed; **fragment kept**: after mount, Eject and screen changes `location.hash` still equals `#s=<token>` and `history.replaceState` was never called; **reload**: unmount, reset the store and mount again with the same hash → the view loads and access is kept; `#t=` is ignored by the sharing reader and `#s=` by the management reader), `RecipientDesk.test.tsx` (open/close modal with focus return, Keep this photo and letter, Copy link), `LinkUnavailable.test.tsx`, `PreviewBanner.test.tsx` (disabled Keep, back to editing focus). Each adds an `axe-core` check with no serious or critical violations (Requirement 17.5).
@@ -870,7 +874,7 @@ Decisions 1 to 8 and 10 to 13 are assumed at their recommended option as listed 
 4. **The recipient fragment stays in the address bar. Changed per your instruction; confirm with Decision 2.** `readSharingFragment` only reads `#s=<token>` and never removes it, and the token is also held in `recipientStore` (memory), so a reload or reopening the tab from history keeps access. Residual exposure: the token stays visible in the address bar and browser history, and is shared if the person copies the page URL, which already carries the secret by design. The reasons it is otherwise safe are listed under "Sharing token reader".
 5. **`no-referrer` and CORS.** A global `no-referrer` meta tag is expected not to change cross-origin API calls (the `Origin` header is still sent for CORS-mode fetches), but this must be confirmed in the browser smoke check for `POST` and `PUT` calls, since Phase 2 to 4 never ran with it.
 6. **Preview via forced navigation.** The Desk's "Preview" button skips the unsaved-changes dialog because nothing is lost (edits are already on the server and the unsaved flag stays in the store), but a photo upload in flight is not safe to abandon, so the button is disabled while uploads are pending. Needs a quick yes.
-7. **Recipient "off" is distinct, but a request that sees "off" only in its final check answers the generic 404** (Requirement 4.6(v)). The next request answers 410. Harmless; recorded so nobody files it as a bug.
+7. **Recipient "off" is distinct, and it applies in the final check too.** A request that sees sharing turned off only in its final check answers 410 `LINK_OFF` (Requirement 4.6(v)), while a stale hash or a Deleting_Marker at that point answers the generic 404. Recorded so nobody files it as a bug.
 8. **Existing code assumption: `listWorkingFiles` returns files in key order, not display order.** The creator's order is applied in the browser (`orderDeskItems`). The Backend therefore needs its own copy of the ordering rule (`orderPublishedFiles`), and one test compares it with `orderDeskItems` on a shared example list.
 9. **Ordering and counts with many removed items.** The file query returns removed items too, so a disk edited many times has more rows than its 100-item limit. Reads stay well inside the 10-second timeout (see above), but there is no hard cap. Not worth guarding for the MVP.
 10. **Cold start and local env.** The recipient path adds no new dependency, so Lambda cold start does not change. SAM Local's first request after `sam build` starts a Docker container and can take several seconds; the journey script uses generous timeouts. `SHARE_TOKEN_SECRET` must be in `backend/env.json` or every creator sharing call returns 500.
