@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { openPhotoName } from "../lib/accessibleNames";
 import DeskActions, { clampRotation } from "./DeskActions";
 
@@ -48,6 +48,9 @@ export interface DeskPolaroidProps {
 
 /** A photo on the desk. Render inside a `ul`. Open and Remove are separate sibling buttons; photos have no Edit. */
 export function DeskPolaroid({ fileName, previewUrl, rotate = 0, width = 215, className = "", style, onOpen, onRemove, onPreviewError }: DeskPolaroidProps) {
+  // A URL that failed to load shows the placeholder; a fresh URL gets another try.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = Boolean(previewUrl) && previewUrl !== failedUrl;
   return (
     <li className={`group relative pt-10 ${className}`} style={{ width, ...style }}>
       {onRemove ? <DeskActions kind="photo" title={fileName} onRemove={onRemove} /> : null}
@@ -58,10 +61,17 @@ export function DeskPolaroid({ fileName, previewUrl, rotate = 0, width = 215, cl
           onClick={onOpen}
           className="relative block w-full bg-white p-2.5 pb-10 text-left text-ink shadow-[0_10px_22px_rgba(0,0,0,.4)] motion-safe:transition motion-safe:hover:-translate-y-1"
         >
-          {previewUrl ? (
-            <img src={previewUrl} alt="" onError={onPreviewError} className="h-[161px] w-full bg-[#cfc7b5] object-cover" />
+          {showImage ? (
+            <img
+              src={previewUrl ?? undefined}
+              alt=""
+              onError={() => {
+                setFailedUrl(previewUrl ?? null);
+                onPreviewError?.();
+              }}
+              className="h-[161px] w-full bg-[#cfc7b5] object-cover" />
           ) : (
-            <span aria-hidden data-testid="polaroid-placeholder" className="flex h-[161px] w-full items-center justify-center bg-[#cfc7b5] font-mono text-xs uppercase tracking-widest text-ink/70">
+            <span aria-hidden data-testid="polaroid-placeholder" className="flex h-[161px] w-full items-center justify-center bg-[#cfc7b5] font-mono text-xs uppercase tracking-widest text-ink/80">
               [ photo ]
             </span>
           )}

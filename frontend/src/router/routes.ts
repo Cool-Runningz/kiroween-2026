@@ -1,4 +1,4 @@
-export type RouteName = "landing" | "disks" | "diskNew" | "diskEdit" | "disk" | "notFound";
+export type RouteName = "landing" | "disks" | "diskNew" | "diskEdit" | "disk" | "shared" | "notFound";
 
 export interface RouteMatch {
   name: RouteName;
@@ -14,6 +14,7 @@ export const routePaths = {
   diskNew: () => "/disks/new",
   diskEdit: (diskId: string) => `/disks/${encodeURIComponent(diskId)}/edit`,
   disk: (diskId: string) => `/disks/${encodeURIComponent(diskId)}`,
+  shared: () => "/d",
 } as const;
 
 function decode(segment: string): string | null {
@@ -27,6 +28,7 @@ function decode(segment: string): string | null {
 export function matchRoute(pathname: string): RouteMatch {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length === 0) return { name: "landing", params: {} };
+  if (parts[0] === "d" && parts.length === 1) return { name: "shared", params: {} };
   if (parts[0] !== "disks") return { name: "notFound", params: {} };
   if (parts.length === 1) return { name: "disks", params: {} };
   if (parts.length === 2) {
@@ -52,5 +54,6 @@ export const screenTitles: Record<RouteName, string> = {
   diskNew: "New disk",
   diskEdit: "Edit disk",
   disk: "Your disk",
+  shared: "A disk for you",
   notFound: "Page not found",
 };

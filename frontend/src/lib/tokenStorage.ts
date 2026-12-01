@@ -84,6 +84,8 @@ export function clearStoredToken(): void {
 
 /** Resolves the token at startup: a fragment wins and is persisted; else storage. */
 export function initialToken(): StoredToken | null {
+  // A recipient page (/d) leaves any `#t=` fragment alone.
+  if (window.location.pathname === "/d") return loadStoredToken();
   const fromFragment = consumeTokenFromFragment();
   if (fromFragment) {
     persistToken(fromFragment, false);

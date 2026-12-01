@@ -202,49 +202,49 @@ Rules that apply to every task:
     - Run `npm run typecheck` and `npm test` in `frontend/`. Confirm the passing count equals the baseline plus nothing removed and that no existing expectation was edited. Record in `docs/build-journal.md` that the seam made no expectation changes, or list any that did and why.
     - _Requirements: 16.2, 16.3_
 
-- [-] 8. Checkpoint - seam milestone and commit
+- [x] 8. Checkpoint - seam milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: extract presentational views".
   - _Requirements: 16.2, 17.10_
 
-- [ ] 9. Recipient flow
-  - [~] 9.1 Confirmation gate: URL shape, edition, Keep behavior, CRT text
+- [x] 9. Recipient flow
+  - [x] 9.1 Confirmation gate: URL shape, edition, Keep behavior, CRT text
     - Before any task below, ask the user to confirm, stating the recommended option for each: **Decision 2, URL shape**: recommended fragment `/d#s=<token>`, left in the address bar and also held in memory, token sent only in `Authorization: Bearer` (the alternative is path `/d/<token>`, which reaches hosting logs and needs a Phase 6 rewrite). **Decision 10, recipient Kiro Edition**: recommended A, disk art, label line, sparkles and lavender sleeve with stamp only, no chip, spare sticker or CRT line. **Decision 12, Keep for letters and links**: recommended letters save a `.txt` made in the browser, links get a "Copy link" button. **Decision 13, CRT text**: recommended (a), disk and creator names as plain, uppercase, truncated text on the CRT as in the frames. Wait for the answers; if any differs, adjust tasks 9.2 to 9.10 accordingly before building.
     - Also tell the user that briefs 2, 3, 5 and 8 in requirements.md (recipient loading and error, unavailable variants, Keep states, mute control) are not yet designed, and ask if they want to run them first. Otherwise build from existing components with design.md copy, inventing no visuals.
     - _Requirements: 5.1, 5.2, 6.15, 7.2, 8.16, 10.5, 10.6, Open Decisions 2, 10, 12, 13_
-  - [~] 9.2 Branded token types and the fragment reader
+  - [x] 9.2 Branded token types and the fragment reader
     - Create `frontend/src/lib/sharingToken.ts` with the branded `SharingToken` and `CreatorToken` types, `readSharingFragment` (pattern `^#s=([A-Za-z0-9_-]{43})$`, results `token`, `malformed` or `none`; a pure reader that never calls `history.replaceState` and never removes the fragment) and `forgetSharingToken`. Change `RequestOptions.token` in `api/client.ts` and the token parameters in `api/disks.ts`, `api/files.ts` and `api/sharing.ts` to `CreatorToken` (typing only). In `tokenStorage.ts`, make `initialToken()` skip `consumeTokenFromFragment()` when `location.pathname === "/d"`, so a `#t=` fragment on a recipient page is left alone. Verify with `tsc --strict` that a `SharingToken` passed where a `CreatorToken` belongs is an error, and that existing creator call sites still compile.
     - Add unit tests: `#s=` reading, malformed values, the reader never writing history, the management reader ignoring `#s=` and the sharing reader ignoring `#t=`.
     - _Requirements: 5.2, 5.4, 5.5, 5.6, 5.13, 16.7_
-  - [~] 9.3 Router `/d` route, titles, `no-referrer` and `noindex`
+  - [x] 9.3 Router `/d` route, titles, `no-referrer` and `noindex`
     - Add the `shared` route (`/d`) to `router/routes.ts` and `Router.tsx` with the title "A disk for you" (no disk or creator name). Add `<meta name="referrer" content="no-referrer">` to `frontend/index.html`. Add and remove `<meta name="robots" content="noindex">` while the recipient flow is mounted. Leaving the disk with Back needs no leave dialog.
     - _Requirements: 5.1, 5.7, 5.8, 5.10, 5.12_
-  - [~] 9.4 Recipient API and store
+  - [x] 9.4 Recipient API and store
     - Create `frontend/src/api/shared.ts` (`getPublishedView(token: SharingToken)`, `requestKeepUrl(token, fileId)`) on a new `sharedRequest` in `api/client.ts` that puts the token only in the `Authorization: Bearer` header. It imports nothing from `api/disks.ts` or `api/files.ts`. Create `store/recipientStore.ts`, a separate Zustand store (not a slice of `useStore`), memory only, with `source`, `status`, `view`, `stage`, `refreshedAfterImageError`, `openItemFileId`, `start`, `refresh`, `setStage` and `reset` (which also calls `forgetSharingToken`). A 404 sets `unavailable` and a 410 sets `off`; any other failure sets `error`.
     - _Requirements: 5.2, 5.3, 5.9, 8.13, 16.4_
-  - [~] 9.5 Small recipient libraries
+  - [x] 9.5 Small recipient libraries
     - Create `lib/crtText.ts` (strip control characters, collapse spaces, uppercase, truncate with "…") and `lib/keepLetter.ts` (builds a `text/plain` Blob and a safe `.txt` name from the note title). Add unit tests with concrete examples including `<script>`-like text and 50-character names.
     - _Requirements: 6.3, 7.2, 8.7, 10.5_
-  - [~] 9.6 `RecipientFlow` and recipient Sleeve
+  - [x] 9.6 `RecipientFlow` and recipient Sleeve
     - Create `screens/RecipientFlow.tsx` (reads the fragment once on mount into the store, loads the view once, switches stages, malformed token shows Link unavailable with no Backend call, announces stage names through a `LiveRegion`) and `screens/RecipientSleeve.tsx` wrapping `SleeveView`: eyebrow "A private delivery", headline "<creator> sent you something." or "Someone sent you something." for an empty label, tagline "it's addressed to you", the published color, label style and name, "Open it", "Play sounds", "Skip the intro", "Only people with this link can open it". Headline scales down so a 50-character name wraps without horizontal scroll at 320 px. Loading shows "Getting your disk" in a `role="status"` region with no placeholder name; a network or 5xx failure shows a retryable error with focused "Try again". Sound initializes only inside the "Open it" or "Skip the intro" handler. Reduced motion shows the disk already risen. No contents shown before opening.
     - Include axe and reduced-motion tests in the same task.
     - _Requirements: 5.1, 5.11, 5.13, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13, 6.14, 6.15, 14.9_
-  - [~] 9.7 Recipient CRT reading
+  - [x] 9.7 Recipient CRT reading
     - Create `screens/RecipientReading.tsx` wrapping `CrtReadingView` with a timed boot log over the already loaded view (no second request): the BIOS line, `READING DISK` with `crtText(name, 20)`, `FROM` with the creator (omitted when empty), `FOUND n PHOTOS  n LETTERS  n LINKS` or `FOUND 0 ITEMS`, then `DISK READY.` with a polite "Disk ready" announcement and an "Open the disk" button. Footnote: "Nothing is installed, and nothing is saved to your computer unless you choose Keep this." Reading sound only after sound init and honoring mute. Reduced motion shows the ready state at once. Wire the stage into `RecipientFlow`. Include axe and reduced-motion tests.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10_
-  - [~] 9.8 Recipient bar and Desk
+  - [x] 9.8 Recipient bar and Desk
     - Create `components/RecipientBar.tsx` (wordmark, `A:\NAME · from X`, `MuteButton` named "Mute sounds" with `aria-pressed`; no clock, tour or "Sound on" text) and `screens/RecipientDesk.tsx` on `DeskSurface` and `computeDeskLayout`: CRT summary, disk, "From <creator>.", "Eject" (returns to the sleeve and focuses its `h1`), photos and letters as named `button`s, links as `a` elements (only for `http` and `https`, new tab, `rel="noopener noreferrer"`, host shown) with a "Copy link: <label>" button beside each, empty state (dashed outline plus sticky), single-item state, 12px hint line in `text-paper/90`, no creator controls. A photo image error triggers one `refresh()`; a second failure leaves the placeholder with the file name; a 404 or 410 on refresh shows Link unavailable. Wire into `RecipientFlow`. Include axe, a tab-order test with 100 items and a no-creator-controls test.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 8.13, 8.14, 8.15, 8.16, 8.17, 3.7_
-  - [~] 9.9 Item modal and Keep this
+  - [x] 9.9 Item modal and Keep this
     - Create `components/KeepButton.tsx` and use `ItemModal` with `closeLabel="Put it back"`, no Edit or Remove, and the Keep control in the footer. Photo: `requestKeepUrl` at click time, then `window.location.assign(url)`; letter: `keepLetter` Blob download; link: "Copy link" (recommended Decision 12 answer from 9.1). Announce "Download started" politely; failures use `role="alert"` and keep the button; a 410 announces "This disk was taken back" and shows Link unavailable. The download URL lives only in a local variable. No bulk action. The modal closes and focus moves to the next object if a refresh removes the open file. Letters render as plain text, rotation 1 degree or less. Include axe and keyboard tests (open, Esc, focus return, Keep for photo and letter, failure state).
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.1, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11_
-  - [~] 9.10 Link unavailable
+  - [x] 9.10 Link unavailable
     - Create `screens/LinkUnavailable.tsx`: `Crt` with `inserted={false}` and a `role="alert"` region reading "A:\ NO DISK FOUND", then "NOTHING LIVES AT THIS ADDRESS." (missing) or "THE OWNER TURNED THIS LINK OFF." (off), then "INSERT DISK_" in amber with a cursor that does not blink under reduced motion. Beside it: `h1` "We can't find that disk." or "This disk was taken back.", the matching explanation, "Make your own disk" (a full page load of `/`, which also discards the token from memory) and the sticky "nothing's wrong with your computer". No disk or creator name, no emoji, no retry for an unavailable result. The 404 maps to the missing variant and the 410 to the off variant. Wire into `RecipientFlow`. Include axe and reduced-motion tests.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 3.7_
-  - [~] 9.11 Recipient accessibility and motion sweep
+  - [x] 9.11 Recipient accessibility and motion sweep
     - Verify and fix across all recipient screens: one `main` and one `h1` per screen, skip link first, focus moves to the new `h1` on every stage change, every control at least 24 by 24 px, two-tone focus ring (mustard on felt, ink on paper), reduced motion removes the sleeve rise, disk slide, boot timing, progress sweep, cursor blink and modal fades, 12px minimum mono labels, no state by color alone, text on felt, walnut and slate meets AA by value (extend `lib/contrast.test.ts` with the recipient pairings including `text-paper/90` labels).
     - _Requirements: 5.10, 5.11, 6.9, 7.5, 9.7, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11_
-  - [~] 9.12 Recipient flow tests
+  - [x] 9.12 Recipient flow tests
     - `RecipientFlow.test.tsx`: sleeve to reading to desk; a malformed token shows Link unavailable with no `fetch`; 404 gives the missing screen and 410 the off screen; `noindex` is added and removed; the fragment is kept: after mount, Eject and stage changes `location.hash` still equals `#s=<token>` and `history.replaceState` was never called; reload: unmount, reset the store and mount again with the same hash and access is kept; `#t=` is ignored by the sharing reader and `#s=` by the management reader; the creator API and the Management_Token are never used on a recipient screen. A console spy asserts no token or signed URL is printed.
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.9, 5.13, 5.14, 17.5, 17.6_
   - [ ]* 9.13 Write property test for secrets never leaking in the client
@@ -256,7 +256,7 @@ Rules that apply to every task:
     - File `frontend/src/screens/RecipientDesk.order.property.test.tsx`. 0, 1, 8 and 100 files; DOM order equals `computeDeskLayout` order and each object is a `button` or `a` with a name.
     - **Validates: Requirements 8.4**
 
-- [~] 10. Checkpoint - recipient flow milestone and commit
+- [-] 10. Checkpoint - recipient flow milestone and commit
   - Run `npm run typecheck` and `npm test` in `frontend/`. Ensure all tests pass, ask the user if questions arise. Confirm each recipient screen has its axe test and the reduced-motion tests pass.
   - Commit: run `git status` and `git diff --staged`, stage files by name only, and check nothing sensitive is staged. Commit with a message such as "Phase 5: recipient flow".
   - _Requirements: 17.5, 17.10_

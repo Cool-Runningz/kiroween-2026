@@ -1,3 +1,4 @@
+import type { CreatorToken, SharingToken } from "../lib/sharingToken";
 export interface HealthResponse {
   status: "ok";
   timestamp: string; // ISO 8601
@@ -46,11 +47,33 @@ function parseRetryAfter(value: string | null): number | undefined {
 export interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown; // JSON-serialized if present
-  token?: string; // sent as Authorization: Bearer <token>; never put in the URL
+  token?: CreatorToken; // sent as Authorization: Bearer <token>; never put in the URL
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, token } = options;
+  return send<T>(path, method, body, token);
+}
+
+/**
+ * Recipient request. The Sharing_Token goes only in `Authorization: Bearer`, never in the
+ * URL. A separate function (and type) from `request()` so neither token kind can be passed
+ * to the other path.
+ */
+export function sharedRequest<T>(
+  path: string,
+  token: SharingToken,
+  method: "GET" | "POST" = "GET",
+): Promise<T> {
+  return send<T>(path, method, undefined, token);
+}
+
+async function send<T>(
+  path: string,
+  method: string,
+  body: unknown,
+  token: string | undefined,
+): Promise<T> {
   // Read at call time (not module load) so tests can override it.
   const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
   const url = `${baseUrl}${path.startsWith("/") ? path : `/${path}`}`;
@@ -88,7 +111,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   return responseBody as T;
 }
 
-export function get<T>(path: string, token?: string): Promise<T> {
+export function get<T>(path: string, token?: CreatorToken): Promise<T> {
   return request<T>(path, { method: "GET", token });
 }
 

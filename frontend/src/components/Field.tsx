@@ -59,7 +59,7 @@ export default function Field(props: FieldProps) {
       </label>
       {control_}
       {hint && (
-        <p id={hintId} className="mt-1 font-mono text-[11px] uppercase tracking-widest text-ink/70">
+        <p id={hintId} className="mt-1 font-mono text-xs uppercase tracking-widest text-ink/70">
           {hint}
         </p>
       )}

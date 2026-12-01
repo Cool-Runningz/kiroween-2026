@@ -56,7 +56,7 @@ export default function ItemModal({ file, onClose, onEdit, onRemove, closeLabel 
           {file.downloadUrl ? (
             <img src={file.downloadUrl} alt={file.fileName ?? "Photo"} className="max-h-[55vh] w-full bg-[#cfc7b5] object-contain" />
           ) : (
-            <p data-testid="item-photo-placeholder" className="flex h-48 items-center justify-center bg-[#cfc7b5] font-mono text-xs uppercase tracking-widest text-ink/70">
+            <p data-testid="item-photo-placeholder" className="flex h-48 items-center justify-center bg-[#cfc7b5] font-mono text-xs uppercase tracking-widest text-ink/80">
               Preview unavailable
             </p>
           )}

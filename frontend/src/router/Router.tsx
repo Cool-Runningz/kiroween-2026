@@ -7,6 +7,7 @@ import Desk from "../screens/Desk";
 import DiskEditor from "../screens/DiskEditor";
 import Landing from "../screens/Landing";
 import MyDisks from "../screens/MyDisks";
+import RecipientFlow from "../screens/RecipientFlow";
 import SleeveScreen from "../screens/SleeveScreen";
 import { startSound } from "../lib/startSound";
 import { useStore } from "../store";
@@ -92,6 +93,18 @@ function DiskFlow({ diskId }: { diskId: string }) {
   );
 }
 
+/** Keeps recipient pages out of search indexes while the flow is mounted. */
+function SharedRoute() {
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+  return <RecipientFlow />;
+}
+
 function renderRoute(pathname: string, hasToken: boolean): ReactNode {
   if (import.meta.env.DEV && DevPage && pathname === DEV_PATH) {
     return (
@@ -117,6 +130,8 @@ function renderRoute(pathname: string, hasToken: boolean): ReactNode {
       return <DiskEditor diskId={route.params.diskId} />;
     case "disk":
       return <DiskFlow diskId={route.params.diskId!} />;
+    case "shared":
+      return <SharedRoute />;
     default:
       return <NotFound />;
   }

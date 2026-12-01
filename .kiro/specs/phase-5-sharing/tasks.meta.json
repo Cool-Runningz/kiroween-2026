@@ -589,6 +589,11 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796094388994
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796094410524
       }
     ],
     "9.1 Confirmation gate: URL shape, edition, Keep behavior, CRT text": [
@@ -596,6 +601,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672788
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096601940
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096604252
       }
     ],
     "9.2 Branded token types and the fragment reader": [
@@ -603,6 +618,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672821
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096610667
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096661631
       }
     ],
     "9.3 Router `/d` route, titles, `no-referrer` and `noindex`": [
@@ -610,6 +635,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672855
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096610781
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096662124
       }
     ],
     "9.4 Recipient API and store": [
@@ -617,6 +652,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672888
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096665118
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096739499
       }
     ],
     "9.5 Small recipient libraries": [
@@ -624,6 +669,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672919
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096611082
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096662861
       }
     ],
     "9.6 `RecipientFlow` and recipient Sleeve": [
@@ -631,6 +686,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088672973
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096743011
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096887903
       }
     ],
     "9.7 Recipient CRT reading": [
@@ -638,6 +703,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673004
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796096890304
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097016449
       }
     ],
     "9.8 Recipient bar and Desk": [
@@ -645,6 +720,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673039
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097018670
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097195598
       }
     ],
     "9.9 Item modal and Keep this": [
@@ -652,6 +737,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673072
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097199682
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097329978
       }
     ],
     "9.10 Link unavailable": [
@@ -659,6 +754,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673107
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097199759
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097330052
       }
     ],
     "9.11 Recipient accessibility and motion sweep": [
@@ -666,6 +771,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673139
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097332379
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097452701
       }
     ],
     "9.12 Recipient flow tests": [
@@ -673,6 +788,16 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673171
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097455050
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097670108
       }
     ],
     "10. Checkpoint - recipient flow milestone and commit": [
@@ -680,6 +805,11 @@
         "executionId": "ba467193-f4d5-4f92-8926-4df67539d2b0",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796088673205
+      },
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097672772
       }
     ],
     "11.1 Confirmation gate: preview and its entry": [
@@ -799,6 +929,13 @@
         "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
         "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
         "timestamp": 1796094385606
+      }
+    ],
+    "9. Recipient flow": [
+      {
+        "executionId": "3267e4c4-77ca-47e1-8d2f-cab218a2a1a9",
+        "chatSessionId": "sess_742b8c4a-f08d-4222-88ff-f74b67d651b9",
+        "timestamp": 1796097670231
       }
     ]
   }

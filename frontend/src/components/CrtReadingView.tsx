@@ -27,6 +27,8 @@ export interface CrtReadingViewProps {
   progress: number;
   /** Extra log lines, shown after the "READING DISK" line. */
   extraLines?: string[];
+  /** Replaces the default "READING DISK ..." line (the recipient adds the disk name here). */
+  readingLine?: string;
   /** When true, an empty disk logs "FOUND 0 ITEMS" instead of the three zero counts. */
   zeroAsItems?: boolean;
   footnote: string;
@@ -57,6 +59,7 @@ export default function CrtReadingView({
   state,
   progress,
   extraLines = [],
+  readingLine = "READING DISK ................",
   zeroAsItems = false,
   footnote,
   onOpen,
@@ -80,7 +83,7 @@ export default function CrtReadingView({
     playReading();
   }, []);
 
-  const lines = ["FLOPPYGRAM BIOS 1.44  ·  DRIVE A: OK", "READING DISK ................", ...extraLines];
+  const lines = ["FLOPPYGRAM BIOS 1.44  ·  DRIVE A: OK", readingLine, ...extraLines];
   if (ready && counts) lines.push(countsLine(counts, zeroAsItems));
 
   const heading = notFound ? "no disk here." : failed ? "that didn't work." : ready ? "all there." : "one moment, reading it…";

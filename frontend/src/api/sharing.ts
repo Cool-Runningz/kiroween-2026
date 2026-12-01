@@ -1,3 +1,4 @@
+import type { CreatorToken } from "../lib/sharingToken";
 import { request } from "./client";
 
 // Creator-side sharing calls. The Management_Token is passed in by the caller,
@@ -48,19 +49,19 @@ export interface PublishedView {
 
 const sharingPath = (diskId: string) => `/disks/${encodeURIComponent(diskId)}/sharing`;
 
-export function getSharing(diskId: string, token: string): Promise<SharingState> {
+export function getSharing(diskId: string, token: CreatorToken): Promise<SharingState> {
   return request<SharingState>(sharingPath(diskId), { method: "GET", token });
 }
 
-export function setSharing(diskId: string, enabled: boolean, token: string): Promise<SharingState> {
+export function setSharing(diskId: string, enabled: boolean, token: CreatorToken): Promise<SharingState> {
   return request<SharingState>(sharingPath(diskId), { method: "PUT", body: { enabled }, token });
 }
 
-export function regenerateLink(diskId: string, token: string): Promise<SharingState> {
+export function regenerateLink(diskId: string, token: CreatorToken): Promise<SharingState> {
   return request<SharingState>(`${sharingPath(diskId)}/regenerate`, { method: "POST", token });
 }
 
-export function getPreview(diskId: string, token: string): Promise<PublishedView> {
+export function getPreview(diskId: string, token: CreatorToken): Promise<PublishedView> {
   return request<PublishedView>(`/disks/${encodeURIComponent(diskId)}/preview`, {
     method: "GET",
     token,

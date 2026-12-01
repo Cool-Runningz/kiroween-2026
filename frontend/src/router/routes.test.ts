@@ -31,3 +31,13 @@ describe("matchRoute", () => {
     expect(routeNeedsToken("landing")).toBe(false);
   });
 });
+
+describe("shared route", () => {
+  it("matches /d and needs no management token", () => {
+    expect(matchRoute("/d").name).toBe("shared");
+    expect(matchRoute("/d/").name).toBe("shared");
+    expect(matchRoute("/d/x").name).toBe("notFound");
+    expect(routePaths.shared()).toBe("/d");
+    expect(routeNeedsToken("shared")).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastOn } from "./contrast";
+import { composite, contrastOn, contrastRatio, hexToRgb } from "./contrast";
 
 // Hex values mirror index.css (@theme tokens and .desk-* surfaces). Tailwind's Vite plugin
 // rewrites the stylesheet on import, so the file cannot be read as raw text here.
@@ -60,6 +60,52 @@ rows.push(
   { name: "focus ring ink halo on beige", fg: ink, alpha: 1, bg: tok("beige"), min: UI },
   { name: "focus ring ink outline on mustard", fg: ink, alpha: 1, bg: tok("mustard"), min: UI },
 );
+
+// Recipient screens (Phase 5 task 9.11, Req 15.10). Backgrounds that are translucent are composited first.
+const barBg = ((): string => {
+  const [r, g, b] = composite(hexToRgb(paper), 0.95, hexToRgb(surfaces.felt)).map(Math.round);
+  return `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+})();
+const recipientRows: Row[] = [
+  { name: "ink/80 on RecipientBar (paper/95 over felt)", fg: ink, alpha: 0.8, bg: barBg, min: AA },
+  { name: "ink on RecipientBar", fg: ink, alpha: 1, bg: barBg, min: AA },
+  { name: "paper text on ink (Put it back)", fg: paper, alpha: 1, bg: ink, min: AA },
+  { name: "ink/80 on photo placeholder #cfc7b5", fg: ink, alpha: 0.8, bg: "#cfc7b5", min: AA },
+  { name: "ink/70 on link tag #e9d2a2 (host label)", fg: ink, alpha: 0.7, bg: "#e9d2a2", min: AA },
+  { name: "ink on sticky #f7e27a", fg: ink, alpha: 1, bg: "#f7e27a", min: AA },
+  { name: "ink on white (photo caption)", fg: ink, alpha: 1, bg: "#ffffff", min: AA },
+  { name: "ink/70 on white (photo file name)", fg: ink, alpha: 0.7, bg: "#ffffff", min: AA },
+  { name: "white on Kiro purple #8F46FF (Req 15.9)", fg: "#ffffff", alpha: 1, bg: "#8f46ff", min: AA },
+  // Cream on Kiro purple is 4.0:1: large text only. No text sits on the purple today (the stamp is the ghost art).
+  { name: "paper on Kiro purple #8F46FF, large text only (Req 15.9)", fg: paper, alpha: 1, bg: "#8f46ff", min: UI },
+  { name: "empty-desk dashed outline paper/70 on felt (non-text)", fg: paper, alpha: 0.7, bg: surfaces.felt, min: UI },
+  { name: "phos-dim on CRT bg (CRT detail lines)", fg: tok("phos-dim"), alpha: 1, bg: tok("crt-bg"), min: AA },
+  ...Object.entries(surfaces).flatMap(([s, bg]) => [
+    { name: `paper on ${s} (Eject, Copy link, headings)`, fg: paper, alpha: 1, bg, min: AA },
+    { name: `paper/95 on ${s}`, fg: paper, alpha: 0.95, bg, min: AA },
+  ]),
+];
+
+describe("recipient screen pairings (Req 15.10)", () => {
+  it.each(recipientRows)("$name >= $min:1", ({ fg, alpha, bg, min }) => {
+    expect(contrastOn(fg, alpha, bg)).toBeGreaterThanOrEqual(min);
+  });
+
+  it("ink/70 on the #cfc7b5 photo placeholder is 4.49:1 and fails AA, which is why it uses ink/80", () => {
+    expect(contrastOn(ink, 0.7, "#cfc7b5")).toBeLessThan(AA);
+  });
+
+  it("ink on Kiro purple would fail, so it is never used", () => {
+    expect(contrastRatio(hexToRgb(ink), hexToRgb("#8f46ff"))).toBeLessThan(AA);
+  });
+});
+
+describe("small-label size rule (Req 15.11)", () => {
+  it("no source sets text below 12px", () => {
+    const bad = srcFiles().filter((f) => /text-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/.test(f.text));
+    expect(bad.map((f) => f.path)).toEqual([]);
+  });
+});
 
 describe("WCAG 2.2 AA contrast (Req 15.2)", () => {
   it.each(rows)("$name >= $min:1", ({ fg, alpha, bg, min }) => {

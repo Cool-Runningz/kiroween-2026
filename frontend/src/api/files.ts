@@ -1,3 +1,4 @@
+import type { CreatorToken } from "../lib/sharingToken";
 import { request } from "./client";
 
 export interface PublicFile {
@@ -61,7 +62,7 @@ function uploadPath(diskId: string, fileId: string, action: string): string {
 export function requestUpload(
   diskId: string,
   input: UploadRequestInput,
-  token: string,
+  token: CreatorToken,
 ): Promise<UploadReservation> {
   return request<UploadReservation>(filesPath(diskId, "/uploads"), {
     method: "POST",
@@ -73,7 +74,7 @@ export function requestUpload(
 export function confirmUpload(
   diskId: string,
   fileId: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ file: PublicFile }> {
   return request<{ file: PublicFile }>(uploadPath(diskId, fileId, "confirm"), {
     method: "POST",
@@ -84,7 +85,7 @@ export function confirmUpload(
 export function retryUpload(
   diskId: string,
   fileId: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<UploadReservation> {
   return request<UploadReservation>(uploadPath(diskId, fileId, "retry"), {
     method: "POST",
@@ -95,7 +96,7 @@ export function retryUpload(
 export function cancelUpload(
   diskId: string,
   fileId: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ fileId: string }> {
   return request<{ fileId: string }>(uploadPath(diskId, fileId, "cancel"), {
     method: "POST",
@@ -103,14 +104,14 @@ export function cancelUpload(
   });
 }
 
-export function listFiles(diskId: string, token: string): Promise<ListFilesResponse> {
+export function listFiles(diskId: string, token: CreatorToken): Promise<ListFilesResponse> {
   return request<ListFilesResponse>(filesPath(diskId), { method: "GET", token });
 }
 
 export function addNote(
   diskId: string,
   text: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ file: PublicFile }> {
   return request<{ file: PublicFile }>(filesPath(diskId), {
     method: "POST",
@@ -123,7 +124,7 @@ export function addLink(
   diskId: string,
   url: string,
   label: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ file: PublicFile }> {
   return request<{ file: PublicFile }>(filesPath(diskId), {
     method: "POST",
@@ -137,7 +138,7 @@ export function editFile(
   diskId: string,
   fileId: string,
   input: FileContentInput,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ file: PublicFile }> {
   return request<{ file: PublicFile }>(filesPath(diskId, `/${encodeURIComponent(fileId)}`), {
     method: "PUT",
@@ -149,7 +150,7 @@ export function editFile(
 export function removeFile(
   diskId: string,
   fileId: string,
-  token: string,
+  token: CreatorToken,
 ): Promise<{ fileId: string }> {
   return request<{ fileId: string }>(filesPath(diskId, `/${encodeURIComponent(fileId)}`), {
     method: "DELETE",

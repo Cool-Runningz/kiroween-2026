@@ -246,7 +246,7 @@ export default function MyDisks() {
         </div>
       </header>
 
-      <p className="mt-4 max-w-xl font-mono text-[11px] uppercase tracking-widest text-paper/80">
+      <p className="mt-4 max-w-xl font-mono text-xs uppercase tracking-widest text-paper/80">
         This browser keeps the private edit links for these disks. Bookmark yours, or copy it somewhere safe.{" "}
         <button type="button" onClick={forgetBrowser} className={`${linkButton} uppercase`}>
           Forget this browser

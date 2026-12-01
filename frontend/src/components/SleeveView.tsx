@@ -16,6 +16,8 @@ export type SleeveViewChoice = "open" | "skip";
 
 export interface SleeveViewProps {
   disk: Pick<PublicDisk, "name" | "creatorLabel" | "colors" | "labelStyle">;
+  /** Screen name for the document title. Defaults to "Your disk". Must not contain the disk or creator name. */
+  title?: string;
   eyebrow: string;
   headline: string;
   /** Hand-lettered line under the headline. Omitted when empty. */
@@ -41,6 +43,7 @@ const shell = "desk-felt relative flex min-h-screen w-full flex-col items-center
  */
 export default function SleeveView({
   disk,
+  title = "Your disk",
   eyebrow,
   headline,
   tagline,
@@ -66,9 +69,9 @@ export default function SleeveView({
 
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
-    <Screen key="ready" title="Your disk" customHeading className={shell}>
+    <Screen key="ready" title={title} customHeading className={shell}>
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/80">{eyebrow}</p>
-      <ScreenHeading className="mt-3 max-w-4xl text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
+      <ScreenHeading className="mt-3 max-w-4xl break-words text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
         {headline}
       </ScreenHeading>
       {tagline && (
@@ -106,7 +109,7 @@ export default function SleeveView({
       </button>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-xs text-paper/85">
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-6 items-center gap-2">
           <input
             type="checkbox"
             checked={playSounds}
@@ -115,7 +118,7 @@ export default function SleeveView({
           />
           Play sounds
         </label>
-        <button type="button" onClick={() => onChoose("skip")} className="underline underline-offset-4">
+        <button type="button" onClick={() => onChoose("skip")} className="min-h-6 px-1 underline underline-offset-4">
           Skip the intro
         </button>
         <span>{privacyLine}</span>

@@ -4,6 +4,40 @@ A running log of what we built, why, and what it teaches. Newest entries first. 
 
 ---
 
+## 2026-11-30 - Phase 5: The recipient flow
+**Covers:** phase-5-sharing tasks 9.1-9.12 and 10
+**What was built:**
+- Branded `SharingToken` and `CreatorToken` types, plus `readSharingFragment` to read the token from the address bar.
+- The `/d#s=<token>` route and `api/shared.ts`.
+- `recipientStore`, which keeps recipient data in memory only.
+- `RecipientFlow`, a stage machine that moves between `RecipientSleeve`, `RecipientReading` and `RecipientDesk`.
+- `ItemModal` with `KeepButton`, and `LinkUnavailable` for dead links.
+**Concepts explained:**
+- **URL fragments:** the part after `#` is never sent to a server, so the token stays out of server and API Gateway logs. The app leaves it in the address bar so a reload keeps access. The remaining exposure is browser history and anyone looking at the screen.
+- **Branded types:** `SharingToken` and `CreatorToken` are both strings at runtime. The brand makes the compiler refuse one where the other is expected, so recipient code cannot send a management token by mistake. It costs nothing at runtime.
+- **No login for recipients:** the link itself is the credential. It is long and random, so it cannot be guessed, and only its hash is stored. Anyone holding the link can read, which is why the creator can turn it off or replace it (see "Phase 5: The Share dialog and My Disks sharing status").
+- **`window.location.assign` for a signed download:** the app only points the browser at the signed URL. The browser fetches and saves the bytes, so large files never pass through React or memory. Signed URLs are explained in earlier entries.
+- **Live regions need to exist first:** a screen reader announces a change inside a `role="status"` element that is already on the page. If the element appears together with its text, nothing is read.
+**Decisions:**
+- At gate 9.1 the user chose: keep the fragment in the URL, a quiet Kiro Edition, letters saved as .txt, links offered as "Copy link", and the CRT showing the name and creator as plain text.
+- Kiro built the undesigned states (such as the unavailable link) from existing components.
+**Challenges:**
+- Photo placeholder small label: `ink/70` measured 4.49:1, so it became `ink/80`.
+- Cream on Kiro purple is 3.99:1, so it is used for large text only. White passes.
+- The loading status was mounted together with its text, so it was changed to exist before the text.
+- 16px click targets were raised to 24px, and 11px labels to 12px.
+- The letter signature in Caveat is not implemented. No signature field or convention exists, so this needs a decision.
+- Result: `npm test` 58 files, 542 tests passing; `npm run typecheck` exit 0. Backend untouched.
+**Takeaways:**
+- Keep credentials in the fragment or in memory, and say where the leftover exposure is.
+- Use types to separate values that look the same.
+- Check contrast numbers in a test, not by eye.
+**Who did what:**
+- The user answered the four gate questions. Kiro implemented.
+- Understanding not confirmed.
+- Check yourself: (1) Why is a token in `#s=` safer for server logs than one in `?s=`? (2) Why must the loading status element be on the page before its text?
+---
+
 ## 2026-11-30 - Phase 5: The data-source seam
 **Covers:** phase-5-sharing tasks 7.1-7.6 (baseline numbers are in "Phase 5: Data-source seam baseline")
 **What was built:**

@@ -1,3 +1,4 @@
+import type { CreatorToken } from "../lib/sharingToken";
 import { request } from "./client";
 
 export interface PublicDisk {
@@ -33,23 +34,23 @@ export interface CreateDiskResponse extends PublicDisk {
 
 export function createDisk(
   input: DiskMetadataInput,
-  token?: string,
+  token?: CreatorToken,
 ): Promise<CreateDiskResponse> {
   return request<CreateDiskResponse>("/disks", { method: "POST", body: input, token });
 }
 
-export function listDisks(token: string): Promise<{ disks: PublicDisk[] }> {
+export function listDisks(token: CreatorToken): Promise<{ disks: PublicDisk[] }> {
   return request<{ disks: PublicDisk[] }>("/disks", { method: "GET", token });
 }
 
-export function getDisk(diskId: string, token: string): Promise<PublicDisk> {
+export function getDisk(diskId: string, token: CreatorToken): Promise<PublicDisk> {
   return request<PublicDisk>(`/disks/${encodeURIComponent(diskId)}`, { method: "GET", token });
 }
 
 export function updateDisk(
   diskId: string,
   input: DiskMetadataInput,
-  token: string,
+  token: CreatorToken,
 ): Promise<PublicDisk> {
   return request<PublicDisk>(`/disks/${encodeURIComponent(diskId)}`, {
     method: "PUT",
@@ -61,7 +62,7 @@ export function updateDisk(
 export function saveDisk(
   diskId: string,
   expectedGeneration: number,
-  token: string,
+  token: CreatorToken,
 ): Promise<PublicDisk> {
   return request<PublicDisk>(`/disks/${encodeURIComponent(diskId)}/save`, {
     method: "POST",
@@ -70,7 +71,7 @@ export function saveDisk(
   });
 }
 
-export function deleteDisk(diskId: string, token: string): Promise<{ diskId: string }> {
+export function deleteDisk(diskId: string, token: CreatorToken): Promise<{ diskId: string }> {
   return request<{ diskId: string }>(`/disks/${encodeURIComponent(diskId)}`, {
     method: "DELETE",
     token,
