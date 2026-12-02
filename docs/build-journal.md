@@ -2,6 +2,107 @@
 
 A running log of what we built, why, and what it teaches. Newest entries first. Maintained by the Build Journal hook (.kiro/hooks/build-journal.json).
 ---
+## 2026-12-02 - Phase 6: Throttling, CORS on gateway errors and a leaner log permission (task 13.12)
+**Covers:** phase-6-polish-and-launch task 13.12 (security hardening part)
+**What was built:**
+- `backend/template.yaml`: a request limit on the API (20 per second, burst of 40), the CORS header on errors made by API Gateway, and removal of a duplicate logging permission from the Lambda role.
+- The Lambda log group now keeps logs for 14 days instead of forever. This was a settings call made through the AWS connection, not a template change.
+- Results are in `docs/phase6-smoke-results.md` under "13.12 Security hardening". `sam validate --lint` passes. Nothing is built or deployed yet.
+**Concepts explained:**
+- **API throttling:** API Gateway counts requests and answers 429 "Too Many Requests" above a limit, before the Lambda runs. The limit here is for the whole API, so one busy visitor can use up the room for everyone. The burst number is how many requests can arrive at once before the steady rate applies.
+- **CORS on a gateway-made error:** the Lambda adds the CORS header to its own answers. A 429 is produced by API Gateway, so the Lambda never sees it and the header is missing. The browser then hides the response and reports a network error. A Gateway Response adds the header to those errors.
+- **Least privilege:** a role should hold only the permissions it needs. The old statement was broader than needed (every Lambda log group in the account) and duplicated the managed `AWSLambdaBasicExecutionRole`, so removing it narrows access without losing logging.
+- **Log retention:** CloudWatch keeps logs forever unless told otherwise. A 14-day expiry limits cost and how long any stray data sits in the logs.
+**Decisions:**
+- Throttle at 20 per second with a burst of 40, per API, as the user agreed. Per-visitor limits would need API keys or a WAF, which are out of scope.
+- Left the frontend alone. A 429 already shows "Something went wrong. Try again." A specific message for 429 is proposed, not made.
+- Retention was set directly because the template does not manage the log group.
+**Challenges:**
+- The SAM reference page for GatewayResponses did not load, so the property shape came from the SAM "customize response" example page.
+**Takeaways:**
+- Errors can come from different layers (gateway or Lambda), and each layer must set its own CORS header.
+- Next step for the user: `sam build`, then plain `sam deploy`, then the checks listed in the results file.
+**Who did what:**
+- The user approved the exact changes and the retention call. Kiro edited the template, validated it, set the retention and wrote the records.
+- Understanding not confirmed.
+- Check yourself: Why would a throttled request look like a network error in the browser without the Gateway Response, and why does the Lambda's own CORS code not help there?
+
+---
+## 2026-12-02 - Phase 6: Real-AWS verification, second pass (tasks 13.6 to 13.8)
+**Covers:** phase-6-polish-and-launch tasks 13.6, 13.7, 13.8 and 13.10 (repeat)
+**What was built:**
+- No repository code changed. Results are in `docs/phase6-smoke-results.md` ("13 second pass") and the guide's status cells.
+- The three journey scripts ran against the deployed API: phase 2 (23 checks), phase 3 (90) and phase 5 (70) all passed.
+- Real S3 rejects an upload whose length or `Content-Type` differs from what was signed (403 `SignatureDoesNotMatch`). A reserved upload that never arrived is refused at confirm with `UPLOAD_NOT_FOUND`.
+- Keep this returns an attachment on real S3, and both share links answer 404 after the disk is deleted.
+- Log search after all runs: 901 events, 0 signed-URL parts, bearer text, share fragments or errors.
+**Concepts explained:**
+- **Signed headers:** when the API signs an upload address it also locks in the length and type. A request that differs gets a different signature, so S3 refuses it. That makes S3 itself the size check, with the later check at confirm as a second layer.
+- **Cold start:** the first request after idle time loads the function. Here that costs about 0.2 to 0.3 seconds, and normal requests take about 0.2 seconds in total from a browser.
+- **Why one script step was skipped:** the delete-race step writes straight into the local database to fake a paused upload. It cannot work on AWS, and run as is it would leave a test disk behind with a lost token, so a temporary copy without that step was used.
+**Decisions:**
+- The repository script was left untouched. The skip lives in a throwaway copy in `/tmp`.
+- Token-shaped log matches from the runtime's own start line are excluded from the count, and the count outside them is 0.
+**Challenges:**
+- Each script run leaves one small identity record in the table. Six now exist. They hold only a hash and a date and cannot be removed without deleting table items.
+- The upload tool could not read files in the project folder, so the browser photo was injected from a script in the first pass.
+**Takeaways:**
+- Still open: the lock-down edit and its repeat (13.13, 13.14), sleeve and desk checks on the deployed site, 200% zoom, and a forced cold-start sample.
+**Who did what:**
+- The user asked to proceed. Kiro ran the scripts, the throwaway checks and the read-only queries, and wrote these notes.
+- Understanding not confirmed.
+- Check yourself: If S3 had accepted the wrong-length upload, which later step would have been the only size check?
+---
+## 2026-12-02 - Phase 6: Real-AWS and deployed-site verification (task 13, first pass)
+**Covers:** phase-6-polish-and-launch tasks 13.3, 13.4, 13.5, 13.9 and 13.10 (partly), 13.11 (partly)
+**What was built:**
+- No code changed. Results are in `docs/phase6-smoke-results.md` section 13, and the status cells in `docs/end-to-end-testing.md` were updated.
+- Deployed site: deep links `/d` and `/disks/abc` return the app, the `Referrer-Policy: no-referrer` header and the meta tag are present, the favicon is served as an SVG.
+- Browser run on the live site and the real stack: create a disk, add a photo, a letter and a link, save, share, open as a recipient, Keep this, link off, link on, Make a new link (old link refused, new link opens), delete. All passed.
+- The photo went straight from the browser to the real S3 bucket and was confirmed. Read-only AWS checks showed 0 pending objects after confirm and 0 objects and 1 table item (the identity item) after delete.
+- CloudWatch: 0 matches for signed-URL parts, bearer text, share fragments and test text.
+**Concepts explained:**
+- **Signed URL (presigned URL):** the API asks AWS to sign an address that allows one specific upload or download for a few minutes. The browser then talks to S3 directly, so the file never passes through the Lambda.
+- **Preflight (OPTIONS) request to S3:** before the browser sends the `PUT`, it asks the bucket whether the page's origin is allowed. It worked, which shows the bucket's CORS rule is correct on real AWS.
+- **Identity item:** the table keeps one small record per management identity (a hash and a date). It stays after the last disk is deleted, so an empty table with one item is the clean state.
+- **Log search with counts only:** a CloudWatch filter returns matching lines. The check was written so only the number of matches was printed, never the lines.
+**Decisions:**
+- Four log lines matched a "64 hex characters" pattern. They were inspected with the matching text masked and are the Lambda runtime's own `INIT_START` line (a hash in the runtime ARN). They are recorded as explained, not as a leak.
+- The photo was added by setting the file on the page's real file input from a script, because the browser tool refused paths outside its allowed folders. The upload code under test still ran unchanged.
+- The `Content-Disposition` header on Keep this was not inspected, because reading it would print a signed URL. It stays marked as not checked.
+**Challenges:**
+- The browser tool prints page addresses. Opening the recipient tab showed the throwaway disk's share link in tool output once. The disk was deleted afterwards, and the link is not in any file.
+- A few shell calls returned nothing (tool glitch) and were rerun in smaller pieces.
+**Takeaways:**
+- Real S3, real DynamoDB and the real Lambda role work for the whole create, upload, share, revoke and delete journey.
+- Still not run: the three journey scripts against AWS, signed-header enforcement (V-6), missing-key HEAD (V-7), cold and warm timing (V-14), the link after delete, and the lock-down redeploy (13.13).
+**Who did what:**
+- The user set the scope and rules. Kiro ran the curl checks, the browser run and the read-only AWS queries, and wrote the results and this entry.
+- Understanding not confirmed.
+- Check yourself: Why is the 0 count on `X-Amz-Signature` in the logs not enough on its own, and which other patterns did we search for?
+---
+## 2026-12-02 - Phase 6: End-to-end testing guide written (task 11.8)
+**Covers:** phase-6-polish-and-launch task 11.8 (journal the deployment, documentation part)
+**What was built:**
+- `docs/end-to-end-testing.md`: one guide for testing Floppygram locally and on the deployed stack. It has the current state, the rules for agents, port checks, the local suites, deployed smoke checks, the browser table, read-only AWS checks, cleanup and a quick start.
+- Each check carries a status. Only checks that have actually run are marked pass. The rest say "not run yet" or UNVERIFIED.
+**Concepts explained:**
+- **End-to-end test:** it runs the real browser, API, database, bucket and host together. Unit tests run one piece with the others replaced. Some problems only appear when the real parts meet: a CORS rule on a bucket, a role that lacks a permission, an index that lags, a host that does not rewrite deep links.
+- **Test runbook:** a written list of what to run, what a pass looks like, and what must never be printed. The next person or agent starts from facts instead of memory, and cannot skip the safety rules by accident.
+- **Read-only check with a safe output:** a command whose query returns only a name, a count or true or false, so a secret never reaches the screen or a log.
+**Decisions:**
+- One guide instead of adding to the runbook, because `docs/demo-runbook.md` covers only the local stack.
+- Status cells are never filled in ahead of a real run. The deep-link rewrite and the Referrer-Policy header stay UNVERIFIED until the push deploys.
+**Challenges:**
+- The status of many checks is scattered across `docs/phase6-smoke-results.md`. They were gathered by reading it, not re-run, so the guide says which results come from which task.
+**Takeaways:**
+- When a guide and the smoke results disagree, trust the smoke results and fix the guide.
+- Test counts (backend 382 in 29 files, frontend 574 in 63) were taken from the task description and the last recorded run. They need updating when they change.
+**Who did what:**
+- The user asked for the guide and set its sections. Kiro wrote the guide and this entry, and ran nothing against AWS.
+- Understanding not confirmed.
+- Check yourself: Why can a local test run pass while the same journey fails on real AWS, and which two differences from the guide could cause it?
+---
 ## 2026-12-01 - Phase 6: Frontend host decided: Vercel, with a rewrite and a header (task 11.5)
 **Covers:** phase-6-polish-and-launch task 11.5 (frontend production environment, Vercel version)
 **What was built:**

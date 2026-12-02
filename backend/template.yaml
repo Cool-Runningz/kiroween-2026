@@ -106,7 +106,6 @@ Resources:
         CorsRules:
           - AllowedOrigins:
               - !Ref AllowedOrigin
-              - "http://localhost:5173"
             AllowedMethods: [GET, PUT, POST, DELETE, HEAD]
             AllowedHeaders: ["*"]
             MaxAge: 3000
@@ -126,6 +125,23 @@ Resources:
         AllowHeaders: "'Content-Type,Authorization'"
         AllowOrigin: !Sub "'${AllowedOrigin}'"
         MaxAge: "'600'"
+      # Throttling is per API (all visitors share it), not per visitor: 20 requests per second, burst of 40.
+      MethodSettings:
+        - ResourcePath: "/*"
+          HttpMethod: "*"
+          ThrottlingRateLimit: 20
+          ThrottlingBurstLimit: 40
+      # Errors made by API Gateway itself (for example a throttled 429) never pass through the Lambda,
+      # so they need their own CORS header or the browser hides them behind a generic network error.
+      GatewayResponses:
+        DEFAULT_4XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
+        DEFAULT_5XX:
+          ResponseParameters:
+            Headers:
+              Access-Control-Allow-Origin: !Sub "'${AllowedOrigin}'"
 
   FloppygramFunction:
     Type: AWS::Serverless::Function
@@ -139,14 +155,6 @@ Resources:
             TableName: !Ref FloppygramTable
         - S3CrudPolicy:
             BucketName: !Ref FloppygramBucket
-        - Version: "2012-10-17"
-          Statement:
-            - Effect: Allow
-              Action:
-                - logs:CreateLogGroup
-                - logs:CreateLogStream
-                - logs:PutLogEvents
-              Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/*"
       Events:
         ProxyAny:
           Type: Api
