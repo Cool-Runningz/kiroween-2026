@@ -2,8 +2,13 @@ version = 0.1
 
 [default.deploy.parameters]
 stack_name = "floppygram"
-region = "us-east-1"
+region = "us-east-2"
 capabilities = "CAPABILITY_IAM"
 resolve_s3 = true
 s3_prefix = "floppygram"
 confirm_changeset = true
+parameter_overrides = "AllowedOrigin=\"https://floppygram.vercel.app\" DynamoDbEndpoint=\"\" S3Endpoint=\"\" S3PublicEndpoint=\"\" S3AccessKeyId=\"\""
+image_repositories = []
+
+[default.global.parameters]
+region = "us-east-2"

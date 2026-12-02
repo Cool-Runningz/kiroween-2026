@@ -105,7 +105,7 @@ Resources:
       CorsConfiguration:
         CorsRules:
           - AllowedOrigins:
-              - "https://your-app.vercel.app" # PLACEHOLDER - replace with the Vercel domain in Phase 6
+              - !Ref AllowedOrigin
               - "http://localhost:5173"
             AllowedMethods: [GET, PUT, POST, DELETE, HEAD]
             AllowedHeaders: ["*"]

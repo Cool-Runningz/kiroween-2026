@@ -404,3 +404,223 @@ Files that ever existed in history: `backend/env.json.example`, `frontend/.env.d
 Ignore rules: `.gitignore` covers `backend/env.json`, `**/.env.local`, `.aws-sam`, `node_modules`, `dist`. Gaps: other `.env*` names (for example `.env`, `.env.production`) and `*.pem`/`*.key` are not ignored. `docs/bugs-and-polish.md` is excluded only through `.git/info/exclude` (local, not shared), is not tracked and is not in history. Proposed addition (not made, needs approval): `.env`, `.env.*.local`, `*.pem`, `*.key`. `frontend/.env.production` is meant to be tracked (public addresses only).
 
 Not covered by this check: other secret formats (passwords, API keys of other vendors, short or oddly encoded tokens), secrets inside binary files, anything in third-party dependencies, personal data such as emails in text, and GitHub's own secret scanning, which runs after the push. Result: no real secret found by these patterns.
+
+## 9.10 Stage A (prompt masking, offline)
+
+The user ran Stage A in their own terminal app (zsh assumed), with the stand-in template (`DummySecret` with NoEcho, `DummyPlain`, one `WaitConditionHandle`), a throwaway directory from `mktemp`, fake credentials, and Ctrl-C at the prompt after the dummy parameters. The assistant did not run it and saw no output. The user's words were "it appears all 7 have passed". That is a self-report without per-item detail, so every row below is recorded as user-reported. No dummy value is recorded here.
+
+| Check | What it looks at | Result |
+|-------|------------------|--------|
+| A1 | Positive control: a visible control echoes | pass (user-reported) |
+| A2 | Typed input is not echoed | pass (user-reported) |
+| A3 | Pasted input is not echoed | pass (user-reported) |
+| A4 | Scrollback pattern check | pass (user-reported) |
+| A5 | Process list during the prompt | pass (user-reported) |
+| A6 | Shell history | pass (user-reported) |
+| A7 | Cleanup of directory, clipboard and scrollback | pass (user-reported) |
+
+### What a pass proves
+- The guided prompt did not echo typed or pasted input in the user's terminal.
+- The dummy was not in the process list during the prompt, and it was not in shell history.
+- The dummy left no trace after cleanup.
+- A4, A5 and A6 are pattern checks on specific places (scrollback, the process list at one moment, the history file). They are not proof of absence everywhere.
+
+### What it does NOT prove
+- Whether SAM writes the dummy to `samconfig.toml`.
+- Whether the confirmation summary masks it.
+- Whether the secret reaches the parameter on a real deploy.
+- `UsePreviousValue` behavior on redeploys.
+- Anything on AWS. Stage A was offline.
+
+**The primary technique is STILL NOT VERIFIED until Stage B passes (Requirement 7.3, Property 12).**
+
+### Next gate
+9.11 (Stage B approval, checks G1 to G6) is a separate explicit approval. It has not been given.
+
+## 9.11 Stage B preconditions (G1 to G6)
+
+Stage B is the AWS-touching masking test. This section records the state of its preconditions. Task 9.11 is not complete. No Stage B command has been given or run.
+
+| Gate | What it requires | State |
+|------|------------------|-------|
+| G1 | Approve the stand-in template's resource list: one `AWS::CloudFormation::WaitConditionHandle` (never created), a NoEcho parameter `DummySecret`, a plain parameter `DummyPlain`, no Transform | RECORDED as approved by the user's reply "ok lets do stage b but be very clear about wat steps i need to take.", given after the assistant's message that described this exact template and listed G1 to G6 |
+| G2 | Stack name and region | Fixed as `fgtest-maskprobe-20261201`, region `us-east-2`, written before any command |
+| G3 | Cost alert exists with its email subscription confirmed | The AWS Budget "Monthly Cost Budget" (25 USD, alerts at 85% and 100% actual and 100% forecast) EXISTS, verified read-only via the MCP. Whether the email subscription is "confirmed" is UNVERIFIED (AWS Budgets may not need a confirmation click, unknown). Status: G3 RECORDED. No AWS confirmation email arrived; the user sees the budget in the console; the user explicitly said they are not worried and accepts running on that basis (the user's own acceptance of the unconfirmed-subscription risk; Budgets may simply not send one). Still UNVERIFIED whether any email subscription needs confirmation |
+| G4 | User reviewed the cleanup commands C1 to C5 | G4 RECORDED. The user reviewed the cleanup plan C1 to C5 (given in the assistant's earlier message) and approved it, including that the assistant deletes the test stack (C1) and the uploaded template versions (C2) AFTER announcing it and getting a yes at that time, and the user does C4. The managed stack `aws-sam-cli-managed-default` stays as an intended leftover (C3) |
+| G5 | Explicit separate approval to run the AWS-touching test, knowing it may create the persistent `aws-sam-cli-managed-default` stack and versioned bucket | RECORDED as approved by the same user reply |
+| G6 | AWS CLI installed, `sts get-caller-identity` succeeds under profile `kiro-agent`, Stage A passed | VERIFIED (CLI 2.43.1; the user reported identity success earlier; Stage A A1 to A7 user-reported pass) |
+
+**Rule:** Stage B commands are not given until G3 and G4 are RECORDED.
+
+**Status (2026-12-01):** G1 to G6 are all recorded. Stage B may proceed. Task 9.11 is still not complete.
+
+### Plan to reduce the user's steps
+- The assistant does the read-only inventories (B0 before, B4 after) through the aws-mcp.
+- The assistant runs the cleanup (C1, C2) only after announcing it and getting the user's yes.
+- The user runs only the interactive `sam deploy --guided` in their own terminal.
+
+## AWS test residue (Stage B)
+
+### Before inventory (B0, 2026-12-01, region us-east-2, read-only via aws-mcp)
+- CloudFormation stacks not in DELETE_COMPLETE: none (0).
+- Stack `aws-sam-cli-managed-default`: does not exist. If it appears after `sam deploy --guided`, it is Stage B residue (intended leftover C3).
+- S3 buckets: 0 in total. None start with `aws-sam-cli-managed-default`.
+- Stacks starting with `fgtest-maskprobe`: none.
+
+### User-reported Stage B results (2026-12-01)
+- SAM looked for resources, created the managed bucket (a few minutes), uploaded to the test stack's prefix, created the changeset and said it was created successfully. The run then ended.
+- B1: `grep -c 'DUMMY-NOT-A-SECRET' samconfig.toml` = 0 and `grep -c 'DummySecret' samconfig.toml` = 0. PASS (user-reported). The user sees no dummy anywhere.
+- B2: PASS (user-reported). The user first missed it, then found the SAM summary "Parameter overrides" line. It lists `DummyPlain` and `DummySecret` with the secret shown as `*****`, and no dummy value appears anywhere.
+- B3: PASS (user-reported). Nothing appeared on screen when pasting at the hidden prompt.
+- `--no-execute-changeset` together with `--guided`: accepted. The changeset was created and nothing was executed. The assistant asked in the previous message and the user reported no flag error.
+
+### After inventory (B4, 2026-12-01, read-only via aws-mcp, us-east-2)
+- CloudFormation stacks not DELETE_COMPLETE: 2.
+  - `aws-sam-cli-managed-default`: CREATE_COMPLETE.
+  - `fgtest-maskprobe-20261201`: REVIEW_IN_PROGRESS.
+- `aws-sam-cli-managed-default` resources: `SamCliSourceBucket` (AWS::S3::Bucket) and `SamCliSourceBucketBucketPolicy` (AWS::S3::BucketPolicy). Output key names: `SourceBucket`. Bucket name: `aws-sam-cli-managed-default-samclisourcebucket-puyzaqdyuxuw`.
+- `fgtest-maskprobe-20261201`: resources 0; changesets 1 (status CREATE_COMPLETE, execution status AVAILABLE, not executed).
+- S3: 1 bucket in total, and it is the SAM managed bucket above. Public access block: all four flags true. Versioning: Enabled. Default encryption: aws:kms.
+- `ListObjectVersions` under `fgtest-maskprobe-20261201/`: 1 Version (`fgtest-maskprobe-20261201/58987898f5fcb506498a70ff7653fb90.template`), 0 DeleteMarkers. The whole bucket holds 1 version in total.
+- us-east-2 stacks: only the two above.
+- us-east-1: `cloudformation:ListStacks` is denied by a service control policy (AccessDenied), so that region could NOT be inspected. The same SCP means stacks are unlikely to be creatable there, but this is not verified by a listing. No command in Stage B targeted us-east-1.
+
+### Comparison with the design.md EXPECTED LIST
+| # | Expected item | Result |
+|---|---|---|
+| 1 | `aws-sam-cli-managed-default` with exactly `SamCliSourceBucket` and `SamCliSourceBucketBucketPolicy` | MATCH |
+| 2 | `fgtest-maskprobe-20261201` in REVIEW_IN_PROGRESS, one changeset, no resources | MATCH |
+| 3 | One template object (one version) under `fgtest-maskprobe-20261201/` in the managed bucket | MATCH |
+| - | No other stack, bucket, or stack in CREATE_COMPLETE (us-east-2) | MATCH (the managed stack is CREATE_COMPLETE, which is item 1 and expected) |
+| - | Other region (us-east-1) | NOT CHECKABLE (SCP denies ListStacks) |
+
+Result: nothing unexpected in us-east-2. No hard stop. Default encryption is `aws:kms` (the expectation had named only "an algorithm"; nothing to act on). Intended leftover C3 (managed stack and bucket) exists as predicted.
+
+The B4 after-inventory above was taken before the cleanup. It matched the expected list.
+
+## 9.12 Stage B results and cleanup (2026-12-01, us-east-2)
+
+| Check | Result |
+|---|---|
+| B0 inventory before | Done (read-only): no stacks, no buckets |
+| B1 dummy not in `samconfig.toml` | PASS (user-reported; both greps returned 0) |
+| B2 summary masks the secret | PASS (user-reported; `*****` in "Parameter overrides"; first missed, then found) |
+| B3 hidden prompt shows nothing | PASS (user-reported) |
+| B4 inventory after | Matched the expected list (before cleanup) |
+| B5 cleanup C1 to C5 | See below. C4 partly pending |
+
+### Cleanup
+- **C2 (delete the template object version) and C1 (delete the test stack):** done by the user. Kiro's permission layer blocked the assistant's DeleteObject call. The assistant did not work around the block, and the user ran the commands.
+- **Verified by the assistant, read-only via aws-mcp, us-east-2, after the cleanup:**
+  - Stacks not DELETE_COMPLETE: one, `aws-sam-cli-managed-default` (CREATE_COMPLETE).
+  - `fgtest-maskprobe-20261201`: DELETE_COMPLETE.
+  - Buckets: exactly one, the managed bucket `aws-sam-cli-managed-default-samclisourcebucket-puyzaqdyuxuw`.
+  - Under the prefix `fgtest-maskprobe-20261201/`: 0 versions, 0 delete markers.
+  - Whole bucket: 0 versions, 0 delete markers.
+- **C3 (intended leftover, recorded):** stack `aws-sam-cli-managed-default` and its bucket. Created by Stage B in us-east-2 on 2026-12-01. It did not exist before. The bucket is versioned. Remove it at the final Teardown, after checking that no other SAM project uses it.
+- **C4 (local traces), partly done:**
+  - Terminal scrollback cleared: done (user).
+  - Clipboard cleared: PENDING the user's report.
+  - zsh history grep returns 0: PENDING the user's report.
+  - Throwaway folder deleted: PENDING the user's report.
+- **Time box:** not exceeded as far as known (not independently timed).
+- us-east-1 was not inspected (service control policy denies `ListStacks`). No Stage B command targeted it.
+
+### Verdict (design "Verdict")
+Stage A all pass. Stage B B0 to B4 pass with G1 to G6 recorded.
+
+**Primary technique verified to meet 7.3 on the prompt, samconfig.toml and summary.**
+
+Stated limits:
+- The checks were pattern and behaviour checks in one terminal.
+- The CloudFormation parameter and the Lambda environment still hold the secret by design.
+- Behaviour on a real deploy, including `UsePreviousValue` on redeploys, is UNVERIFIED until the post-deploy checks.
+- An upgrade of SAM CLI, or a different terminal app, means re-running the test.
+
+The technique still needs the user's approval (task 9.14, Open Question 1) before any real deploy. No approval has been given. Task 9.12 status is not changed here, and C4 is not complete.
+
+## 11.3 First deployment checks (2026-12-02, us-east-2)
+
+Read-only via aws-mcp plus public curl. No tokens used. No secret, parameter value, environment value or account ID was read or recorded.
+
+**ApiUrl:** `https://c2zg7yushj.execute-api.us-east-2.amazonaws.com/prod/`
+
+### A. Local checks
+
+| Item | Result |
+|------|--------|
+| `ShareTokenSecret` occurrences in `backend/samconfig.toml` | PASS: 0 |
+| Lines containing "secret" (any case) in `backend/samconfig.toml` | PASS: 0 |
+| 64-hex strings in tracked files (excluding package-lock) | PASS: only `backend/src/lib/tokens.test.ts` and `docs/build-journal.md` (known fixtures) |
+| `parameter_overrides` keys | AllowedOrigin, DynamoDbEndpoint, S3AccessKeyId, S3Endpoint, S3PublicEndpoint. ShareTokenSecret and S3SecretAccessKey are NOT present. |
+| `samconfig.toml` diff | 6 insertions, 1 deletion: region us-east-1 to us-east-2, new `parameter_overrides`, `image_repositories = []`, new `[default.global.parameters]` with region. Not staged. |
+| Other uncommitted files | `.kiro/specs/phase-6-polish-and-launch/tasks.md`, `backend/template.yaml`, `docs/build-journal.md`, this file, untracked `tasks.meta.json` and `frontend/amplify.jsonc` |
+
+### B. Stack inspection
+
+| Item | Result |
+|------|--------|
+| Stack status | PASS: CREATE_COMPLETE |
+| Resources (9) | RestApi, Deployment, Stage `prod`, S3 Bucket, Lambda Function, 2 Lambda Permissions, IAM Role, DynamoDB Table. All CREATE_COMPLETE. |
+| Outputs | ApiUrl only (shown above) |
+| DynamoDB | PASS: PAY_PER_REQUEST, point-in-time recovery DISABLED |
+| Bucket public access block | PASS: all four settings true |
+| Bucket versioning | Not enabled |
+| Lifecycle | PASS: `ExpirePendingUploads`, Enabled, prefix `uploads/pending/`, 7 days |
+| Bucket CORS | PASS: 1 rule. Origins `https://floppygram.vercel.app`, `http://localhost:5173`. Methods GET, PUT, POST, DELETE, HEAD. Headers `*`. Max age 3000. |
+| Lambda | nodejs24.x, arm64, 256 MB, 10 s timeout |
+| Lambda env var names | ALLOWED_ORIGIN, BUCKET_NAME, DYNAMODB_ENDPOINT, NODE_OPTIONS, S3_ACCESS_KEY_ID, S3_ENDPOINT, S3_PUBLIC_ENDPOINT, S3_SECRET_ACCESS_KEY, SHARE_TOKEN_SECRET, TABLE_NAME |
+| ALLOWED_ORIGIN equals `https://floppygram.vercel.app` | PASS: true |
+| SHARE_TOKEN_SECRET present, length 64 | PASS: true, true |
+| S3_ENDPOINT empty | PASS: true |
+| Stack parameter ShareTokenSecret shows `****` | PASS: true (NoEcho masking works) |
+| Log group | `/aws/lambda/floppygram-FloppygramFunction-ntRDWdoCtPnZ` does not exist yet (Lambda had not run when checked). Retention therefore not set; the default is never expire. |
+
+### C. Public API smoke
+
+| Request | Expected | Result |
+|---------|----------|--------|
+| GET `health` | 200 JSON | PASS: 200, `{"status":"ok",...,"version":"1.0.0"}` |
+| GET `unknown-path` | 404 | PASS: 404 `NOT_FOUND` |
+| GET `shared/disk` without Authorization | generic 404 | PASS: 404 `NOT_FOUND`, `cache-control: no-store` |
+| GET `disks` without Authorization | 401 | PASS: 401 `UNAUTHORIZED` |
+| OPTIONS `health`, Origin `https://floppygram.vercel.app` | allow-origin exactly that | PASS: 200, allow-origin `https://floppygram.vercel.app` |
+| OPTIONS `health`, Origin `https://evil.example` | no `*`, no echo | PASS: allow-origin is `https://floppygram.vercel.app` (fixed value, not echoed, not `*`). A browser on the evil origin would block the response. |
+| OPTIONS `health`, Origin `http://localhost:5173` | no `*` | PASS: allow-origin is `https://floppygram.vercel.app`. Local development against this API is blocked by design. |
+
+Other CORS headers on all responses: allow-methods `GET,POST,PUT,DELETE,OPTIONS`, allow-headers `Content-Type,Authorization`, expose-headers `Retry-After`.
+
+### Observations (not fixed)
+
+- `Cache-Control` appears only on the `shared/disk` 404 (`no-store`). `health`, `unknown-path` and the `disks` 401 carry no `Cache-Control`. This is not a failure of any listed expectation. Whether error responses on authenticated routes should carry `no-store` is a question for the user.
+- The API allows only the Vercel origin. The `http://localhost:5173` entry exists on the bucket only.
+- The Vercel site at `https://floppygram.vercel.app` was not checked here.
+- Task status is not changed. Nothing was staged or committed.
+
+## 11.5 Frontend production environment (Vercel)
+
+Amplify is dropped for now (Gen 3 quota is 0, request open with Support). The host is Vercel at `https://floppygram.vercel.app`.
+
+**Created**
+- `frontend/vercel.json`: one rewrite of every path to `/index.html` and a `Referrer-Policy: no-referrer` response header on every path. The `<meta name="referrer">` tag in `index.html` stays. Vercel serves existing static files before applying rewrites (documented Vercel behaviour), so assets and the favicon should still resolve. NOT yet verified on the deployed site; check after the push deploys.
+- `frontend/.env.production`: `VITE_API_BASE_URL=https://c2zg7yushj.execute-api.us-east-2.amazonaws.com/prod` (public address, not a secret). No trailing slash needed: `client.ts` strips trailing slashes.
+
+**Deleted:** `frontend/amplify.jsonc` (untracked, unused).
+
+**Ignore rules:** `.env.production` is not ignored by the root `.gitignore`; there is no `frontend/.gitignore`. `.env.local` stays ignored (`.gitignore` line 8).
+
+**Results in `frontend/`**
+| Check | Result |
+|---|---|
+| `npm run typecheck` | PASS |
+| `npm test` | PASS: 63 files, 574 tests |
+| `npm run build` | PASS |
+| `dist` contains the API address | 1 match (expected, public) |
+| `dist` 64-hex strings | 0 |
+| `dist` `ShareTokenSecret` | 0 |
+| `dist` `X-Amz-Signature` | 0 |
+| `dist` `AKIA` / `ASIA` | 0 |
+
+**Secret-paste echo check:** user-reported PASS. Nothing appeared on screen when the real secret was pasted, and the clipboard was emptied afterwards.
+
+**Not done:** the deployed Vercel site (rewrite, header, API calls) has not been checked. Nothing pushed.

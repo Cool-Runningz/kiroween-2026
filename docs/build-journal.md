@@ -2,6 +2,170 @@
 
 A running log of what we built, why, and what it teaches. Newest entries first. Maintained by the Build Journal hook (.kiro/hooks/build-journal.json).
 ---
+## 2026-12-01 - Phase 6: Frontend host decided: Vercel, with a rewrite and a header (task 11.5)
+**Covers:** phase-6-polish-and-launch task 11.5 (frontend production environment, Vercel version)
+**What was built:**
+- `frontend/vercel.json` with one rewrite and one response header.
+- `frontend/.env.production` with the public API address.
+- Removed the unused `frontend/amplify.jsonc`.
+- Typecheck, 574 tests and the build pass. The built files contain the API address once and no secret-shaped strings.
+**Concepts explained:**
+- **Build-time environment variable:** `VITE_API_BASE_URL` is read when `npm run build` runs. Vite copies its value into the JavaScript files. Anything in a browser app can be downloaded by every visitor, so only public values belong there. The API address is public anyway, since the browser has to call it. Secrets stay in the backend.
+- **Rewrite rule:** the app is one page (`index.html`) that draws every screen itself. A visitor who opens `/shared` directly asks the host for a file that does not exist. The rewrite makes the host answer with `index.html`, and the app then shows the right screen. Existing files such as scripts and images are still served first.
+- **Response header vs meta tag:** a response header is sent by the server along with the page. The meta tag is written inside the page and only applies once the browser has read it. We keep both.
+**Decisions:**
+- Amplify is abandoned for now. Gen 3 quotas are 0 on a new account and the requests are open with Support.
+- Vercel hosts the site. It is easy to move later because only one CORS parameter (`AllowedOrigin`) and one environment variable change.
+- No Content-Security-Policy was added.
+**Challenges:**
+- The Amplify quota block cost time. Vercel's rewrite behaviour (files first) is documented but not yet verified on the live site.
+**Takeaways:**
+- The API address needs no trailing slash because `client.ts` strips it.
+- After the first push, check that a deep link and the favicon both load.
+**Who did what:**
+- The user decided on Vercel, approved the three file changes and ran the secret-paste echo check. Kiro wrote the files, ran the checks and wrote these notes.
+- Understanding not confirmed.
+- Check yourself: Why is it fine for the API address to be in the built JavaScript, but not the share-token secret?
+---
+## 2026-12-01 - Phase 6: First deployment to AWS (tasks 11.2-11.4)
+**Covers:** phase-6-polish-and-launch tasks 11.2 to 11.4 (first deploy and read-only checks)
+**What was built:**
+- The user ran `sam build` and `sam deploy --guided` in their terminal. Stack `floppygram` in us-east-2 reached CREATE_COMPLETE with 9 resources.
+- API address: `https://c2zg7yushj.execute-api.us-east-2.amazonaws.com/prod/`.
+- Kiro checked the stack read-only and called the public API with curl. Results are in `docs/phase6-smoke-results.md` under "11.3 First deployment checks".
+**Concepts explained:**
+- **CloudFormation and the template:** `template.yaml` is a list of things you want. CloudFormation reads it, works out the order (table and bucket before the function that uses them), creates each one, and tracks them as one stack so they can be updated or removed together.
+- **API Gateway stage URL:** a stage is a named published copy of the API. The `prod` at the end of the address is the stage name, so every request goes to `.../prod/<path>`.
+- **Secret in the Lambda environment:** the function reads the sharing secret from its environment when it starts, so it has to be stored there. Kiro only checked that the value exists and is 64 characters long, as a true or false answer. Reading the value would put it in a chat log for no gain.
+- **CORS preflight:** before a browser sends certain requests to another address, it first sends an OPTIONS "may I?" request. The API answers with the one origin it trusts. When the page is on `https://evil.example`, the answer names a different origin, so the browser refuses to send the real request.
+**Decisions:**
+- The frontend host is deferred. The Vercel origin `https://floppygram.vercel.app` is used as `AllowedOrigin` for now.
+- Amplify is blocked by a Gen 3 quota of 0 on the new account. It waits on AWS Support.
+**Challenges:**
+- Amplify quotas start at 0 on a new account.
+- The permission layer blocked the assistant's mutating actions, which is why the deploy was run by the user.
+- The assistant first looked at the wrong quota service.
+- The API returns the Vercel origin for every request, including from `http://localhost:5173`, so local pages cannot call the deployed API. The bucket does allow localhost.
+**Takeaways:**
+- All checks passed: table on-demand, bucket private with a 7-day pending-upload rule, secret present and masked, health 200, unknown 404, unauthenticated disks 401.
+- The Lambda log group does not exist until the function first runs.
+**Who did what:**
+- The user ran the build and deploy and entered the secret. Kiro ran the read-only checks and wrote these notes.
+- Understanding not confirmed.
+- Check yourself: Why does the evil origin get a response without being named in it, and what actually stops the browser from using that response?
+---
+## 2026-12-01 - Phase 6: S3 CORS rule now follows AllowedOrigin (task 9.15)
+**Covers:** phase-6-polish-and-launch task 9.15 (template edit only)
+**What was built:**
+- One line in `backend/template.yaml`, in the app bucket's `CorsRules` `AllowedOrigins`.
+- Old: `- "https://your-app.vercel.app" # PLACEHOLDER - replace with the Vercel domain in Phase 6`
+- New: `- !Ref AllowedOrigin`
+- `http://localhost:5173` stays in the list until task 13.13. `sam validate --lint --region us-east-2` reports a valid template. `sam build` must be run again before any deploy.
+**Concepts explained:**
+- **CORS:** a browser refuses to let a page on one address read or write another address unless that address says the page is allowed. The photo upload goes from the app's page straight to S3, so the bucket must carry its own rule naming the app's address. The API's CORS rule does not cover it.
+- **`!Ref` on a parameter:** a parameter is a value you supply at deploy time. `!Ref AllowedOrigin` makes CloudFormation put that value in this spot, so the API, the Lambda and the bucket all read the same address from one place.
+**Decisions:**
+- Keep `http://localhost:5173` for the development window and remove it in task 13.13.
+**Challenges:**
+- With the default parameter value, the list holds `http://localhost:5173` twice. Docs and search did not say whether S3 rejects duplicate origins, so this is unverified until a deploy. If it is rejected, deploy with the real app address, or add a condition so the second entry is dropped when the two match.
+**Takeaways:**
+- One parameter now drives every CORS rule, so a deploy with the right `AllowedOrigin` fixes API and bucket together.
+**Who did what:**
+- The user approved this exact edit. Kiro made it and ran the lint.
+- Understanding not confirmed.
+- Check yourself: Why does a photo upload need a CORS rule on the bucket as well as on the API?
+---
+## 2026-12-01 - Phase 6: amplify.jsonc added for Amplify Hosting (task 9.16)
+**Covers:** phase-6-polish-and-launch task 9.16
+**What was built:**
+- New file `frontend/amplify.jsonc` with the app name `floppygram`, install `npm ci`, build `npm run build`, output directory `dist` and `"spa_fallback": "/index.html"`.
+- Nothing else changed. No `routes`, no env vars, no `.env.production`, no `vercel.json`, no edit to `index.html`. No `aws amplifygen3` command was run.
+**Concepts explained:**
+- **Build config file:** a small file kept in the repository that tells the host how to turn your source into a site: which command installs packages, which builds, and which folder holds the result. It is like the scripts in `package.json`, but read by the hosting service, not by you.
+- **Single-page-app fallback:** a React app has one real page, `index.html`, and the router draws `/d` or `/disks/abc` in the browser. If you reload on `/d`, the host looks for a file named `d`, finds none and answers 404 before the app starts. The fallback tells the host to answer such paths with `index.html`, so the app loads and the router takes over.
+- **Output directory:** the folder the build writes finished files into. Vite writes `dist`. The host publishes only that folder, not the source.
+**Decisions:**
+- Use `spa_fallback` instead of a `"/*"` rewrite, because the skill says a catch-all rewrite would also answer script and style requests.
+- Keep only the fields the task lists. The skill says `create` writes the same `deploy` block for Vite and keeps an existing file, so nothing is lost by writing it by hand.
+**Challenges:**
+- None. `frontend/amplify.jsonc` is not gitignored (`git check-ignore` found no rule). `.amplify/` is adapter output for Next.js, Nuxt, Astro and SvelteKit, and a Vite static site does not need it.
+**Takeaways:**
+- `amplify.jsonc` never holds env vars or secrets. The API address goes in `.env.production` later (task 11.5).
+- Whether `deploy` works when run from `frontend/` inside the parent git repository is still unverified until task 9.20.
+**Who did what:**
+- The user approved the Amplify plan and the name `floppygram`. Kiro wrote the file and ran typecheck, tests and build (574 tests passed).
+- Understanding not confirmed.
+- Check yourself: Why would reloading `/d` return a 404 on a static host without `spa_fallback`?
+
+---
+## 2026-12-01 - Phase 6: Stage B run and cleanup (task 9.12)
+**Covers:** phase-6-polish-and-launch task 9.12 (checks B0 to B4, cleanup C1 to C4)
+**What was built:**
+- No code. `docs/phase6-smoke-results.md` now records the Stage B results (B1 to B3 pass, user-reported), the cleanup, the intended leftover and the verdict "Primary technique verified to meet 7.3 on the prompt, samconfig.toml and summary", with its limits.
+**Concepts explained:**
+- **Changeset:** a preview of what CloudFormation would create. `sam deploy --guided` made one for the test stack and was told not to run it.
+- **REVIEW_IN_PROGRESS stack:** an empty shell CloudFormation creates to hold the changeset. It has no resources, so it costs nothing, but it stays until someone deletes it.
+- **Versioned bucket:** when versioning is on, deleting an object only adds a delete marker and the old version stays. To empty the bucket you delete each version by its version id, which is why cleanup took an extra step.
+- **SAM managed bucket:** `sam deploy` needs somewhere to upload the template. If you give it no bucket, it creates the stack `aws-sam-cli-managed-default` with one. Other SAM projects can share it, so it is removed only at the final teardown.
+- **Permission layer block:** Kiro can refuse a tool call, here DeleteObject, before it reaches AWS. The assistant did not look for another route to the same delete. A block is a decision about who may do the action, so the user ran the delete.
+**Decisions:**
+- The user ran the cleanup (delete the object version, then the stack). The assistant only checked the result read-only.
+- The managed stack and bucket stay as a recorded leftover until Teardown.
+- The technique is verified but not approved. Task 9.14 asks for that approval before any real deploy.
+**Challenges:**
+- B2 was missed at first. The user then found the "Parameter overrides" line, where the secret shows as `*****`.
+- The assistant's delete was blocked, so the user did it.
+- The AWS CLI pager `less` opened and needed `q` to leave.
+**Takeaways:**
+- Setting `AWS_PAGER=""` stops the CLI from opening a pager in the terminal.
+- A passing test covers one SAM version and one terminal. Upgrading SAM or changing terminal means running it again.
+- The secret still lives in the CloudFormation parameter and the Lambda environment by design. Redeploy behaviour is unverified until the post-deploy checks.
+- Part of C4 is still open: clipboard, shell history grep and the throwaway folder.
+**Who did what:**
+- The user ran Stage B and the cleanup and reported the results. Kiro did the read-only inventories and wrote the notes.
+- Understanding not confirmed.
+- Check yourself: Why does deleting an object in a versioned bucket not empty it, and what must you delete instead?
+---
+## 2026-12-01 - Phase 6: Stage B approved, preconditions partly met (task 9.11)
+**Covers:** phase-6-polish-and-launch task 9.11 (checks G1 to G6)
+**What was built:**
+- No code. `docs/phase6-smoke-results.md` now has the section "9.11 Stage B preconditions (G1 to G6)". G1, G5 are recorded as approved, G2 is fixed, G6 is verified, G3 and G4 are pending. Task 9.11 is not complete and no Stage B command was given.
+**Concepts explained:**
+- **Changeset:** a preview of what CloudFormation would create, change or delete. You review it, then execute it or throw it away.
+- **REVIEW_IN_PROGRESS with no resources:** to make a changeset, CloudFormation first creates an empty stack shell. Until the changeset runs, the stack holds nothing, so it can sit in that state at no cost.
+- **Hard-stop checklist:** a list of conditions that must all be true before a test that touches AWS. It exists so a billing alert, a cleanup path and your approval are in place before anything can be created, not after.
+**Decisions:**
+- Stage B commands wait until G3 (cost alert confirmation) and G4 (cleanup commands reviewed) are recorded.
+- The assistant does read-only inventories and, after a yes, the cleanup. The user runs only `sam deploy --guided`.
+**Challenges:**
+- None.
+**Takeaways:**
+- An approval to proceed does not replace the checks that are still open.
+**Who did what:**
+- The user approved Stage B. Kiro wrote the notes.
+- Understanding not confirmed.
+- Check yourself: Why can a stack in REVIEW_IN_PROGRESS exist without any resources?
+---
+## 2026-12-01 - Phase 6: Stage A of the prompt masking test, user-reported pass (task 9.10)
+**Covers:** phase-6-polish-and-launch task 9.10 (checks A1 to A7)
+**What was built:**
+- No code. The user ran the offline masking test in their own terminal. The result is recorded in `docs/phase6-smoke-results.md` under "9.10 Stage A (prompt masking, offline)" as pass (user-reported) for A1 to A7. The assistant saw no output.
+**Concepts explained:**
+- **Echo:** a terminal normally prints each key you type. For a password it switches echo off, so nothing appears on screen.
+- **Process list:** the list of programs running now, with their command-line arguments. Other users or tools on the machine can read it.
+- **Shell history:** the file where the shell saves commands you ran. A secret typed as a command argument is saved there in plain text.
+- **Positive control:** A1 checks that a visible control does echo, so a later "no echo" result means something. A self-reported test with a positive control is more trustworthy than one without.
+**Decisions:**
+- The user ran the full A1 to A7 rather than the short version.
+**Challenges:**
+- None reported. The assistant cannot run an interactive terminal test and saw no output. The user said "it appears all 7 have passed", so this is a self-report without per-item detail.
+**Takeaways:**
+- Stage A does not show that SAM stores or masks the value, or that the secret reaches a real deploy. The technique stays unverified until Stage B (9.11, a separate approval, not given).
+**Who did what:**
+- The user ran the test and reported the result. Kiro wrote the notes.
+- Understanding not confirmed.
+- Check yourself: Why does a passing no-echo test not prove the secret is safe in `samconfig.toml`?
+---
 ## 2026-12-01 - Phase 6: Git history scan before the public push (task 9.19)
 **Covers:** phase-6-polish-and-launch task 9.19 (history scan part; the push itself is not done)
 **What was built:**
