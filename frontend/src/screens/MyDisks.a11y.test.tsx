@@ -85,7 +85,10 @@ describe("My Disks", () => {
     expect(screen.getByText(/Never saved/)).toBeTruthy();
     expect(screen.getAllByText(/^Saved /)).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Share Summer" })).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: /^Share / })).toHaveLength(3);
+    // Only saved disks can be shared: "moving day" has never been saved, so it has no Share button.
+    expect(screen.getAllByRole("button", { name: /^Share / })).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Share moving day" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Rename moving day" })).toBeTruthy();
     expect(screen.getAllByText("Shared")).toHaveLength(1); // a: saved and on
     expect(screen.getAllByText("Link off")).toHaveLength(1); // c: saved, off. b is "Never saved"
     // No visible chip. Only the Kiro disk (c) conveys the edition, in screen-reader-only text.
@@ -97,12 +100,14 @@ describe("My Disks", () => {
     }
     expect(screen.getByRole("link", { name: "Edit Summer" }).closest(".on-paper")).not.toBeNull();
     expect(screen.getByRole("banner").className).toContain("flex-wrap");
-    expect(screen.getByText(/This browser keeps the private edit links/).className).toContain("text-paper/90");
+    const helper = screen.getByText(/This browser keeps the private edit links/).className;
+    expect(helper).toContain("text-paper");
+    expect(helper).not.toContain("text-paper/"); // full-strength cream on felt, no fading
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
-  it("searches case-insensitively, shows the no-match state, and sorts with a visible active state", async () => {
+  it("searches case-insensitively and shows the no-match state", async () => {
     stubFetch(() => json({ disks: DISKS }));
     const user = userEvent.setup();
     render(<Router />);
@@ -113,10 +118,8 @@ describe("My Disks", () => {
         .getAllByRole("heading", { level: 2 })
         .map((h) => h.textContent);
     expect(nameOrder()).toEqual(["Summer", "moving day", "Boo"]);
-    await user.click(screen.getByRole("button", { name: /^Name/ }));
-    expect(screen.getByRole("button", { name: /^Name/ }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: /^Date/ }).getAttribute("aria-pressed")).toBe("false");
-    expect(nameOrder()).toEqual(["Boo", "moving day", "Summer"]);
+    // No sort controls for now: the shelf is always newest first.
+    expect(screen.queryByRole("group", { name: "Sort by" })).toBeNull();
 
     await user.type(screen.getByRole("searchbox"), "MOVING");
     expect(nameOrder()).toEqual(["moving day"]);

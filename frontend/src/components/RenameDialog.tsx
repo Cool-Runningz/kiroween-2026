@@ -3,7 +3,7 @@ import { ApiError } from "../api/client";
 import { updateDisk, type PublicDisk } from "../api/disks";
 import { messageFor, NETWORK_ERROR } from "../lib/errorMessages";
 import { isDiskStale, noteStaleWrite } from "../lib/staleGuard";
-import { DISK_NAME_MAX, validateDiskName } from "../lib/validation";
+import { CREATOR_LABEL_MAX, DISK_NAME_MAX, validateCreatorLabel, validateDiskName } from "../lib/validation";
 import { handleUnauthorized } from "../router/unauthorized";
 import { useStore } from "../store";
 import DialogBtn from "./DialogBtn";
@@ -17,8 +17,8 @@ export interface RenameDialogProps {
 }
 
 /**
- * Rename a disk from My Disks. Markup and copy from the Rename dialog frame (Magic Patterns fANcbUPe6YcGLD3frhG51o).
- * Writes only the working values (`updateDisk`); recipients see the name after the next Save.
+ * Rename a disk and edit its "From" line from My Disks. Markup and copy from the Rename dialog frame (Magic Patterns fANcbUPe6YcGLD3frhG51o).
+ * Writes only the working values (`updateDisk`); recipients see the changes after the next Save.
  */
 export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogProps) {
   const uid = useId();
@@ -26,10 +26,15 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
   const fieldId = `${uid}-field`;
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
+  const fromId = `${uid}-from`;
+  const fromErrorId = `${uid}-from-error`;
   const inputRef = useRef<HTMLInputElement>(null);
+  const fromRef = useRef<HTMLInputElement>(null);
   const token = useStore((s) => s.managementToken);
   const [name, setName] = useState(disk.name);
+  const [from, setFrom] = useState(disk.creatorLabel);
   const [fieldError, setFieldError] = useState<string | undefined>();
+  const [fromError, setFromError] = useState<string | undefined>();
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -38,12 +43,17 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
     if (busy) return;
     setFormError(null);
     const checked = validateDiskName(name);
+    const fromChecked = validateCreatorLabel(from);
+    setFieldError(checked.ok ? undefined : checked.message);
+    setFromError(fromChecked.ok ? undefined : fromChecked.message);
     if (!checked.ok) {
-      setFieldError(checked.message);
       inputRef.current?.focus();
       return;
     }
-    setFieldError(undefined);
+    if (!fromChecked.ok) {
+      fromRef.current?.focus();
+      return;
+    }
     if (!token) {
       handleUnauthorized(new ApiError(401, "UNAUTHORIZED", ""));
       onClose();
@@ -57,7 +67,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
     try {
       const updated = await updateDisk(
         disk.diskId,
-        { name: name.trim(), creatorLabel: disk.creatorLabel, colors: disk.colors, labelStyle: disk.labelStyle },
+        { name: name.trim(), creatorLabel: from.trim(), colors: disk.colors, labelStyle: disk.labelStyle },
         token,
       );
       onRenamed(updated);
@@ -73,6 +83,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
   };
 
   const tooLong = name.length > DISK_NAME_MAX;
+  const fromTooLong = from.length > CREATOR_LABEL_MAX;
 
   return (
     <ModalShell
@@ -117,12 +128,42 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
             </p>
           ) : null}
           <p id={hintId} className="mt-2 text-sm leading-snug text-ink/80">
-            Recipients see the new name after you save the disk.
+            Recipients see the changes after you save the disk.
           </p>
+        </div>
+        <div className="mt-6">
+          <div className="flex items-baseline justify-between">
+            <label htmlFor={fromId} className="font-mono text-xs uppercase tracking-widest">
+              From
+            </label>
+            <span
+              aria-hidden
+              className={`font-mono text-xs tracking-widest ${fromTooLong ? "font-medium text-[#a8321c]" : "text-ink/80"}`}
+            >
+              {from.length} / {CREATOR_LABEL_MAX}
+            </span>
+          </div>
+          <input
+            ref={fromRef}
+            id={fromId}
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            readOnly={busy}
+            aria-invalid={fromError ? true : undefined}
+            aria-describedby={fromError ? fromErrorId : undefined}
+            autoComplete="off"
+            spellCheck={false}
+            className={`mt-1 w-full border-b-2 bg-transparent py-1 font-display text-2xl ${fromError ? "border-[#a8321c]" : "border-ink"}`}
+          />
+          {fromError ? (
+            <p id={fromErrorId} role="alert" className="mt-2 text-sm font-medium text-[#a8321c]">
+              {fromError}
+            </p>
+          ) : null}
         </div>
         {busy ? (
           <p role="status" className="mt-4 font-mono text-xs uppercase tracking-widest">
-            Saving the new name…
+            Saving your changes…
           </p>
         ) : null}
         {formError ? (
@@ -135,7 +176,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
             Cancel
           </DialogBtn>
           <DialogBtn type="submit" variant="primary" disabled={busy}>
-            {busy ? "Renaming…" : "Rename"}
+            {busy ? "Saving…" : "Save"}
           </DialogBtn>
         </div>
       </form>

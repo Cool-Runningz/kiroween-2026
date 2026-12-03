@@ -94,33 +94,55 @@ describe("My Disks rename", () => {
     expect(dialog.textContent).toContain("after you save");
     expect(dialog.classList.contains("on-paper")).toBe(true);
     expect(within(dialog).getByText("6 / 25")).toBeTruthy();
+    const from = within(dialog).getByRole("textbox", { name: "From" }) as HTMLInputElement;
+    expect(from.value).toBe("Maya");
+    expect(within(dialog).getByText("4 / 25")).toBeTruthy();
+    await user.tab();
+    expect(document.activeElement).toBe(from);
     await user.tab();
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
     await user.tab();
-    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Rename" }));
+    expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Save" }));
     await user.tab();
     expect(document.activeElement).toBe(input);
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
 
     await user.clear(input);
-    await user.click(within(dialog).getByRole("button", { name: "Rename" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(within(dialog).getByRole("alert").textContent).toContain("1 to 25");
     expect(calls.some((c) => c.method === "PUT")).toBe(false);
 
     await user.type(input, "  Summer 25  ");
+    await user.clear(from);
+    await user.type(from, " Maya and Sam ");
     await user.keyboard("{Enter}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     const put = calls.find((c) => c.method === "PUT");
     expect(put?.path).toBe("/disks/a");
-    expect(put?.body).toEqual({ name: "Summer 25", creatorLabel: "Maya", colors: ["cherry-red"], labelStyle: "handwritten" });
+    expect(put?.body).toEqual({ name: "Summer 25", creatorLabel: "Maya and Sam", colors: ["cherry-red"], labelStyle: "handwritten" });
     expect(names()).toContain("Summer 25");
     await waitFor(() =>
-      expect(screen.getAllByRole("status").some((r) => /Recipients see the new name after you save/.test(r.textContent ?? ""))).toBe(true),
+      expect(screen.getAllByRole("status").some((r) => /Recipients see the changes after you save/.test(r.textContent ?? ""))).toBe(true),
     );
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Rename Summer 25" }));
     expect(container.querySelector("[inert]")).toBeNull();
   });
 
+  it("rejects a From line over 25 characters without writing, and focuses it", async () => {
+    const user = userEvent.setup();
+    render(<Router />);
+    await screen.findByRole("list", { name: "Your disks" });
+    await user.click(screen.getByRole("button", { name: "Rename Summer" }));
+    const dialog = screen.getByRole("dialog");
+    const from = within(dialog).getByRole("textbox", { name: "From" });
+    await user.clear(from);
+    await user.type(from, "x".repeat(26));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(within(dialog).getByRole("alert").textContent).toContain("up to 25");
+    expect(document.activeElement).toBe(from);
+    expect(from.getAttribute("aria-invalid")).toBe("true");
+    expect(calls.some((c) => c.method === "PUT")).toBe(false);
+  });
   it("closes on Escape without writing", async () => {
     const user = userEvent.setup();
     render(<Router />);
@@ -139,10 +161,10 @@ describe("My Disks rename", () => {
     await screen.findByRole("list", { name: "Your disks" });
     await user.click(screen.getByRole("button", { name: "Rename Summer" }));
     const dialog = screen.getByRole("dialog");
-    await user.type(within(dialog).getByRole("textbox"), "!");
-    await user.click(within(dialog).getByRole("button", { name: "Rename" }));
+    await user.type(within(dialog).getByRole("textbox", { name: "Disk name" }), "!");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect((await within(dialog).findByRole("alert")).textContent).toBe("Something went wrong. Try again.");
-    expect((within(dialog).getByRole("textbox") as HTMLInputElement).value).toBe("Summer!");
+    expect((within(dialog).getByRole("textbox", { name: "Disk name" }) as HTMLInputElement).value).toBe("Summer!");
   });
 });
 

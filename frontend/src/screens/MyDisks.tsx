@@ -15,7 +15,6 @@ import {
   formatItemCount,
   savedStatus,
   sortDisks,
-  type DiskSort,
 } from "../lib/diskList";
 import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 import { messageFor } from "../lib/errorMessages";
@@ -28,7 +27,7 @@ import { useStore } from "../store";
 
 const ROTATIONS = [-2, 1.5, -1, 2];
 const mono = "font-mono text-xs uppercase tracking-widest";
-const linkButton = "underline underline-offset-4";
+const linkButton = "underline underline-offset-4 cursor-pointer";
 
 function DiskCard({
   disk,
@@ -84,7 +83,7 @@ function DiskCard({
             {disk.sharingEnabled ? "Shared" : "Link off"}
           </p>
         )}
-        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-widest">
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 font-mono text-xs tracking-widest">
           <Link
             to={routePaths.disk(disk.diskId)}
             aria-label={`Edit ${disk.name}`}
@@ -96,15 +95,18 @@ function DiskCard({
           <button type="button" aria-label={`Rename ${disk.name}`} onClick={() => onRename(disk)} className={linkButton}>
             Rename
           </button>
-          <button
-            type="button"
-            aria-label={`Share ${disk.name}`}
-            data-disk-share={disk.diskId}
-            onClick={() => onShare(disk)}
-            className={linkButton}
-          >
-            Share
-          </button>
+          {/* Nothing to share until the disk has been saved once. The dialog still guards this case. */}
+          {disk.savedAt && (
+            <button
+              type="button"
+              aria-label={`Share ${disk.name}`}
+              data-disk-share={disk.diskId}
+              onClick={() => onShare(disk)}
+              className={linkButton}
+            >
+              Share
+            </button>
+          )}
           <button
             type="button"
             aria-label={`Delete ${disk.name}`}
@@ -128,7 +130,6 @@ export default function MyDisks() {
   const forget = useStore((s) => s.forget);
 
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<DiskSort>("date");
   const [renaming, setRenaming] = useState<PublicDisk | null>(null);
   const [deleting, setDeleting] = useState<PublicDisk | null>(null);
   const [sharing, setSharing] = useState<{ diskId: string; name: string } | null>(null);
@@ -142,7 +143,7 @@ export default function MyDisks() {
     void loadDisks();
   }, [loadDisks]);
 
-  const shelf = useMemo(() => sortDisks(filterDisks(disks, query), sort), [disks, query, sort]);
+  const shelf = useMemo(() => sortDisks(filterDisks(disks, query), "date"), [disks, query]);
   const loading = status === "idle" || status === "loading";
   const shelfEmpty = status === "ready" && disks.length === 0;
   const noMatch = status === "ready" && disks.length > 0 && shelf.length === 0;
@@ -163,7 +164,7 @@ export default function MyDisks() {
   const finishRename = (updated: PublicDisk) => {
     replaceDisk(updated);
     setRenaming(null);
-    setAfter({ notice: `Renamed to ${updated.name}. Recipients see the new name after you save the disk.` });
+    setAfter({ notice: `Updated ${updated.name}. Recipients see the changes after you save the disk.` });
   };
 
   // ModalShell returns focus to the Share button that opened the dialog. If that disk is gone, go to the next card.
@@ -200,21 +201,6 @@ export default function MyDisks() {
     announcement = `${shelf.length} ${shelf.length === 1 ? "disk" : "disks"} shown`;
   }
 
-  const sortButton = (value: DiskSort, label: string) => {
-    const active = sort === value;
-    return (
-      <button
-        type="button"
-        aria-pressed={active}
-        onClick={() => setSort(value)}
-        className={`${linkButton} ${active ? "font-bold" : ""}`}
-      >
-        {label}
-        {active && <span aria-hidden="true"> ▾</span>}
-      </button>
-    );
-  };
-
   return (
     <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 pb-10 pt-28 text-paper">
       <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
@@ -228,9 +214,10 @@ export default function MyDisks() {
           </ScreenHeading>
         </div>
         <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${mono}`}>
-          <label className="flex items-center gap-2 border-b-2 border-paper pb-1">
+          <label htmlFor="search-disk" className="flex items-center gap-2 border-b-2 border-paper pb-1">
             <span>Find</span>
             <input
+              id="search-disk"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -238,19 +225,15 @@ export default function MyDisks() {
               className="w-44 bg-transparent normal-case placeholder:text-paper/80"
             />
           </label>
-          <div role="group" aria-label="Sort by" className="flex items-center gap-3">
-            {sortButton("date", "Date")}
-            {sortButton("name", "Name")}
-          </div>
           <Btn variant="paper" to={routePaths.diskNew()}>
             + New disk
           </Btn>
         </div>
       </header>
 
-      <p className="mt-4 max-w-xl font-mono text-xs uppercase tracking-widest text-paper/90">
+      <p className="mt-6 max-w-2xl text-lg leading-snug text-paper">
         This browser keeps the private edit links for these disks. Bookmark yours, or copy it somewhere safe.{" "}
-        <button type="button" onClick={forgetBrowser} className={`${linkButton} uppercase`}>
+        <button type="button" onClick={forgetBrowser} className={`${linkButton} font-semibold cursor-pointer`}>
           Forget this browser
         </button>
       </p>
