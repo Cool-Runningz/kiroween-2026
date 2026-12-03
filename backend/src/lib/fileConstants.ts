@@ -1,7 +1,7 @@
 /** Named constants for Phase 3 file uploads. Constants only; no logic. */
 
 export const FILE_SIZE_LIMIT_BYTES = 10 * 1024 * 1024; // 10 MB per file
-export const CAPACITY_LIMIT_BYTES = 50 * 1024 * 1024; // 50 MB per disk (reservation cap)
+export const CAPACITY_LIMIT_BYTES = 25 * 1024 * 1024; // 25 MB per disk (reservation cap)
 export const ITEM_LIMIT = 100; // creator-visible items per disk
 export const UPLOAD_URL_TTL_SECONDS = 15 * 60; // 15 minutes
 export const DOWNLOAD_URL_TTL_SECONDS = 5 * 60; // 5 minutes

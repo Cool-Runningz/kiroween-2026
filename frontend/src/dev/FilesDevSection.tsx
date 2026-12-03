@@ -18,7 +18,7 @@ import {
 } from "../api/files";
 
 // Mirrors backend/src/lib/fileConstants.ts. Dev tool only.
-const CAPACITY_LIMIT_BYTES = 50 * 1024 * 1024;
+const CAPACITY_LIMIT_BYTES = 25 * 1024 * 1024;
 const ITEM_LIMIT = 100;
 const MAX_CONFIRM_ATTEMPTS = 5;
 

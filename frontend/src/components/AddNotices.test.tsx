@@ -21,7 +21,7 @@ beforeEach(() => {
     managementToken: "tok",
     uploads: {},
     staleDisk: {},
-    disks: [{ diskId: "d1", totalWorkingSize: 49 * 1024 * 1024 } as never],
+    disks: [{ diskId: "d1", totalWorkingSize: 24 * 1024 * 1024 } as never],
   });
 });
 afterEach(() => {

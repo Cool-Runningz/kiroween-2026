@@ -122,7 +122,7 @@ describe("recipient journey", () => {
 
     await tabTo(user, "Eject");
     await user.keyboard("{Enter}");
-    const sleeve = await screen.findByRole("heading", { level: 1, name: "Maya sent you something." });
+    const sleeve = await screen.findByRole("heading", { level: 1, name: "You have a special gift!" });
     await waitFor(() => expect(document.activeElement).toBe(sleeve));
 
     // Fragment kept through every stage change, and the address bar never edited.
@@ -174,7 +174,7 @@ describe("recipient journey", () => {
     useRecipientStore.getState().reset();
     expect(window.location.hash).toBe(`#s=${TOKEN}`);
     render(<Router />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Maya sent you something." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "You have a special gift!" })).toBeTruthy();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     for (const call of fetchSpy.mock.calls) expect((call[1] as RequestInit).headers).toMatchObject({ Authorization: `Bearer ${TOKEN}` });
   });

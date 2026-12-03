@@ -20,7 +20,7 @@ The experience of creating, giving, receiving, and exploring is the product — 
 - Guest-first access via cryptographically secure management links (token hashes stored, not raw tokens)
 - Recipient experience on a warm desk with a small CRT and floppy drive (sleeve arrival, disk reading, desk with contents, optional guided tour). See `design-language.md`. No window manager, taskbar or Start menu in the MVP
 - Sound effects with persistent mute toggle, initialized after the user clicks "Open it" on the sleeve screen
-- Disk capacity: 50 MB total, 10 MB per file, enforced on backend
+- Disk capacity: 25 MB total, 10 MB per file, enforced on backend
 - Accessible: keyboard navigation, screen-reader support, reduced-motion, WCAG 2.2 AA
 
 ## Deferred Features (Not MVP)

@@ -4,7 +4,7 @@ import Btn from "./Btn";
 import LiveRegion from "./LiveRegion";
 
 export const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
-export const LIMITS_TEXT = "JPEG, PNG or WebP. Up to 10 MB each. 50 MB and 100 items per disk.";
+export const LIMITS_TEXT = "JPEG, PNG or WebP. Up to 10 MB each. 25 MB per disk.";
 
 export interface AddControlsProps {
   /** `stack`: paper buttons on the felt (Desk). `tiles`: the Disk Editor's Fill-step tiles. */

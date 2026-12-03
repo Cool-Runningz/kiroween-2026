@@ -1,6 +1,6 @@
 /** Pure capacity helpers. Thresholds match the Creator desk frame: 70% mustard, 90% tomato. */
 
-export const TOTAL_MB = 50;
+export const TOTAL_MB = 25;
 /** Most items (photos, letters, links) one disk holds. */
 export const ITEM_LIMIT = 100;
 export const WARN_PERCENT = 70;

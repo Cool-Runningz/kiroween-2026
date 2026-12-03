@@ -117,7 +117,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
       <ScreenHeading className="sr-only">{`Desk for ${disk.name}`}</ScreenHeading>
       <RecipientBar diskName={disk.name} creatorLabel={from} muted={muted} onToggleMute={() => setMuted(!muted)} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside aria-label="Floppy drive" className="w-full shrink-0 p-6 lg:w-[340px]">
+        <aside aria-label="Floppy drive" className="flex w-full shrink-0 flex-col items-center p-6 lg:w-[340px] lg:items-start">
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic}>
             <div className="glow text-[22px] leading-[1.1]">
               <p className="break-words">{`A:\\${disk.name}`}</p>
@@ -125,7 +125,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
               <p>{count === 0 ? "DISK EMPTY" : "DISK READY"}</p>
             </div>
           </Crt>
-          <div aria-hidden="true" className="ml-4 mt-8" style={{ filter: "drop-shadow(0 12px 14px rgba(0,0,0,.45))", transform: "rotate(-4deg)" }}>
+          <div aria-hidden="true" className="mt-8 lg:ml-4" style={{ filter: "drop-shadow(0 12px 14px rgba(0,0,0,.45))", transform: "rotate(-4deg)" }}>
             <Floppy
               decorative
               size={170}
@@ -136,7 +136,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
               edition={editionFromColors(disk.colors)}
             />
           </div>
-          {from ? <p className="mt-4 font-hand text-3xl leading-7 text-paper">Message: {from}</p> : null}
+          {from ? <p className="mt-4 break-words text-center font-hand text-3xl leading-7 text-paper lg:text-left">Message: {from}</p> : null}
           <button
             type="button"
             onClick={() => {

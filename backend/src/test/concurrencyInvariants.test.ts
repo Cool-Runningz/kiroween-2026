@@ -102,12 +102,12 @@ describe("concurrent reservations", () => {
     );
   });
 
-  it("never exceed 50 MB; exactly the headroom is granted when sizes are equal", async () => {
+  it("never exceed 25 MB; exactly the headroom is granted when sizes are equal", async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer(), async (seed) => {
         const ctx = await setup(seed);
-        // 45 MB used, 5 MB free, 12 concurrent 1 MB reservations: exactly 5 fit.
-        for (let i = 0; i < 9; i++) {
+        // 20 MB used, 5 MB free, 12 concurrent 1 MB reservations: exactly 5 fit.
+        for (let i = 0; i < 4; i++) {
           expect((await ctx.store.reservePhotoUpload(DISK, HASH, ctx.photo(5 * MB), 0)).outcome).toBe("created");
         }
         const results = await Promise.all(
@@ -122,7 +122,7 @@ describe("concurrent reservations", () => {
     );
   });
 
-  it("never exceed 50 MB with random sizes and no overshoot", async () => {
+  it("never exceed 25 MB with random sizes and no overshoot", async () => {
     await fc.assert(
       fc.asyncProperty(
         fc.integer(),

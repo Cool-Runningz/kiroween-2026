@@ -35,10 +35,12 @@ const SINGLE_WIDTH: Readonly<Record<DeskKind, number>> = { photo: 300, note: 420
 
 /** The list of desk objects, placed by the grid with only the layout's jitter applied. */
 export default function DeskSurface({ files, cols, single, onOpen, onPreviewError, actions, linkExtra, leading }: DeskSurfaceProps) {
+  // One column (a phone or a narrow window): centre the column and each object in it.
+  const centered = cols === 1;
   const layout = computeDeskLayout(files.map((f) => ({ fileId: f.fileId, kind: f.type })), cols);
   return (
     <ul
-      className={single ? "flex justify-center pt-6" : "grid items-start justify-start gap-x-4 gap-y-3"}
+      className={single ? "flex justify-center pt-6" : `grid items-start gap-x-4 gap-y-3 ${centered ? "justify-center justify-items-center" : "justify-start"}`}
       style={single ? undefined : { gridTemplateColumns: `repeat(${cols}, minmax(0, ${ZONE_WIDTH}px))` }}
     >
       {leading}
@@ -51,7 +53,7 @@ export default function DeskSurface({ files, cols, single, onOpen, onPreviewErro
         const common = {
           rotate: place.rotateDeg,
           className: "max-w-full",
-          style: single ? { maxWidth: "100%" } : { maxWidth: "100%", top: jitterY, left: Math.max(0, jitterX) },
+          style: single ? { maxWidth: "100%" } : { maxWidth: "100%", top: jitterY, left: centered ? 0 : Math.max(0, jitterX) },
         };
         if (f.type === "photo") {
           return (

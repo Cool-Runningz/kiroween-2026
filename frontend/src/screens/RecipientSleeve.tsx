@@ -30,13 +30,12 @@ export default function RecipientSleeve({ disk, onOpen }: RecipientSleeveProps) 
     onOpen();
   };
 
-  const from = disk.creatorLabel.trim();
   return (
     <SleeveView
       disk={disk}
       title={screenTitles.shared}
       eyebrow="A private delivery"
-      headline={from ? `${from} sent you something.` : "Someone sent you something."}
+      headline="You have a special gift!"
       tagline="it's addressed to you"
       privacyLine="Only people with this link can open it"
       playSounds={playSounds}

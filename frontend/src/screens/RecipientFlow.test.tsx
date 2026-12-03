@@ -68,7 +68,7 @@ describe("RecipientFlow sleeve", () => {
     expect(screen.queryByText(/Maya|Summer/)).toBeNull();
     expect(await violations(container)).toEqual([]);
     await act(async () => resolve(view()));
-    expect(await screen.findByRole("heading", { level: 1, name: "Maya sent you something." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "You have a special gift!" })).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole("main")).toHaveLength(1);
     expect(screen.getByText("A private delivery")).toBeTruthy();
@@ -96,11 +96,11 @@ describe("RecipientFlow sleeve", () => {
     expect(localStorage.length + sessionStorage.length).toBe(0);
   });
 
-  it("uses the generic headline for an empty creator label and wraps a 50-character name", async () => {
-    vi.mocked(getPublishedView).mockResolvedValue(view({ creatorLabel: "  ", name: "N".repeat(50) }));
+  it("keeps the same one-line headline whatever the creator label or name", async () => {
+    vi.mocked(getPublishedView).mockResolvedValue(view({ creatorLabel: "Thanks for testing Bri!", name: "N".repeat(50) }));
     mount();
-    expect(await screen.findByRole("heading", { level: 1, name: "Someone sent you something." })).toBeTruthy();
-    expect(screen.getByRole("heading", { level: 1 }).className).toContain("break-words");
+    expect(await screen.findByRole("heading", { level: 1, name: "You have a special gift!" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).className).toContain("whitespace-nowrap");
   });
 
   it("shows the Kiro Edition quietly: no chip, in the description only", async () => {
@@ -133,7 +133,7 @@ describe("RecipientFlow sleeve", () => {
     await user.click(await screen.findByRole("button", { name: "Open it" }));
     await screen.findByRole("heading", { level: 1, name: /reading it/ });
     await user.click(screen.getByRole("button", { name: "Eject floppy" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Maya sent you something." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "You have a special gift!" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open it" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Open it" }));
     await screen.findByRole("heading", { level: 1, name: /reading it/ });

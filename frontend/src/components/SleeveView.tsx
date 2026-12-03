@@ -72,7 +72,7 @@ export default function SleeveView({
     <Screen key="ready" title={title} customHeading className={shell}>
       <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/90">{eyebrow}</p>
-      <ScreenHeading className="mt-3 max-w-4xl break-words text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
+      <ScreenHeading className="mt-3 whitespace-nowrap text-center font-display text-[clamp(1.75rem,7.5vw,4.5rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
         {headline}
       </ScreenHeading>
       {tagline && (

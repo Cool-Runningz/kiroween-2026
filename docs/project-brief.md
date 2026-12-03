@@ -103,7 +103,7 @@ User interactions:
 
 Capacity limits:
 
-- Maximum disk capacity: 50 MB.
+- Maximum disk capacity: 25 MB.
 - Individual file size limit: TBD. (Decided: 10 MB. See addendum.)
 - Enforce limits on the backend, not only the frontend.
 
@@ -492,7 +492,7 @@ The experience should make the recipient feel like they received something perso
 Settled in Phases 0–2. Details live in `.kiro/steering/`, `.kiro/specs/phase-1-technical-foundation/`, and `.kiro/specs/phase-2-disk-persistence/`.
 
 - **Name:** Floppygram replaces the working name Diskette.
-- **File size limit:** 10 MB per file, with the existing 50 MB per-disk limit, both enforced on the backend.
+- **File size limit:** 10 MB per file, with the 25 MB per-disk limit, both enforced on the backend.
 - **Frontend libraries:** Zustand for state management; react-rnd for window drag and resize, with custom styling and keyboard-accessible controls.
 - **Data model:** single DynamoDB table with separate disk and file items, and GSIs on management and sharing token hashes. Working vs. published state uses a generation counter; Save is one conditional update. See `.kiro/steering/tech-conventions.md`.
 - **S3 cleanup:** uploads land in `uploads/pending/` and move to `uploads/committed/` on confirmation; a 7-day lifecycle rule applies to `uploads/pending/` only. No cleanup Lambda.

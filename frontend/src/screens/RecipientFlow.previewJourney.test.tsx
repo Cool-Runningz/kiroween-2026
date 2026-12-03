@@ -153,7 +153,7 @@ describe("creator round trip by keyboard", () => {
     expect(window.location.pathname).toBe("/disks/d1/preview");
     expectNoSecrets();
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Maya sent you something/i })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: /You have a special gift/i })).toBeTruthy();
     // The sleeve shows no Sharing_Token or Share_Link.
     expect(document.body.innerHTML).not.toContain(TOKEN);
     expect(document.body.textContent).not.toMatch(/share link|#s=/i);

@@ -38,7 +38,7 @@ afterEach(() => {
 describe("creator preview route", () => {
   it("shows the recipient sleeve with the recipient headline and no Sharing_Token call", async () => {
     render(<Router />);
-    expect(await screen.findByRole("heading", { level: 1, name: /Maya sent you something/i })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: /You have a special gift/i })).toBeTruthy();
     expect(getPreview).toHaveBeenCalledWith("d1", MGMT);
     expect(getPublishedView).not.toHaveBeenCalled();
     expect(window.location.href).not.toContain(MGMT);
