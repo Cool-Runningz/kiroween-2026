@@ -44,7 +44,7 @@ export default function RecipientReading({ view, onOpen, onEject }: RecipientRea
 
   const ready = step >= LAST_STEP;
   const from = crtText(view.disk.creatorLabel, 20);
-  const extraLines = from && step >= 1 ? [`FROM ${from}`] : [];
+  const extraLines = from && step >= 1 ? [`MESSAGE: ${from}`] : [];
 
   return (
     <CrtReadingView

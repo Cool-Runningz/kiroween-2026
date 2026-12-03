@@ -54,7 +54,7 @@ describe("RecipientReading", () => {
     const viewBtn = screen.getByRole("button", { name: "View items" }) as HTMLButtonElement;
     expect(viewBtn.disabled).toBe(true);
     expect(screen.queryByText("DISK READY.")).toBeNull();
-    await screen.findByText("FROM MAYA");
+    await screen.findByText("MESSAGE: MAYA");
     await screen.findByText("DISK READY.", {}, { timeout: 6000 });
     expect(viewBtn.disabled).toBe(false);
     expect(screen.getByText("FOUND 1 PHOTO\u00a0\u00a02 LETTERS\u00a0\u00a01 LINK", { normalizer: NBSP })).toBeTruthy();
@@ -100,10 +100,10 @@ describe("RecipientReading", () => {
     expect(container.querySelector("[data-disk-in-drive]")).not.toBeNull();
     expect(DRIVE_INSERT_MS).toBeGreaterThan(800);
   });
-  it("omits the FROM line for an empty creator, truncates long names and shows no edition line", async () => {
+  it("omits the MESSAGE line for an empty creator, truncates long names and shows no edition line", async () => {
     render(<RecipientReading view={view(FILES, { creatorLabel: "  ", name: "<script>x</script> " + "n".repeat(50), colors: ["ghost-white"] })} onOpen={() => {}} onEject={() => {}} />);
     await screen.findByText("DISK READY.", {}, { timeout: 6000 });
-    expect(screen.queryByText(/^FROM /)).toBeNull();
+    expect(screen.queryByText(/^MESSAGE: /)).toBeNull();
     const line = screen.getByText(/^READING DISK \.+ /);
     expect(line.textContent?.endsWith("…")).toBe(true);
     expect(line.textContent).toContain("<SCRIPT>");

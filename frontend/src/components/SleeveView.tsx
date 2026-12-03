@@ -32,7 +32,7 @@ function describeDisk(disk: SleeveViewProps["disk"]): string {
   const plastic = plasticFromColors(disk.colors);
   const kiro = editionFromColors(disk.colors) === "kiro";
   const from = disk.creatorLabel.trim();
-  return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${COLOR_LABELS[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
+  return `Floppy disk named ${disk.name}${from ? `, message: ${from}` : ""}. ${COLOR_LABELS[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
 }
 
 const shell = "desk-felt relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 pb-12 pt-24 text-paper";

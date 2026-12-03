@@ -1,6 +1,17 @@
 # Floppygram
 
-A virtual floppy disk you fill with photos, notes, and links and give to someone. They open it on a nostalgic retro desktop. Built for Kiroween 2026 (Resurrection category). The full product brief is in [docs/project-brief.md](docs/project-brief.md).
+![Floppygram landing page: a floppy disk, Polaroids, a sticky note and a small CRT on a green desk](frontend/public/og-image.png)
+
+**Live site: https://floppygram.vercel.app** (no account needed)
+
+Floppygram turns a floppy disk into a gift. You fill a virtual floppy with photos, a letter, and a few links, give it a color and a label, and send one private link. The person who gets it slides the disk into a small retro computer on a warm desk and opens each memory as a Polaroid, a sheet of lined paper, or a luggage tag. Built for Kiroween 2026 (Resurrection category), bringing a dead medium back to carry something personal.
+
+**Try it in about a minute**
+1. Open the site and choose **Make a floppy disk**. Pick a color, a title, and a short message.
+2. Add a photo, write a letter, and paste a link. Choose **Publish**.
+3. Choose **Share**, copy the link, and open it in a private window to see what the recipient sees.
+
+**What it is built with:** React, TypeScript and Tailwind on Vercel. The backend is serverless AWS (API Gateway, one Lambda, DynamoDB, and a private S3 bucket) defined with AWS SAM. Uploaded files stay private and are served through short-lived signed links. The project brief is in [docs/project-brief.md](docs/project-brief.md).
 
 ## How we used Kiro
 

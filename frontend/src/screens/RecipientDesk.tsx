@@ -115,7 +115,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
   return (
     <Screen title={screenTitles.shared} customHeading className="desk-felt flex min-h-screen w-full flex-col text-paper">
       <ScreenHeading className="sr-only">{`Desk for ${disk.name}`}</ScreenHeading>
-      <RecipientBar diskName={disk.name} creatorLabel={from} muted={muted} onToggleMute={() => setMuted(!muted)} />
+      <RecipientBar diskName={disk.name} muted={muted} onToggleMute={() => setMuted(!muted)} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside aria-label="Floppy drive" className="flex w-full shrink-0 flex-col items-center p-6 lg:w-[340px] lg:items-start">
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic}>

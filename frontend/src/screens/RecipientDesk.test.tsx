@@ -46,7 +46,7 @@ describe("RecipientDesk", () => {
   it("shows the bar, CRT summary, From line and objects with no axe violations", async () => {
     const { container } = mount(mkView([photo(1), note(1), link(1)]));
     expect(screen.getByText("Floppygram")).toBeTruthy();
-    expect(screen.getByText("A:\\SUMMER 24 · message: Maya")).toBeTruthy();
+    expect(screen.getByText("A:\\SUMMER 24")).toBeTruthy();
     expect(screen.getByText("3 ITEMS")).toBeTruthy();
     expect(screen.getByText("DISK READY")).toBeTruthy();
     expect(screen.getByText("Message: Maya")).toBeTruthy();
