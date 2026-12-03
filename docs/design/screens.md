@@ -19,13 +19,13 @@ Route names above are suggestions. The sharing token is only ever in the recipie
 ## Recipient
 
 ### Sleeve arrival
-Desk surface, headline "<creator> sent you something.", the disk rising from a kraft sleeve, a primary button "Open it", a "Play sounds" checkbox, and a privacy line. There is no way to skip the intro.
+Desk surface, headline "<creator> sent you something.", the disk rising from a kraft sleeve, a primary button "Open it", a "Play sounds" checkbox, and a privacy line. The Floppygram wordmark sits top-left and links to the landing page. There is no way to skip the intro.
 - Data: `creatorLabel`, `name`, `colors[0]`, `labelStyle`.
 - Behavior: "Open it" or Enter or clicking the sleeve goes to Reading. This click is the user gesture that allows sound to start.
 - Reduced motion: no rise animation.
 
 ### Reading the disk
-A large CRT reads the disk with a boot-style log and progress bar. The drive starts empty and shows the disk once the insert sound lands (about 1.7 s in). Only then does the screen say "DISK READY." and enable the "View items" button, which opens the desk. Nothing moves on by itself. Errors (no disk, read error) never show "View items"; they show "Back to My Disks" or "Try again".
+A large CRT reads the disk with a boot-style log and progress bar. The drive starts empty and shows the disk once the insert sound lands (about 1.7 s in). Only then does the screen say "DISK READY." and enable the "View items" button, which opens the desk. Nothing moves on by itself. An Eject button (flat square, eject symbol only, accessible name "Eject disk") sits on the CRT, right-aligned under the drive letter and LED. It plays the eject sound and returns to the "Open it" screen, and is available from the moment the screen appears. Errors (no disk, read error) never show "View items" or Eject; they show "Back to My Disks" or "Try again".
 - States: `phase` = reading | ready.
 - Data: counts of photos, letters and links in the published view. The log text is generated, not stored.
 - This screen is a short moment of delight. Auto-advance is not required; the button is the way forward. Under reduced motion, show the ready state immediately.

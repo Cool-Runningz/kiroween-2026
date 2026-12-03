@@ -3,7 +3,6 @@ import type { PublicDisk } from "../api/disks";
 import Btn from "./Btn";
 import Crt from "./Crt";
 import Floppy from "./Floppy";
-import MuteToggle from "./MuteToggle";
 import Screen, { ScreenHeading } from "./Screen";
 import { editionFromColors, labelStyleFromBackend, PLASTIC_HEX, plasticFromColors } from "../lib/diskOptions";
 // import { playReading } from "../lib/soundEngine"; // disabled with the whirr effect below (task 5.6 listening test)
@@ -33,7 +32,8 @@ export interface CrtReadingViewProps {
   readingLine?: string;
   /** When true, an empty disk logs "FOUND 0 ITEMS" instead of the three zero counts. */
   zeroAsItems?: boolean;
-  footnote: string;
+  /** The eject button under the drive letter: goes back to the "Open it" screen. Omit to hide the button. */
+  onEject?: () => void;
   /** "View items": called when the person presses the button, which is enabled once the disk is in the drive and ready. */
   onOpen: () => void;
   onRetry: () => void;
@@ -64,7 +64,7 @@ export default function CrtReadingView({
   extraLines = [],
   readingLine = "READING DISK ................",
   zeroAsItems = false,
-  footnote,
+  onEject,
   onOpen,
   onRetry,
   notFoundAction,
@@ -115,6 +115,7 @@ export default function CrtReadingView({
           width={700}
           style={{ maxWidth: "100%" }}
           diskName="DISK A:"
+          labelInRow
           diskColor={plastic}
           inserted={inDrive && !errorCode}
           slotOverlay={
@@ -129,6 +130,24 @@ export default function CrtReadingView({
                   labelStyle={labelStyleFromBackend(disk.labelStyle)}
                   edition={editionFromColors(disk.colors)}
                 />
+              </div>
+            ) : null
+          }
+          driveControl={
+            onEject && !errorCode ? (
+              <div className="on-paper">
+                <button
+                  type="button"
+                  onClick={onEject}
+                  aria-label="Eject disk"
+                  title="Eject disk"
+                  className="flex min-h-11 min-w-11 items-center justify-center border-2 border-[#7a6c4f] bg-[#d3c7a6] px-2 text-ink shadow-[3px_3px_0_#7a6c4f] motion-safe:transition-[box-shadow,transform] motion-safe:hover:translate-x-[1px] motion-safe:hover:translate-y-[1px] hover:bg-[#c9bc98] hover:shadow-[2px_2px_0_#7a6c4f]"
+                >
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 2 L14.5 9 H1.5 Z" />
+                    <rect x="1.5" y="11" width="13" height="3" />
+                  </svg>
+                </button>
               </div>
             ) : null
           }
@@ -188,8 +207,6 @@ export default function CrtReadingView({
           </Btn>
         )}
       </div>
-      <p className="mt-4 font-mono text-xs text-paper/90">{footnote}</p>
-      <MuteToggle className="mt-2 text-paper/90" />
     </Screen>
   );
 }

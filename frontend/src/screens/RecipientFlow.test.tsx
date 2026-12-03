@@ -76,6 +76,7 @@ describe("RecipientFlow sleeve", () => {
     expect(screen.getByText("Only people with this link can open it")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Play sounds" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Skip the intro" })).toBeNull(); // there is no way to skip
+    expect(screen.getByRole("link", { name: "Floppygram" }).getAttribute("href")).toBe("/"); // a way home
     expect(screen.queryByText(/SECRET LETTER BODY/)).toBeNull();
     expect(document.title).toBe("A disk for you · Floppygram");
     expect(await violations(container)).toEqual([]);
@@ -126,6 +127,17 @@ describe("RecipientFlow sleeve", () => {
     expect(getPublishedView).toHaveBeenCalledTimes(2);
   });
 
+  it("Eject on the reading screen goes back to Open it, and Open it works again", async () => {
+    const user = userEvent.setup();
+    mount();
+    await user.click(await screen.findByRole("button", { name: "Open it" }));
+    await screen.findByRole("heading", { level: 1, name: /reading it/ });
+    await user.click(screen.getByRole("button", { name: "Eject disk" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Maya sent you something." })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Open it" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Open it" }));
+    await screen.findByRole("heading", { level: 1, name: /reading it/ });
+  });
   it("shows the disk already risen under reduced motion and animates otherwise", async () => {
     stubMotion(true);
     const { container, unmount } = mount();

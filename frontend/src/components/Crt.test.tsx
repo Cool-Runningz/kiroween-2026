@@ -14,8 +14,16 @@ describe("Crt", () => {
     );
     expect(screen.getByRole("group", { name: "Disk reader screen" }).textContent).toContain("DISK READY.");
     const hidden = container.querySelectorAll('[aria-hidden="true"]');
-    expect(hidden.length).toBe(2);
+    expect(hidden.length).toBe(4); // slot, drive letter, LED, stand
     expect(Array.from(hidden).some((el) => el.textContent?.includes("A:"))).toBe(true);
+  });
+  it("keeps a drive control (the eject button) in the accessibility tree", () => {
+    render(
+      <Crt diskName="X" driveControl={<button type="button">Eject disk</button>}>
+        ok
+      </Crt>,
+    );
+    expect(screen.getByRole("button", { name: "Eject disk" })).toBeTruthy();
   });
 
   it("keeps a persistent status region that carries the text equivalent", () => {

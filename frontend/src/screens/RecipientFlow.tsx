@@ -146,7 +146,7 @@ export default function RecipientFlow({ preview }: { preview?: PreviewSource } =
   } else if (current === "sleeve" && view) {
     body = <RecipientSleeve disk={view.disk} onOpen={leaveSleeve} />;
   } else if (current === "reading") {
-    body = view ? <RecipientReading view={view} onOpen={() => setStage("desk")} /> : null;
+    body = view ? <RecipientReading view={view} onOpen={() => setStage("desk")} onEject={() => setStage("arrival")} /> : null;
   } else if (current === "desk") {
     body = view ? <RecipientDesk view={view} onEject={() => setStage("arrival")} /> : null;
   } else if (current === "notSaved" && preview) {

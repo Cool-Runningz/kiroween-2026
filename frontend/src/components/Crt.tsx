@@ -20,6 +20,10 @@ interface CrtProps {
   inserted?: boolean;
   /** Drawn at the slot and clipped there, so a disk passing through it looks like it goes in. Decoration only. */
   slotOverlay?: ReactNode;
+  /** A real control placed under the drive letter and LED, at the right (for example an eject button). It stays in the accessibility tree. */
+  driveControl?: ReactNode;
+  /** Puts the disk name in the drive row, before the slot, instead of under it. Use with a short name such as "DISK A:". */
+  labelInRow?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -40,6 +44,8 @@ export default function Crt({
   screenLabel = "Disk reader screen",
   inserted = true,
   slotOverlay,
+  driveControl,
+  labelInRow = false,
   className = "",
   style,
 }: CrtProps) {
@@ -60,8 +66,9 @@ export default function Crt({
         <div role="status" className="sr-only">
           {status}
         </div>
-        <div className="mt-3 flex items-center gap-3" aria-hidden="true">
-          <div className="relative h-3 flex-1 rounded-sm bg-black">
+        <div className="mt-3 flex items-center gap-3">
+          {labelInRow ? <p className={`shrink-0 ${label}`}>{diskName}</p> : null}
+          <div aria-hidden="true" className="relative h-3 flex-1 rounded-sm bg-black">
             {inserted ? (
               <span data-disk-in-drive="" className="absolute inset-y-[3px] left-1/2 w-3/4 -translate-x-1/2 rounded-[1px]" style={{ background: diskColor }} />
             ) : null}
@@ -71,10 +78,17 @@ export default function Crt({
               </div>
             ) : null}
           </div>
-          <span className={label}>A:</span>
-          <span className="h-2 w-2 rounded-full bg-tomato shadow-[0_0_6px_#d8452a]" />
+          <span aria-hidden="true" className={label}>
+            A:
+          </span>
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-tomato shadow-[0_0_6px_#d8452a]" />
         </div>
-        <p className={`mt-1 ${label}`}>{diskName}</p>
+        {!labelInRow || driveControl ? (
+          <div className={`mt-1 flex items-center gap-3 ${labelInRow ? "justify-end" : "justify-between"}`}>
+            {labelInRow ? null : <p className={label}>{diskName}</p>}
+            {driveControl}
+          </div>
+        ) : null}
       </div>
       <div className="mx-auto h-3 w-3/4 rounded-b-md bg-[#cfc3a6] shadow-[0_8px_10px_rgba(0,0,0,.4)]" aria-hidden="true" />
     </div>

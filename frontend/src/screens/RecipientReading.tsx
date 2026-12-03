@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import type { PublishedView } from "../api/shared";
 import CrtReadingView from "../components/CrtReadingView";
 import { crtText } from "../lib/crtText";
+import { playEject } from "../lib/soundEngine";
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 interface RecipientReadingProps {
   view: PublishedView;
   /** Called when the person presses "View items": the flow moves on to the desk. */
   onOpen: () => void;
+  /** The eject button on the CRT: back to the "Open it" screen. */
+  onEject: () => void;
 }
 
 const STEP_MS = 300;
@@ -20,7 +23,7 @@ const PROGRESS = [20, 60, 100];
  * uppercase truncated text (Open Decision 13). Reduced motion shows the ready state at once.
  * The reading sound is played by `CrtReadingView` and stays silent until the sleeve started sound.
  */
-export default function RecipientReading({ view, onOpen }: RecipientReadingProps) {
+export default function RecipientReading({ view, onOpen, onEject }: RecipientReadingProps) {
   const reduced = usePrefersReducedMotion();
   const [step, setStep] = useState(reduced ? LAST_STEP : 0);
 
@@ -52,8 +55,11 @@ export default function RecipientReading({ view, onOpen }: RecipientReadingProps
       readingLine={`READING DISK ........ ${crtText(view.disk.name, 20)}`}
       extraLines={extraLines}
       zeroAsItems
-      footnote="Nothing is installed, and nothing is saved to your computer."
       onOpen={onOpen}
+      onEject={() => {
+        playEject();
+        onEject();
+      }}
       onRetry={() => {}}
       notFoundAction={null}
     />

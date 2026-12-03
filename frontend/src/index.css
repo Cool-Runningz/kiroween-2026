@@ -101,3 +101,20 @@ body { font-family: 'Fraunces', Georgia, serif; color: #2b2118; }
 .on-paper :focus-visible {
   outline-color: #2b2118;
 }
+
+/* Clickable things show the pointer. Tailwind v4's reset leaves buttons on the default arrow.
+   This is in the base layer, so utility classes (disabled:cursor-not-allowed and so on) still win. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled,
+  button[aria-disabled="true"],
+  a[aria-disabled="true"],
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}

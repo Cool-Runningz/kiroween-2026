@@ -1,6 +1,7 @@
 import { useEffect, useId } from "react";
 import Screen, { ScreenHeading } from "./Screen";
 import Sleeve from "./Sleeve";
+import Wordmark from "./Wordmark";
 import {
   COLOR_LABELS,
   PLASTIC_HEX,
@@ -34,7 +35,7 @@ function describeDisk(disk: SleeveViewProps["disk"]): string {
   return `Floppy disk named ${disk.name}${from ? `, from ${from}` : ""}. ${COLOR_LABELS[plastic]} plastic${kiro ? ", Kiro Edition" : ""}.`;
 }
 
-const shell = "desk-felt relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 py-12 text-paper";
+const shell = "desk-felt relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 pb-12 pt-24 text-paper";
 
 /**
  * The ready sleeve screen, as pure presentation: data and handlers only.
@@ -69,6 +70,7 @@ export default function SleeveView({
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
     <Screen key="ready" title={title} customHeading className={shell}>
+      <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-paper/90">{eyebrow}</p>
       <ScreenHeading className="mt-3 max-w-4xl break-words text-center font-display text-5xl font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl">
         {headline}
