@@ -216,8 +216,8 @@ export default function MyDisks() {
   };
 
   return (
-    <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 py-10 text-paper">
-      <Wordmark className="mb-6" />
+    <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 pb-10 pt-28 text-paper">
+      <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
         <div>
           <p aria-hidden="true" className="font-hand text-4xl text-mustard">

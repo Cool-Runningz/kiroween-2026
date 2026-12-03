@@ -45,9 +45,9 @@ describe("parseRequestBody", () => {
 });
 
 describe("validateDiskMetadata boundaries", () => {
-  it("accepts name of exactly 50 characters and rejects 51", () => {
-    expect(validateDiskMetadata({ ...valid, name: "a".repeat(50) }).ok).toBe(true);
-    const r = validateDiskMetadata({ ...valid, name: "a".repeat(51) });
+  it("accepts name of exactly 25 characters and rejects 26", () => {
+    expect(validateDiskMetadata({ ...valid, name: "a".repeat(25) }).ok).toBe(true);
+    const r = validateDiskMetadata({ ...valid, name: "a".repeat(26) });
     expect(r).toMatchObject({ ok: false, field: "name" });
   });
 
@@ -61,11 +61,11 @@ describe("validateDiskMetadata boundaries", () => {
     expect(r).toMatchObject({ ok: true, value: { name: "Hi", creatorLabel: "Bo" } });
   });
 
-  it("accepts empty creatorLabel, 50 chars, rejects 51", () => {
+  it("accepts empty creatorLabel, 25 chars, rejects 26", () => {
     expect(validateDiskMetadata({ ...valid, creatorLabel: "" }).ok).toBe(true);
     expect(validateDiskMetadata({ ...valid, creatorLabel: "  " }).ok).toBe(true);
-    expect(validateDiskMetadata({ ...valid, creatorLabel: "b".repeat(50) }).ok).toBe(true);
-    expect(validateDiskMetadata({ ...valid, creatorLabel: "b".repeat(51) })).toMatchObject({
+    expect(validateDiskMetadata({ ...valid, creatorLabel: "b".repeat(25) }).ok).toBe(true);
+    expect(validateDiskMetadata({ ...valid, creatorLabel: "b".repeat(26) })).toMatchObject({
       ok: false,
       field: "creatorLabel",
     });
@@ -153,8 +153,8 @@ describe("Property 11", () => {
         const allowedStyles: readonly string[] = ALLOWED_LABEL_STYLES;
         const expected =
           tn.length >= 1 &&
-          tn.length <= 50 &&
-          tl.length <= 50 &&
+          tn.length <= 25 &&
+          tl.length <= 25 &&
           cs.length >= 1 &&
           cs.length <= 4 &&
           cs.every((c) => allowedColors.includes(c)) &&

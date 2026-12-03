@@ -3,8 +3,8 @@
  * early feedback; the backend's answer stays authoritative. Pure functions, no I/O.
  */
 
-export const DISK_NAME_MAX = 50;
-export const CREATOR_LABEL_MAX = 50;
+export const DISK_NAME_MAX = 25;
+export const CREATOR_LABEL_MAX = 25;
 export const NOTE_MAX = 10_000;
 export const LINK_URL_MAX = 2_048;
 export const LINK_LABEL_MAX = 100;
@@ -33,11 +33,11 @@ function checkTrimmed(
 }
 
 export function validateDiskName(name: string): ValidationResult {
-  return checkTrimmed(name, 1, DISK_NAME_MAX, "name", "Give the disk a name of 1 to 50 characters.");
+  return checkTrimmed(name, 1, DISK_NAME_MAX, "name", "Give the disk a name of 1 to 25 characters.");
 }
 
 export function validateCreatorLabel(label: string): ValidationResult {
-  return checkTrimmed(label, 0, CREATOR_LABEL_MAX, "creatorLabel", "\"From\" can be up to 50 characters.");
+  return checkTrimmed(label, 0, CREATOR_LABEL_MAX, "creatorLabel", "\"From\" can be up to 25 characters.");
 }
 
 export function validateNoteText(text: string): ValidationResult {

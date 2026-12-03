@@ -1,5 +1,6 @@
-import { useId } from "react";
-import { truncateLabel, type CuratedLabelStyle, type Edition } from "../lib/diskOptions";
+import { useEffect, useId, useState } from "react";
+import { type CuratedLabelStyle, type Edition } from "../lib/diskOptions";
+import { fitLabel } from "../lib/labelFit";
 import { SPARKLE, StickerArt, editionName, editionPlastic } from "./editionArt";
 
 interface FloppyProps {
@@ -28,11 +29,29 @@ export const LABEL_FONTS: Record<CuratedLabelStyle, string> = {
   plain: "'IBM Plex Mono', ui-monospace, monospace",
   handwritten: "Caveat, cursive",
   typed: "'Courier Prime', 'Courier New', monospace",
-  stickers: "Fraunces, Georgia, serif",
 };
 
-const TITLE_MAX = 12;
-const SUBTITLE_MAX = 16;
+// Text starts at x=34 and the label ends at x=186, so about 140 units fit with a small right margin.
+const TEXT_WIDTH = 140;
+const TITLE_SIZE = 21;
+const SUBTITLE_SIZE = 17;
+
+/** Bumps once the label font has loaded, so the first measurement is not made with a fallback font. */
+function useFontLoaded(family: string): number {
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    if (!fonts?.load) return;
+    void Promise.all([fonts.load(`700 ${TITLE_SIZE}px ${family}`), fonts.load(`${SUBTITLE_SIZE}px ${family}`)])
+      .then(() => live && setVersion((v) => v + 1))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [family]);
+  return version;
+}
 
 export default function Floppy({
   color = "#d8452a",
@@ -47,6 +66,7 @@ export default function Floppy({
 }: FloppyProps) {
   const id = useId().replace(/:/g, "");
   const family = font ?? LABEL_FONTS[labelStyle];
+  useFontLoaded(family); // re-measure when the font arrives
   const name = [title, subtitle].filter((s) => s.length > 0).join(", ");
   const a11y = decorative
     ? ({ "aria-hidden": true } as const)
@@ -82,10 +102,10 @@ export default function Floppy({
         </text>
       )}
       <text x="34" y="139" fontSize="21" fontWeight="700" fill={INK} fontFamily={family}>
-        {truncateLabel(title, TITLE_MAX)}
+        {fitLabel(title, { maxWidth: TEXT_WIDTH, fontSize: TITLE_SIZE, family, bold: true })}
       </text>
       <text x="34" y="164" fontSize="17" fill={INK} fillOpacity=".8" fontFamily={family}>
-        {truncateLabel(subtitle, SUBTITLE_MAX)}
+        {fitLabel(subtitle, { maxWidth: TEXT_WIDTH, fontSize: SUBTITLE_SIZE, family })}
       </text>
       <line x1="34" y1="175" x2="150" y2="175" stroke={INK} strokeOpacity=".35" />
       {edition !== "none" && (

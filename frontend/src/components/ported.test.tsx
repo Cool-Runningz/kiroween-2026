@@ -13,8 +13,28 @@ describe("Floppy", () => {
     render(<Floppy title="A very long disk name indeed" subtitle="for Maya" edition="kiro" />);
     const svg = screen.getByRole("img");
     expect(svg.getAttribute("aria-label")).toBe("Floppy disk: A very long disk name indeed, for Maya, Kiro Edition");
-    expect(svg.textContent).toContain("A very long…");
+    expect(svg.textContent).toContain("…");
     expect(svg.textContent).not.toContain("indeed");
+  });
+
+  it("fits the label by width: a wide mono font shows fewer characters than narrow Caveat", () => {
+    const shown = (font: string) => {
+      const { container, unmount } = render(<Floppy title="abcdefghijklmnopqrstuvwxy" font={font} />);
+      const text = container.querySelectorAll("text")[0]?.textContent ?? "";
+      unmount();
+      return text;
+    };
+    const mono = shown("'IBM Plex Mono', monospace");
+    const hand = shown("Caveat, cursive");
+    expect(mono.endsWith("…")).toBe(true);
+    expect(hand.endsWith("…")).toBe(true);
+    expect(mono.length).toBeLessThan(hand.length);
+  });
+
+  it("leaves a short name untouched", () => {
+    render(<Floppy title="SUMMER_90" subtitle="for Maya" />);
+    expect(screen.getByRole("img").textContent).toContain("SUMMER_90");
+    expect(screen.getByRole("img").textContent).not.toContain("…");
   });
 
   it("hides decorative copies from assistive tech", () => {

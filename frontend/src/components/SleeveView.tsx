@@ -7,7 +7,6 @@ import {
   editionFromColors,
   labelStyleFromBackend,
   plasticFromColors,
-  truncateLabel,
 } from "../lib/diskOptions";
 import type { PublicDisk } from "../api/disks";
 
@@ -91,8 +90,8 @@ export default function SleeveView({
         <Sleeve
           disk={{
             color: PLASTIC_HEX[plasticFromColors(disk.colors)],
-            title: truncateLabel(disk.name),
-            subtitle: from ? truncateLabel(from, 16) : undefined,
+            title: disk.name,
+            subtitle: from || undefined,
             labelStyle: labelStyleFromBackend(disk.labelStyle),
             edition: editionFromColors(disk.colors),
           }}

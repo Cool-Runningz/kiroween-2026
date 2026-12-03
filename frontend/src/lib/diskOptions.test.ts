@@ -29,6 +29,9 @@ describe("diskOptions", () => {
     expect(new Set(out).size).toBe(CURATED_LABEL_STYLES.length);
   });
 
+  it("reads a stored neon (the retired Stickers style) as handwritten", () => {
+    expect(labelStyleFromBackend("neon")).toBe("handwritten");
+  });
   it("round-trips colors and label styles", () => {
     for (const c of CURATED_COLORS) expect(plasticFromColors(buildColors(c))).toBe(c);
     for (const s of CURATED_LABEL_STYLES) {

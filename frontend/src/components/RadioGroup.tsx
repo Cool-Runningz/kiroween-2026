@@ -54,7 +54,7 @@ export default function RadioGroup<T extends string>({
 
   return (
     <div role="radiogroup" aria-labelledby={labelId} className={className}>
-      <p id={labelId} className="font-mono text-xs uppercase tracking-widest">
+      <p id={labelId} className="font-mono text-sm font-semibold uppercase tracking-widest">
         {label}
       </p>
       <div className="mt-3 flex flex-wrap gap-3">

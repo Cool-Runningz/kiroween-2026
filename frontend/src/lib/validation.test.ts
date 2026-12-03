@@ -14,12 +14,12 @@ const ok = (r: { ok: boolean }) => r.ok;
 describe("text bounds", () => {
   it("trims disk name before measuring", () => {
     expect(ok(validateDiskName("   "))).toBe(false);
-    expect(ok(validateDiskName(` ${"a".repeat(50)} `))).toBe(true);
-    expect(ok(validateDiskName("a".repeat(51)))).toBe(false);
+    expect(ok(validateDiskName(` ${"a".repeat(25)} `))).toBe(true);
+    expect(ok(validateDiskName("a".repeat(26)))).toBe(false);
   });
   it("allows an empty From", () => {
     expect(ok(validateCreatorLabel("  "))).toBe(true);
-    expect(ok(validateCreatorLabel("a".repeat(51)))).toBe(false);
+    expect(ok(validateCreatorLabel("a".repeat(26)))).toBe(false);
   });
   it("bounds notes and link labels", () => {
     expect(ok(validateNoteText(""))).toBe(false);

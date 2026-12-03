@@ -61,6 +61,15 @@ describe("Disk Editor, Look step", () => {
     expect(results.violations).toEqual([]);
   });
 
+  it("hides the My disks button until this browser has a token, and offers it after", () => {
+    const { unmount } = render(<Router />);
+    expect(screen.queryByRole("link", { name: /My disks/ })).toBeNull();
+    expect(screen.getByRole("radiogroup", { name: "Floppy color" })).toBeTruthy();
+    unmount();
+    useStore.setState({ managementToken: "tok" });
+    render(<Router />);
+    expect(screen.getByRole("link", { name: /My disks/ }).getAttribute("href")).toBe("/disks");
+  });
   it("moves checked color with arrow keys, wrapping, with roving tabindex", async () => {
     const user = userEvent.setup();
     render(<Router />);
@@ -87,7 +96,7 @@ describe("Disk Editor, Look step", () => {
     const name = screen.getByLabelText("Disk name");
     expect(name.getAttribute("aria-invalid")).toBe("true");
     expect(name.getAttribute("aria-describedby")).toBeTruthy();
-    expect(screen.getAllByRole("alert").some((a) => /name of 1 to 50/.test(a.textContent ?? ""))).toBe(true);
+    expect(screen.getAllByRole("alert").some((a) => /name of 1 to 25/.test(a.textContent ?? ""))).toBe(true);
     expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("Dan");
     expect(fetchFn).not.toHaveBeenCalled();
   });

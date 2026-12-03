@@ -54,7 +54,7 @@ export default function Field(props: FieldProps) {
 
   return (
     <div className={`block ${className}`.trim()}>
-      <label htmlFor={inputId} className="font-mono text-xs uppercase tracking-widest">
+      <label htmlFor={inputId} className="font-mono text-sm font-semibold uppercase tracking-widest">
         {label}
       </label>
       {control_}

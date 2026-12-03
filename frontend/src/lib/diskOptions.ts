@@ -3,7 +3,7 @@
 // frontend and backend are separate packages. Keep both lists in step by hand.
 
 export const CURATED_COLORS = ["tomato", "blue", "mustard", "black", "green", "kiro"] as const;
-export const CURATED_LABEL_STYLES = ["plain", "handwritten", "typed", "stickers"] as const;
+export const CURATED_LABEL_STYLES = ["plain", "handwritten", "typed"] as const;
 
 export type CuratedColor = (typeof CURATED_COLORS)[number];
 export type CuratedLabelStyle = (typeof CURATED_LABEL_STYLES)[number];
@@ -41,7 +41,6 @@ export const LABEL_STYLE_TO_BACKEND: Record<CuratedLabelStyle, BackendLabelStyle
   plain: "label-maker",
   handwritten: "handwritten",
   typed: "typewriter",
-  stickers: "neon",
 };
 
 /** Plastic hex values from the design's PLASTIC list (shared/hybrid.tsx), for drawing `Floppy`. */
@@ -72,7 +71,7 @@ const BACKEND_TO_LABEL_STYLE = Object.fromEntries(
   CURATED_LABEL_STYLES.map((s) => [LABEL_STYLE_TO_BACKEND[s], s]),
 ) as Partial<Record<string, CuratedLabelStyle>>;
 
-/** Used when a stored value has no curated equivalent (for example `classic-gray`). */
+/** Used when a stored value has no curated equivalent (for example `classic-gray`, or the retired `neon` style). */
 export const DEFAULT_COLOR: CuratedColor = "tomato";
 export const DEFAULT_LABEL_STYLE: CuratedLabelStyle = "handwritten";
 

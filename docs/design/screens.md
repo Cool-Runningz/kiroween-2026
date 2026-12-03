@@ -62,7 +62,7 @@ Headline "Give someone a disk.", a "Make a disk" button, "no account, about 5 mi
 
 ### Disk editor (Look, Fill, Send)
 Left: the live disk on the desk, always visible, plus a status card (saved state, capacity bar). Right: a paper panel with three steps.
-- **Look:** disk name, "From" (creator label), "label line", plastic color (six curated colors), label style (Plain, Handwritten, Typed, Stickers), Ghost Edition toggle.
+- **Look:** disk name, "From" (creator label), "label line", plastic color (six curated colors), label style (Plain, Handwritten, Typed), Ghost Edition toggle.
 - **Fill:** Add Photos / Letter / Link; choose-files text (file picker is required, drag-and-drop is optional on top); the item list with up/down/remove buttons.
 - **Send:** share link with Copy, and the private edit link with a warning to keep it safe.
 - Footer: Back, "Preview as recipient", "Save disk".

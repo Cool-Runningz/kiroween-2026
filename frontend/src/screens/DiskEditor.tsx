@@ -37,7 +37,7 @@ import { subscribeDiskRefreshed } from "../lib/uploadController";
 import { pendingCount } from "../lib/uploadMachine";
 import { useSaveDisk } from "../lib/useSaveDisk";
 import { useUploadLifecycle } from "../lib/useUploadLifecycle";
-import { validateCreatorLabel, validateDiskName } from "../lib/validation";
+import { CREATOR_LABEL_MAX, DISK_NAME_MAX, validateCreatorLabel, validateDiskName } from "../lib/validation";
 import Link from "../router/Link";
 import { navigate } from "../router/navigation";
 import { routePaths } from "../router/routes";
@@ -57,7 +57,6 @@ const STYLE_LABELS: Record<CuratedLabelStyle, string> = {
   plain: "Plain",
   handwritten: "Handwritten",
   typed: "Typed",
-  stickers: "Stickers",
 };
 const COLOR_OPTIONS: RadioOption<CuratedColor>[] = CURATED_COLORS.map((c) => ({
   value: c,
@@ -110,6 +109,8 @@ const mono = "font-mono text-xs uppercase tracking-widest";
 
 export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string }) {
   const token = useStore((s) => s.managementToken);
+  // A token only exists once this browser has made a disk, so My disks has something to show.
+  const hasDisks = token !== null;
   const setToken = useStore((s) => s.setToken);
 
   const diskId = initialDiskId;
@@ -339,9 +340,9 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       <LiveRegion message={announcement} />
 
       {/* The bench: the disk stays in view while you edit. */}
-      <section className="desk-felt relative flex flex-col items-center px-5 pb-8 pt-6 text-paper lg:justify-center lg:px-10 lg:py-10">
-        <Wordmark className="self-start" />
-        <p aria-hidden="true" className="mt-2 self-start font-hand text-3xl text-mustard">
+      <section className="desk-felt relative flex flex-col items-center px-5 pb-8 pt-24 text-paper lg:justify-center lg:px-10 lg:pb-10 lg:pt-24">
+        <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
+        <p aria-hidden="true" className="font-hand text-3xl text-mustard" style={{ transform: "rotate(-2deg)" }}>
           this is what they will open
         </p>
         <div
@@ -358,14 +359,16 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             edition={editionOf(values.color)}
           />
         </div>
-        <div className="mt-8 w-full max-w-[420px] bg-paper p-4 text-ink shadow-lg">
-          <p className={mono}>
-            <span className="font-bold">{status}</span>
-          </p>
-          <p className="mt-2 text-sm">
-            Changes to the name and look reach recipients only after you Save the disk.
-          </p>
-        </div>
+        {editing && (
+          <div className="mt-8 w-full max-w-[420px] bg-paper p-4 text-ink shadow-lg">
+            <p className={mono}>
+              <span className="font-bold">{status}</span>
+            </p>
+            <p className="mt-2 text-sm">
+              Changes to the name and look reach recipients only after you Save the disk.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* The paper panel. No overflow clipping: the page scrolls. */}
@@ -439,7 +442,8 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             value={values.name}
             onChange={(e) => set("name", e.target.value)}
             error={fieldErrors.name}
-            hint="1 to 50 characters"
+            hint="1 to 25 characters"
+            maxLength={DISK_NAME_MAX}
             autoComplete="off"
             disabled={loading}
             required
@@ -449,13 +453,14 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             value={values.creatorLabel}
             onChange={(e) => set("creatorLabel", e.target.value)}
             error={fieldErrors.creatorLabel}
-            hint="Optional, up to 50 characters"
+            hint="Optional, up to 25 characters"
+            maxLength={CREATOR_LABEL_MAX}
             autoComplete="off"
             disabled={loading}
           />
 
           <RadioGroup
-            label="Plastic color"
+            label="Floppy color"
             options={COLOR_OPTIONS}
             value={values.color}
             onChange={(c) => set("color", c)}
@@ -469,9 +474,13 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
 
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-5">
-            <Link to={routePaths.disks()} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${mono}`}>
-              ← My disks
-            </Link>
+            {hasDisks ? (
+              <Btn variant="ghost" to={routePaths.disks()} className="min-h-11">
+                ← My disks
+              </Btn>
+            ) : (
+              <span />
+            )}
             <Btn type="submit" variant="primary" disabled={busy || stale} className="min-h-11">
               {submitting ? "Working…" : editing ? "Update look" : "Create disk"}
             </Btn>

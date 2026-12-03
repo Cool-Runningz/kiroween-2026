@@ -93,7 +93,7 @@ describe("My Disks rename", () => {
     expect(document.activeElement).toBe(input);
     expect(dialog.textContent).toContain("after you save");
     expect(dialog.classList.contains("on-paper")).toBe(true);
-    expect(within(dialog).getByText("6 / 50")).toBeTruthy();
+    expect(within(dialog).getByText("6 / 25")).toBeTruthy();
     await user.tab();
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
     await user.tab();
@@ -104,7 +104,7 @@ describe("My Disks rename", () => {
 
     await user.clear(input);
     await user.click(within(dialog).getByRole("button", { name: "Rename" }));
-    expect(within(dialog).getByRole("alert").textContent).toContain("1 to 50");
+    expect(within(dialog).getByRole("alert").textContent).toContain("1 to 25");
     expect(calls.some((c) => c.method === "PUT")).toBe(false);
 
     await user.type(input, "  Summer 25  ");

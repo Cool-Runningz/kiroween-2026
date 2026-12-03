@@ -17,7 +17,7 @@ export interface DiskMetadataInput {
 }
 
 const MAX_BODY_BYTES = 16 * 1024;
-const MAX_TEXT_LENGTH = 50;
+const MAX_TEXT_LENGTH = 25;
 const MAX_COLORS = 4;
 
 function fail(field: string, message: string): { ok: false; field: string; message: string } {
@@ -56,7 +56,7 @@ export function validateDiskMetadata(body: unknown): ValidationResult<DiskMetada
   }
   const name = input.name.trim();
   if (name.length < 1 || name.length > MAX_TEXT_LENGTH) {
-    return fail("name", "name must be 1 to 50 characters");
+    return fail("name", "name must be 1 to 25 characters");
   }
 
   if (typeof input.creatorLabel !== "string") {
@@ -64,7 +64,7 @@ export function validateDiskMetadata(body: unknown): ValidationResult<DiskMetada
   }
   const creatorLabel = input.creatorLabel.trim();
   if (creatorLabel.length > MAX_TEXT_LENGTH) {
-    return fail("creatorLabel", "creatorLabel must be 0 to 50 characters");
+    return fail("creatorLabel", "creatorLabel must be 0 to 25 characters");
   }
 
   const colors = input.colors;
