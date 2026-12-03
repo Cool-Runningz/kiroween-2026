@@ -351,7 +351,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
         >
           <Floppy
             size={470}
-            className="h-auto w-40 sm:w-72 lg:w-[420px]"
+            className="h-auto w-56 sm:w-80 lg:w-[420px]"
             color={PLASTIC_HEX[values.color]}
             labelStyle={values.style}
             title={diskLoading ? "Loading…" : values.name}

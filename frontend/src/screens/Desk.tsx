@@ -473,7 +473,7 @@ export default function Desk({
           <div aria-hidden="true" className="mb-3 flex items-end justify-center gap-3">
             <Floppy
               decorative
-              size={140}
+              size={190}
               color={plastic}
               title={disk.name}
               subtitle={disk.creatorLabel}

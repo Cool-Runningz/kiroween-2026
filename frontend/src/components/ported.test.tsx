@@ -10,16 +10,31 @@ afterEach(cleanup);
 
 describe("Floppy", () => {
   it("truncates the label text but keeps the full name accessible", () => {
-    render(<Floppy title="A very long disk name indeed" subtitle="for Maya" edition="kiro" />);
+    const long = "A very long disk name that goes on and on and on forever and ever";
+    render(<Floppy title={long} subtitle="for Maya" edition="kiro" />);
     const svg = screen.getByRole("img");
-    expect(svg.getAttribute("aria-label")).toBe("Floppy disk: A very long disk name indeed, for Maya, Kiro Edition");
+    expect(svg.getAttribute("aria-label")).toBe(`Floppy disk: ${long}, for Maya, Kiro Edition`);
     expect(svg.textContent).toContain("…");
-    expect(svg.textContent).not.toContain("indeed");
+    expect(svg.textContent).not.toContain("forever");
+  });
+
+  it("wraps a long title onto two lines instead of cutting it", () => {
+    const { container } = render(<Floppy title="Our Sedona Adventure" subtitle="It was fun!" />);
+    const spans = container.querySelectorAll("text")[0]?.querySelectorAll("tspan") ?? [];
+    expect(spans.length).toBe(2);
+    expect(container.textContent).toContain("Our Sedona");
+    expect(container.textContent).toContain("Adventure");
+    expect(container.textContent).not.toContain("…");
+  });
+
+  it("keeps a short title on one line", () => {
+    const { container } = render(<Floppy title="SUMMER_90" subtitle="for Maya" />);
+    expect(container.querySelectorAll("text")[0]?.querySelectorAll("tspan").length).toBe(1);
   });
 
   it("fits the label by width: a wide mono font shows fewer characters than narrow Caveat", () => {
     const shown = (font: string) => {
-      const { container, unmount } = render(<Floppy title="abcdefghijklmnopqrstuvwxy" font={font} />);
+      const { container, unmount } = render(<Floppy title={"abcdefghij".repeat(6)} font={font} />);
       const text = container.querySelectorAll("text")[0]?.textContent ?? "";
       unmount();
       return text;

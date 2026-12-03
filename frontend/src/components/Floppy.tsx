@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { type CuratedLabelStyle, type Edition } from "../lib/diskOptions";
-import { fitLabel } from "../lib/labelFit";
+import { fitLabelLines } from "../lib/labelFit";
 import { SPARKLE, StickerArt, editionName, editionPlastic } from "./editionArt";
 
 interface FloppyProps {
@@ -35,6 +35,12 @@ export const LABEL_FONTS: Record<CuratedLabelStyle, string> = {
 const TEXT_WIDTH = 140;
 const TITLE_SIZE = 21;
 const SUBTITLE_SIZE = 17;
+/** A long title wraps to two lines, shrinking from this size to the minimum before it is cut. */
+const TITLE_TWO_LINE_SIZE = 19;
+const TITLE_MIN_SIZE = 15;
+const SUBTITLE_MIN_SIZE = 14;
+const SUBTITLE_MIN_SIZE_UNDER_TWO_LINES = 13;
+const SUBTITLE_SIZE_UNDER_TWO_LINES = 15;
 
 /** Bumps once the label font has loaded, so the first measurement is not made with a fallback font. */
 function useFontLoaded(family: string): number {
@@ -67,6 +73,22 @@ export default function Floppy({
   const id = useId().replace(/:/g, "");
   const family = font ?? LABEL_FONTS[labelStyle];
   useFontLoaded(family); // re-measure when the font arrives
+  const oneLine = fitLabelLines(title, { maxWidth: TEXT_WIDTH, fontSize: TITLE_SIZE, minFontSize: TITLE_SIZE, maxLines: 1, family, bold: true });
+  const fitsOneLine = oneLine.lines.length <= 1 && !oneLine.lines[0]?.endsWith("…");
+  const titleFit = fitsOneLine
+    ? oneLine
+    : fitLabelLines(title, { maxWidth: TEXT_WIDTH, fontSize: TITLE_TWO_LINE_SIZE, minFontSize: TITLE_MIN_SIZE, maxLines: 2, family, bold: true });
+  const twoLines = titleFit.lines.length > 1;
+  const subtitleFit = fitLabelLines(subtitle, {
+    maxWidth: TEXT_WIDTH,
+    fontSize: twoLines ? SUBTITLE_SIZE_UNDER_TWO_LINES : SUBTITLE_SIZE,
+    minFontSize: twoLines ? SUBTITLE_MIN_SIZE_UNDER_TWO_LINES : SUBTITLE_MIN_SIZE,
+    maxLines: 1,
+    family,
+  });
+  const titleY = twoLines ? 130 : 139;
+  const subtitleY = twoLines ? 168 : 164;
+  const ruleY = twoLines ? 177 : 175;
   const name = [title, subtitle].filter((s) => s.length > 0).join(", ");
   const a11y = decorative
     ? ({ "aria-hidden": true } as const)
@@ -101,13 +123,17 @@ export default function Floppy({
           {editionName(edition).toUpperCase()}
         </text>
       )}
-      <text x="34" y="139" fontSize="21" fontWeight="700" fill={INK} fontFamily={family}>
-        {fitLabel(title, { maxWidth: TEXT_WIDTH, fontSize: TITLE_SIZE, family, bold: true })}
+      <text x="34" y={titleY} fontSize={titleFit.fontSize} fontWeight="700" fill={INK} fontFamily={family}>
+        {titleFit.lines.map((line, i) => (
+          <tspan key={i} x="34" dy={i === 0 ? 0 : titleFit.fontSize + 1}>
+            {line}
+          </tspan>
+        ))}
       </text>
-      <text x="34" y="164" fontSize="17" fill={INK} fillOpacity=".8" fontFamily={family}>
-        {fitLabel(subtitle, { maxWidth: TEXT_WIDTH, fontSize: SUBTITLE_SIZE, family })}
+      <text x="34" y={subtitleY} fontSize={subtitleFit.fontSize} fill={INK} fillOpacity=".8" fontFamily={family}>
+        {subtitleFit.lines[0] ?? ""}
       </text>
-      <line x1="34" y1="175" x2="150" y2="175" stroke={INK} strokeOpacity=".35" />
+      <line x1="34" y1={ruleY} x2="150" y2={ruleY} stroke={INK} strokeOpacity=".35" />
       {edition !== "none" && (
         <g transform="rotate(8 157 79)">
           <StickerArt edition={edition} x={128} y={50} size={58} />

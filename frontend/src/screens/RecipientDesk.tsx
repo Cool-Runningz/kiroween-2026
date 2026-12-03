@@ -128,7 +128,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
           <div aria-hidden="true" className="mt-8 lg:ml-4" style={{ filter: "drop-shadow(0 12px 14px rgba(0,0,0,.45))", transform: "rotate(-4deg)" }}>
             <Floppy
               decorative
-              size={170}
+              size={230}
               color={plastic}
               title={disk.name}
               subtitle={from}
