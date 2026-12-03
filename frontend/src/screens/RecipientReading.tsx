@@ -52,7 +52,7 @@ export default function RecipientReading({ view, onOpen }: RecipientReadingProps
       readingLine={`READING DISK ........ ${crtText(view.disk.name, 20)}`}
       extraLines={extraLines}
       zeroAsItems
-      footnote="Nothing is installed, and nothing is saved to your computer unless you choose Keep this."
+      footnote="Nothing is installed, and nothing is saved to your computer."
       onOpen={onOpen}
       onRetry={() => {}}
       notFoundAction={null}

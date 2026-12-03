@@ -260,7 +260,7 @@ Open a real share link in a fresh private window.
 - [ ] **Progress bar.** While reading, hear a progress bar with a name (for example "Reading the disk"). It does not announce every percent. Pass/fail: [ ] pass [ ] fail
 - [ ] **Disk ready.** When reading ends, hear "Disk ready" once. Pass/fail: [ ] pass [ ] fail
 - [ ] **View items.** Disabled while reading, then enabled when "DISK READY." shows. Tab to it. Hear: "View items", button. Activating it opens the desk. Pass/fail: [ ] pass [ ] fail
-- [ ] **Footnote.** The text "Nothing is installed, and nothing is saved to your computer unless you choose Keep this." is readable. Pass/fail: [ ] pass [ ] fail
+- [ ] **Footnote.** The text "Nothing is installed, and nothing is saved to your computer." is readable. Pass/fail: [ ] pass [ ] fail
 - [ ] **Error state.** If reading fails (for example turn the network off before reading), hear the error as an alert and a Try again control. Pass/fail: [ ] pass [ ] fail
 - [ ] **CRT decoration.** Phosphor text that duplicates the status is not read twice. Pass/fail: [ ] pass [ ] fail
 

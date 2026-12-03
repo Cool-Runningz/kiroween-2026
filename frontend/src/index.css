@@ -61,8 +61,12 @@ body { font-family: 'Fraunces', Georgia, serif; color: #2b2118; }
 .blink { animation: blink 1s steps(1) infinite; }
 @keyframes rise { from { transform: translateY(70px); } to { transform: translateY(0); } }
 .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+/* The floppy comes up from below and slides into the drive slot. It sits in a box that is clipped at the slot,
+   so the part past the slot disappears (it is "inside"). 240px is the box height and about 225px the disk height. */
+@keyframes insert-disk { from { transform: translateY(240px); } to { transform: translateY(-225px); } }
+.insert-disk { animation: insert-disk 1.7s cubic-bezier(.45,.05,.35,1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .blink, .rise { animation: none; }
+  .blink, .rise, .insert-disk { animation: none; }
   /* Hover/focus transforms (hover:-translate-y-1, hover:scale-[1.03], ...) become instant changes. */
   *, ::before, ::after {
     transition-duration: 0s !important;

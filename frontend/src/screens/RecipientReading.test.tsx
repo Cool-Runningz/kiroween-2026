@@ -58,7 +58,7 @@ describe("RecipientReading", () => {
     expect(screen.getByRole("progressbar", { name: "Reading disk" }).getAttribute("aria-valuenow")).toBe("100");
     const crt = screen.getByRole("group", { name: "Disk reader screen" });
     for (const secret of ["private-name", "SECRET", "my label"]) expect(crt.textContent).not.toContain(secret);
-    expect(screen.getByText("Nothing is installed, and nothing is saved to your computer unless you choose Keep this.")).toBeTruthy();
+    expect(screen.getByText("Nothing is installed, and nothing is saved to your computer.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/browser tab/i);
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
     expect(onOpen).not.toHaveBeenCalled(); // nothing moves on by itself
@@ -66,6 +66,21 @@ describe("RecipientReading", () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it("slides the floppy up into the drive slot, then removes it once the disk is in the drive", async () => {
+    stubMotion(false);
+    const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
+    const slot = container.querySelector("[data-disk-in-drive]")?.parentElement ?? container.querySelector(".insert-disk")?.closest(".relative");
+    expect(container.querySelector(".insert-disk")).not.toBeNull();
+    expect(container.querySelector(".insert-disk")?.closest(".overflow-hidden")).not.toBeNull(); // clipped at the slot
+    expect(slot).not.toBeNull();
+    await waitFor(() => expect(container.querySelector(".insert-disk")).toBeNull(), { timeout: 6000 });
+    expect(container.querySelector("[data-disk-in-drive]")).not.toBeNull();
+  });
+  it("draws no sliding floppy under reduced motion", () => {
+    stubMotion(true);
+    const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
+    expect(container.querySelector(".insert-disk")).toBeNull();
+  });
   it("leaves the drive empty until the insert sound lands, then shows the disk", async () => {
     const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
     expect(container.querySelector("[data-disk-in-drive]")).toBeNull();

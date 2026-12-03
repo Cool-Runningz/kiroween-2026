@@ -16,11 +16,11 @@ export interface CrtCounts {
 }
 
 /** The drive stays empty until the disk-insert sound lands, then shows the disk. Tune to the clip. */
-export const DRIVE_INSERT_MS = 1500;
+export const DRIVE_INSERT_MS = 1700;
 export type CrtReadingState = "reading" | "ready" | "notFound" | "error";
 
 export interface CrtReadingViewProps {
-  /** The disk being read; its floppy rises while reading. Null until it is known. */
+  /** The disk being read; its floppy slides into the drive slot first. Null until it is known. */
   disk: Pick<PublicDisk, "name" | "creatorLabel" | "colors" | "labelStyle"> | null;
   /** Item counts for the "FOUND ..." line. Null until known. */
   counts: CrtCounts | null;
@@ -111,29 +111,27 @@ export default function CrtReadingView({
       <ScreenHeading className="mb-6 font-hand text-4xl text-paper -rotate-2">{heading}</ScreenHeading>
 
       <div className="relative max-w-full">
-        {disk && !errorCode && motion && !ready ? (
-          <div
-            className="rise absolute left-1/2 top-[-190px] z-10 -translate-x-1/2"
-            style={{ filter: "drop-shadow(0 16px 18px rgba(0,0,0,.45))" }}
-            aria-hidden="true"
-          >
-            <Floppy
-              decorative
-              size={220}
-              color={plastic}
-              title={disk.name}
-              subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
-              labelStyle={labelStyleFromBackend(disk.labelStyle)}
-              edition={editionFromColors(disk.colors)}
-            />
-          </div>
-        ) : null}
         <Crt
           width={700}
           style={{ maxWidth: "100%" }}
           diskName="DISK A:"
           diskColor={plastic}
           inserted={inDrive && !errorCode}
+          slotOverlay={
+            disk && !errorCode && motion && !inDrive ? (
+              <div className="insert-disk" style={{ filter: "drop-shadow(0 12px 14px rgba(0,0,0,.45))" }}>
+                <Floppy
+                  decorative
+                  size={220}
+                  color={plastic}
+                  title={disk.name}
+                  subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
+                  labelStyle={labelStyleFromBackend(disk.labelStyle)}
+                  edition={editionFromColors(disk.colors)}
+                />
+              </div>
+            ) : null
+          }
           tone={errorCode ? "warn" : "ready"}
           status={ready ? "Disk ready" : undefined}
           screenLabel="Disk reader screen"

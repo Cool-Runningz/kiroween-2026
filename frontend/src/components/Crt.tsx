@@ -18,6 +18,8 @@ interface CrtProps {
   screenLabel?: string;
   /** False shows an empty drive (no disk in the slot). Default true. */
   inserted?: boolean;
+  /** Drawn at the slot and clipped there, so a disk passing through it looks like it goes in. Decoration only. */
+  slotOverlay?: ReactNode;
   className?: string;
   style?: CSSProperties;
 }
@@ -37,6 +39,7 @@ export default function Crt({
   status,
   screenLabel = "Disk reader screen",
   inserted = true,
+  slotOverlay,
   className = "",
   style,
 }: CrtProps) {
@@ -61,6 +64,11 @@ export default function Crt({
           <div className="relative h-3 flex-1 rounded-sm bg-black">
             {inserted ? (
               <span data-disk-in-drive="" className="absolute inset-y-[3px] left-1/2 w-3/4 -translate-x-1/2 rounded-[1px]" style={{ background: diskColor }} />
+            ) : null}
+            {slotOverlay ? (
+              <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 h-[240px] overflow-hidden">
+                <div className="absolute left-1/2 top-0 -translate-x-1/2">{slotOverlay}</div>
+              </div>
             ) : null}
           </div>
           <span className={label}>A:</span>
