@@ -89,12 +89,12 @@ describe("My Disks rename", () => {
     await user.click(opener);
 
     const dialog = screen.getByRole("dialog", { name: "Rename Summer" });
-    const input = within(dialog).getByRole("textbox", { name: "Floppy name" });
+    const input = within(dialog).getByRole("textbox", { name: "Title" });
     expect(document.activeElement).toBe(input);
     expect(dialog.textContent).toContain("after you publish");
     expect(dialog.classList.contains("on-paper")).toBe(true);
     expect(within(dialog).getByText("6 / 25")).toBeTruthy();
-    const from = within(dialog).getByRole("textbox", { name: "From" }) as HTMLInputElement;
+    const from = within(dialog).getByRole("textbox", { name: "Message" }) as HTMLInputElement;
     expect(from.value).toBe("Maya");
     expect(within(dialog).getByText("4 / 25")).toBeTruthy();
     await user.tab();
@@ -134,7 +134,7 @@ describe("My Disks rename", () => {
     await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Rename Summer" }));
     const dialog = screen.getByRole("dialog");
-    const from = within(dialog).getByRole("textbox", { name: "From" });
+    const from = within(dialog).getByRole("textbox", { name: "Message" });
     await user.clear(from);
     await user.type(from, "x".repeat(26));
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -161,10 +161,10 @@ describe("My Disks rename", () => {
     await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Rename Summer" }));
     const dialog = screen.getByRole("dialog");
-    await user.type(within(dialog).getByRole("textbox", { name: "Floppy name" }), "!");
+    await user.type(within(dialog).getByRole("textbox", { name: "Title" }), "!");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect((await within(dialog).findByRole("alert")).textContent).toBe("Something went wrong. Try again.");
-    expect((within(dialog).getByRole("textbox", { name: "Floppy name" }) as HTMLInputElement).value).toBe("Summer!");
+    expect((within(dialog).getByRole("textbox", { name: "Title" }) as HTMLInputElement).value).toBe("Summer!");
   });
 });
 

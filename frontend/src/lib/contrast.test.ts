@@ -69,7 +69,7 @@ const barBg = ((): string => {
 const recipientRows: Row[] = [
   { name: "ink/80 on RecipientBar (paper/95 over felt)", fg: ink, alpha: 0.8, bg: barBg, min: AA },
   { name: "ink on RecipientBar", fg: ink, alpha: 1, bg: barBg, min: AA },
-  { name: "paper text on ink (Put it back)", fg: paper, alpha: 1, bg: ink, min: AA },
+  { name: "paper text on ink (Close)", fg: paper, alpha: 1, bg: ink, min: AA },
   { name: "ink/80 on photo placeholder #cfc7b5", fg: ink, alpha: 0.8, bg: "#cfc7b5", min: AA },
   { name: "ink/70 on link tag #e9d2a2 (host label)", fg: ink, alpha: 0.7, bg: "#e9d2a2", min: AA },
   { name: "ink on sticky #f7e27a", fg: ink, alpha: 1, bg: "#f7e27a", min: AA },

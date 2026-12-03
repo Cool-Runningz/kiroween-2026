@@ -126,7 +126,7 @@ export default function CrtReadingView({
                   size={220}
                   color={plastic}
                   title={disk.name}
-                  subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
+                  subtitle={disk.creatorLabel}
                   labelStyle={labelStyleFromBackend(disk.labelStyle)}
                   edition={editionFromColors(disk.colors)}
                 />

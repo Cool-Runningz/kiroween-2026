@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { openLinkName } from "../lib/accessibleNames";
 import { hostOf, isNavigableUrl } from "../lib/links";
+import LinkStatusIcon from "./LinkStatusIcon";
 import DeskActions, { clampRotation } from "./DeskActions";
 
 export interface TagProps {
@@ -34,9 +35,19 @@ export default function Tag({ label, url, rotate = 0, width = 190, className = "
       <span aria-hidden className="absolute left-1/2 top-3 h-3 w-3 -translate-x-1/2 rounded-full bg-felt-dark" />
       <span aria-hidden={navigable ? true : undefined} className="relative block break-words font-hand text-2xl leading-6">{label}</span>
       <span aria-hidden={navigable ? true : undefined} className="relative mt-2 block truncate font-mono text-xs uppercase tracking-widest text-ink/70">
-        <span aria-hidden>{"->"} </span>
-        {host}
+        <span className="flex items-center gap-1.5">
+          <LinkStatusIcon on className="text-ink/70" />
+          <span className="truncate">{host}</span>
+        </span>
       </span>
+      {navigable ? (
+        <span aria-hidden className="relative mt-3 flex items-center justify-between border-t border-dashed border-ink/40 pt-2 font-mono text-xs uppercase tracking-widest text-ink/70 motion-safe:transition-colors group-hover:text-ink group-focus-within:text-ink">
+          <span>Open link</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" className="motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5">
+            <path d="M6 3H3v10h10v-3M9 2h5v5M14 2L7.5 8.5" />
+          </svg>
+        </span>
+      ) : null}
     </>
   );
   return (

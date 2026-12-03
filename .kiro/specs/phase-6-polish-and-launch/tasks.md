@@ -259,7 +259,7 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
   - [x] 11.4 Read the stack outputs
     - Read `ApiUrl` with `aws cloudformation describe-stacks --stack-name floppygram --query 'Stacks[0].Outputs'` (read-only; the assistant may run it, the outputs are public addresses, and no parameter or environment value is read). Record the stack's facts (resource names, no secrets) in the journal.
     - _Requirements: 9.2, 9.10_
-  - [-] 11.5 Frontend production environment and Amplify production deploy (Hosting update 2026-12-01)
+  - [ ] 11.5 Frontend production environment and Amplify production deploy (Hosting update 2026-12-01)
     - Create `frontend/.env.production` with one line `VITE_API_BASE_URL=<ApiUrl>` (a public address, no secret; it is uploaded with the source because it is not git-ignored, which is intended; the alternative is `aws amplifygen3 var set VITE_API_BASE_URL <url> -e production`, a non-secret plaintext variable, never `--secret`). Document the Amplify settings in the README: the app name, `frontend/amplify.jsonc` (install `npm ci`, build `npm run build`, output directory `dist`, `spa_fallback`), the variable, and that the Vercel project settings (root `frontend`, `npm run build`, `dist`) are the fallback. Run `npm run typecheck`, `npm test` and `npm run build` in `frontend/`, then `git status` (the upload sends uncommitted files).
     - **Ask for the user's explicit yes**, saying it replaces the production site, then run `aws amplifygen3 deploy -e production` from `frontend/` and read its output. Confirm in a private window that the production address opens the app, a creator can create a disk, a reload on `/disks/<id>` and `/d` loads the app, `GET /health` on the API returns 200 and an unknown API path returns 404. Check the served `index.html` still has the `no-referrer` meta tag. No `Referrer-Policy` response header is expected (dropped 2026-12-01).
     - _Requirements: 7.11, 9.3, 9.7, Property 5_
@@ -269,7 +269,7 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
   - [ ] 11.7 Confirmation gate: absorb Phase 1 tasks (Decision 9A) and tick 9.1 and 9.2
     - Ask whether Phase 6 absorbs Phase 1 tasks 9.1, 9.2, 10.1, 10.2 and 11 (recommended yes; the alternative is leaving them open). If yes, annotate task 9.2 in `.kiro/specs/phase-1-technical-foundation/tasks.md` to say Phase 6 used the production origin and the approved secret technique, and tick 9.1 and 9.2 only because their checks passed. If no, leave that file untouched.
     - _Requirements: 15.3, Decision 9A_
-  - [ ] 11.8 Journal the deployment
+  - [x] 11.8 Journal the deployment
     - Record the deployed facts, the checks and their results, and takeaways in `docs/build-journal.md` and `docs/phase6-smoke-results.md`, with no secret values and no account numbers. If the deploy failed, read the failing CloudFormation event with the user, explain it in plain words and never retry in a way that creates a second stack or leaves resources that charge.
     - _Requirements: 9.9, 9.10, 14.6_
 
@@ -313,7 +313,7 @@ This tasks.md changes nothing by itself. Implementation happens only when the us
   - [ ] 13.11 Deployed security checks (S-5, S-6, S-7, S-10)
     - Record the CORS, secret handling and access-review results (who can read stack parameters and Lambda configuration), the bucket privacy result and the presence of the `no-referrer` meta tag in the served production `index.html` (no response header is expected on Amplify; requirement dropped 2026-12-01, accepted low risk because the secret is in the URL fragment). Report whether any IAM permission is wider than needed (the region-wide logs statement); change nothing without approval. Write the findings into `docs/build-journal.md`.
     - _Requirements: 6.1, 6.5, 6.6, 6.7, 6.9, 6.10_
-  - [ ] 13.12 Handle failures
+  - [x] 13.12 Handle failures
     - For each failed row, explain the cause in plain words, record it as fail, and propose a fix. Any backend or template change waits for the user's approval. Update the README's "unproven on real S3" and "not checked on AWS" lines to match the results (pass, fail or still unproven).
     - _Requirements: 10.1, 10.12, 15.2_
   - [ ] 13.13 Lock-down edit: remove localhost from the S3 CORS rule (tell first)

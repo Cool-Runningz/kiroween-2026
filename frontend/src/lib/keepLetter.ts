@@ -15,7 +15,7 @@ export function letterFileName(text: string | undefined | null): string {
   return `${base || "Letter"}.txt`;
 }
 
-/** Builds what "Keep this" saves for a letter: a text/plain Blob and a safe .txt name. */
+/** Builds what "Download" saves for a letter: a text/plain Blob and a safe .txt name. */
 export function keepLetter(text: string): { blob: Blob; fileName: string } {
   return {
     blob: new Blob([text], { type: "text/plain;charset=utf-8" }),

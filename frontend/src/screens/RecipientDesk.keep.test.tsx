@@ -52,14 +52,14 @@ describe("recipient item modal", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     expect(dialog.textContent).toContain("2.0 KB");
-    expect(screen.getByRole("button", { name: "Put it back" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Keep this" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /edit|remove/i })).toBeNull();
     expect(Math.abs(Number(/rotate\((-?[\d.]+)deg\)/.exec(dialog.getAttribute("style") ?? "")?.[1] ?? 0))).toBeLessThanOrEqual(1);
     expect(await violations()).toEqual([]);
   });
 
-  it("closes on Esc and on Put it back, returning focus to the opener", async () => {
+  it("closes on Esc and on Close, returning focus to the opener", async () => {
     const user = userEvent.setup();
     mount([note(1)]);
     const opener = screen.getByRole("button", { name: "Open letter: Letter 1" });
@@ -69,7 +69,7 @@ describe("recipient item modal", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(opener);
     await user.click(opener);
-    await user.click(screen.getByRole("button", { name: "Put it back" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
     expect(document.activeElement).toBe(opener);
   });
 
@@ -84,12 +84,12 @@ describe("recipient item modal", () => {
     }
   });
 
-  it("Keep this on a photo requests a fresh URL, assigns it to this window and announces", async () => {
+  it("Download on a photo requests a fresh URL, assigns it to this window and announces", async () => {
     const user = userEvent.setup();
     vi.mocked(requestKeepUrl).mockResolvedValue({ url: SECRET_URL, expiresAt: "x" });
     mount([photo(1)]);
     await user.click(screen.getByRole("button", { name: "Open photo: pic1.jpg" }));
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith(SECRET_URL));
     expect(requestKeepUrl).toHaveBeenCalledWith(TOKEN, "p1");
     await waitFor(() => expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Download started"));
@@ -97,7 +97,7 @@ describe("recipient item modal", () => {
     for (const spy of logs) expect(JSON.stringify(spy.mock.calls)).not.toContain("X-Amz");
   });
 
-  it("Keep this on a letter saves a .txt Blob with no backend call", async () => {
+  it("Download on a letter saves a .txt Blob with no backend call", async () => {
     const user = userEvent.setup();
     const create = vi.fn(() => "blob:x");
     Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
@@ -108,33 +108,33 @@ describe("recipient item modal", () => {
     mount([note(1)]);
     await user.click(screen.getByRole("button", { name: "Open letter: Letter 1" }));
     expect(screen.getByRole("dialog").textContent).toContain("body text");
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     expect(create).toHaveBeenCalledTimes(1);
     expect(downloadName).toBe("Letter 1.txt");
     expect(requestKeepUrl).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Download started"));
   });
 
-  it("offers Copy link for a link inside the modal and no Keep this", async () => {
+  it("offers Copy link for a link inside the modal and no Download", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
     mount([link(1)]);
     act(() => useRecipientStore.getState().setOpenItem("l1"));
-    expect(screen.queryByRole("button", { name: "Keep this" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Copy link" }));
     expect(writeText).toHaveBeenCalledWith("https://example.com/1");
     await waitFor(() => expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Link copied"));
   });
 
-  it("shows a role=alert on a network failure and keeps Keep this for a retry", async () => {
+  it("shows a role=alert on a network failure and keeps Download for a retry", async () => {
     const user = userEvent.setup();
     vi.mocked(requestKeepUrl).mockRejectedValueOnce(new TypeError("fail")).mockResolvedValueOnce({ url: SECRET_URL, expiresAt: "x" });
     mount([photo(1)]);
     await user.click(screen.getByRole("button", { name: "Open photo: pic1.jpg" }));
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Can't reach Floppygram");
     expect(await violations()).toEqual([]);
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
   });
 
@@ -143,7 +143,7 @@ describe("recipient item modal", () => {
     vi.mocked(requestKeepUrl).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
     mount([photo(1)]);
     await user.click(screen.getByRole("button", { name: "Open photo: pic1.jpg" }));
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     await waitFor(() => expect(useRecipientStore.getState().status).toBe("off"));
     expect(useRecipientStore.getState().openItemFileId).toBeNull();
     await waitFor(() => expect(document.body.textContent).toContain("This floppy was taken back."));

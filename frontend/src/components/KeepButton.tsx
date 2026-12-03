@@ -13,7 +13,7 @@ type PublishedFile = PublishedView["files"][number];
 const BTN =
   "min-h-10 px-4 font-mono text-xs uppercase tracking-widest bg-mustard text-ink shadow-[3px_3px_0_#2b2118]";
 
-export const PREVIEW_REASON = "Keep this is off in preview.";
+export const PREVIEW_REASON = "Download is off in preview.";
 
 function saveBlob(blob: Blob, fileName: string): void {
   const objectUrl = URL.createObjectURL(blob);
@@ -90,9 +90,9 @@ export default function KeepButton({ file }: { file: PublishedFile }) {
 
   const [label, onClick] =
     file.type === "photo"
-      ? ["Keep this", () => void keepPhoto()]
+      ? ["Download", () => void keepPhoto()]
       : file.type === "note"
-        ? ["Keep this", keepLetterText]
+        ? ["Download", keepLetterText]
         : ["Copy link", () => void copy()];
 
   return (

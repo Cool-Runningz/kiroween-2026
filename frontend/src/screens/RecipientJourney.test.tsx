@@ -112,7 +112,7 @@ describe("recipient journey", () => {
     const opener = await tabTo(user, "Open letter: Dear you");
     await user.keyboard("{Enter}");
     const dialog = await screen.findByRole("dialog");
-    await tabTo(user, "Keep this");
+    await tabTo(user, "Download");
     await user.keyboard("{Enter}");
     await waitFor(() => expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Download started"));
     expect(dialog.contains(document.activeElement)).toBe(true);
@@ -156,7 +156,7 @@ describe("recipient journey", () => {
     // Replace only `assign`, so the real hash stays readable.
     const assign = vi.fn();
     Object.defineProperty(window, "location", { configurable: true, value: { ...real, hash: real.hash, assign } });
-    await user.click(screen.getByRole("button", { name: "Keep this" }));
+    await user.click(screen.getByRole("button", { name: "Download" }));
     await waitFor(() => expect(assign).toHaveBeenCalled());
     Object.defineProperty(window, "location", { configurable: true, value: real });
 

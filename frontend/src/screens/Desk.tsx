@@ -476,14 +476,14 @@ export default function Desk({
               size={140}
               color={plastic}
               title={disk.name}
-              subtitle={disk.creatorLabel ? `for ${disk.creatorLabel}` : ""}
+              subtitle={disk.creatorLabel}
               labelStyle={labelStyleFromBackend(disk.labelStyle)}
               edition={editionFromColors(disk.colors)}
             />
           </div>
           <div className="mb-6 flex flex-col items-center gap-2">
             {disk.creatorLabel.trim() && (
-              <p className="font-mono text-xs uppercase tracking-widest text-paper/90">From {disk.creatorLabel.trim()}</p>
+              <p className="font-mono text-xs uppercase tracking-widest text-paper/90">Message: {disk.creatorLabel.trim()}</p>
             )}
           </div>
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic} tone={crtStatus[1] ? "warn" : "ready"}>

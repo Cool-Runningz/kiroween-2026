@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PublishedView } from "../api/shared";
+import CopyLinkButton from "../components/CopyLinkButton";
 import Crt from "../components/Crt";
 import { playEject } from "../lib/soundEngine";
 import DeskSurface, { type DeskFile } from "../components/DeskSurface";
@@ -100,12 +101,14 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
   };
 
   const announce = (text: string) => setAnnouncement((a) => ({ text, n: a.n + 1 }));
-  const copyLink = async (url: string) => {
+  const copyLink = async (url: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(url.trim());
       announce("Link copied");
+      return true;
     } catch {
       announce("Couldn't copy the link");
+      return false;
     }
   };
 
@@ -128,21 +131,25 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
               size={170}
               color={plastic}
               title={disk.name}
-              subtitle={from ? `for ${from}` : ""}
+              subtitle={from}
               labelStyle={labelStyleFromBackend(disk.labelStyle)}
               edition={editionFromColors(disk.colors)}
             />
           </div>
-          {from ? <p className="mt-4 font-hand text-3xl leading-7 text-paper">From {from}.</p> : null}
+          {from ? <p className="mt-4 font-hand text-3xl leading-7 text-paper">Message: {from}</p> : null}
           <button
             type="button"
             onClick={() => {
               playEject();
               onEject();
             }}
-            className="mt-4 min-h-8 px-2 font-mono text-xs uppercase tracking-widest text-paper underline underline-offset-4"
+            className="mt-4 flex min-h-11 items-center gap-2 border-2 border-[#7a6c4f] bg-[#d3c7a6] px-4 text-ink shadow-[3px_3px_0_#7a6c4f] motion-safe:transition-[box-shadow,transform] motion-safe:hover:translate-x-[1px] motion-safe:hover:translate-y-[1px] hover:bg-[#c9bc98] hover:shadow-[2px_2px_0_#7a6c4f]"
           >
-            Eject
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M8 2 L14.5 9 H1.5 Z" />
+              <rect x="1.5" y="11" width="13" height="3" />
+            </svg>
+            <span className="font-mono text-xs uppercase tracking-widest">Eject</span>
           </button>
         </aside>
 
@@ -165,36 +172,29 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
               onPreviewError={onPreviewError}
               linkExtra={(f) =>
                 isNavigableUrl(f.url) ? (
-                  <button
-                    type="button"
-                    onClick={inPreview ? undefined : () => void copyLink(f.url ?? "")}
+                  <CopyLinkButton
+                    name={`Copy link: ${f.label ?? ""}`}
+                    onCopy={() => copyLink(f.url ?? "")}
                     disabled={inPreview}
-                    aria-describedby={inPreview ? "preview-keep-off" : undefined}
-                    className="mt-2 min-h-8 px-2 font-mono text-xs uppercase tracking-widest text-paper underline underline-offset-4"
-                  >
-                    {`Copy link: ${f.label ?? ""}`}
-                  </button>
+                    describedBy={inPreview ? "preview-keep-off" : undefined}
+                  />
                 ) : null
               }
             />
           )}
           {inPreview && ordered.some((f) => isNavigableUrl(f.url)) ? (
             <p id="preview-keep-off" className="mt-4 font-mono text-xs uppercase tracking-widest text-paper/90">
-              Keep this is off in preview.
+              Copy link is off in preview.
             </p>
           ) : null}
-          {count > 0 ? (
-            <p className="mt-8 font-mono text-xs uppercase tracking-widest text-paper/90">
-              Tab to move between items · Enter to open · Esc to put it back
-            </p>
-          ) : null}
+          
         </section>
       </div>
       {openFile ? (
         <ItemModal
           file={{ ...openFile, downloadUrl: openFile.previewUrl }}
           onClose={() => useRecipientStore.getState().setOpenItem(null)}
-          closeLabel="Put it back"
+          closeLabel="Close"
           footer={<KeepButton file={openFile} />}
         />
       ) : null}

@@ -1,0 +1,742 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Run the Baseline_Check and record the counts": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796137729048
+      },
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796137759204
+      }
+    ],
+    "1.2 Pattern-scan the frontend build output": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796137765171
+      },
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796137802003
+      }
+    ],
+    "1.3 Confirmation gate: carried gaps (Open Decision 5, proposed)": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138092134
+      },
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138098421
+      }
+    ],
+    "1.4 Journal the baseline": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138101630
+      },
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138137270
+      }
+    ],
+    "1.5 Add the Phase 6 bullet to the README \"How we used Kiro\" section": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138101701
+      },
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138137863
+      }
+    ],
+    "1. Step 1: Baseline check and carried gaps": [
+      {
+        "executionId": "5126f0da-f20b-4d9b-a36c-151dea231fe6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138137926
+      }
+    ],
+    "2. Checkpoint - Step 1": [
+      {
+        "executionId": "06efa240-3a6f-4ee7-a0bb-cef4a09434a2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138210311
+      },
+      {
+        "executionId": "06efa240-3a6f-4ee7-a0bb-cef4a09434a2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138250362
+      }
+    ],
+    "3.1 Record the answered gate: VoiceOver timing (Q11) - ANSWERED, no question to ask": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138289000
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138330733
+      }
+    ],
+    "3.2 List what already has automated results": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138289150
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138331412
+      }
+    ],
+    "3.3 Contrast pass in a real browser": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796138337456
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139098270
+      }
+    ],
+    "3.4 True 200% zoom check": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139098408
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139519627
+      }
+    ],
+    "3.5 Focus ring on paper panels": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139520154
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139825063
+      }
+    ],
+    "3.6 Fix what the passes found": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796139833566
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140091474
+      }
+    ],
+    "3.7 Update the checklist status line": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140095521
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140152942
+      }
+    ],
+    "3.8 Record that the VoiceOver pass was not run (replaces the VoiceOver run task)": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140155754
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140176300
+      }
+    ],
+    "3.9 Carry the VoiceOver statement into the README and claim review (replaces the VoiceOver fix task)": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140184183
+      },
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140186392
+      }
+    ],
+    "3. Step 2: Accessibility review": [
+      {
+        "executionId": "3533a6a9-8a87-4798-a956-32de266bbed8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140186449
+      }
+    ],
+    "4. Checkpoint - Step 2": [
+      {
+        "executionId": "d68e6167-b562-4aa6-b6d4-721352613930",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140285864
+      },
+      {
+        "executionId": "d68e6167-b562-4aa6-b6d4-721352613930",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140337348
+      }
+    ],
+    "5.1 Motion inventory and reduced-motion check in a real browser": [
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140376923
+      },
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140580324
+      }
+    ],
+    "5.2 Sound inventory, audio gating and mute persistence": [
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140581139
+      },
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140740969
+      }
+    ],
+    "5.3 Confirmation gate: favicon artwork (Q10)": [
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140763841
+      },
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140766302
+      }
+    ],
+    "5.4 Add the favicon": [
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140768695
+      },
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140826166
+      }
+    ],
+    "5.5 User listens to the sounds": [
+      {
+        "executionId": "1b484ff1-c574-4710-9e81-a4f9ab3990f3",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796140826273
+      },
+      {
+        "executionId": "190fa94f-ff53-447d-93e4-eb055a26a853",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796141801027
+      },
+      {
+        "executionId": "919ed4fe-cebd-47d3-90cd-c218cbfc79fd",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142547822
+      }
+    ],
+    "5.6 Confirmation gate: user-provided sound files (AWAITING USER FILES, not assumed)": [
+      {
+        "executionId": "190fa94f-ff53-447d-93e4-eb055a26a853",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796141801150
+      },
+      {
+        "executionId": "919ed4fe-cebd-47d3-90cd-c218cbfc79fd",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142547953
+      },
+      {
+        "executionId": "4dffb9c1-e45d-455a-b0fb-b918342d5bd5",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142627153
+      },
+      {
+        "executionId": "4dffb9c1-e45d-455a-b0fb-b918342d5bd5",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142702026
+      },
+      {
+        "executionId": "c5693b8e-8de1-4f45-a0c6-e92df8ee5644",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142756839
+      },
+      {
+        "executionId": "c5693b8e-8de1-4f45-a0c6-e92df8ee5644",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142819708
+      }
+    ],
+    "5. Step 3: Motion, sound and favicon": [
+      {
+        "executionId": "919ed4fe-cebd-47d3-90cd-c218cbfc79fd",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142548017
+      }
+    ],
+    "6. Checkpoint - Step 3": [
+      {
+        "executionId": "59aec8a1-d4de-4d75-89b3-ab17231063f2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142857724
+      },
+      {
+        "executionId": "59aec8a1-d4de-4d75-89b3-ab17231063f2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796142936808
+      }
+    ],
+    "7.1 Token and log review in the code (S-1, S-2, S-3)": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143136613
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143220108
+      }
+    ],
+    "7.2 Lifetimes, IAM and input-validation review (S-4, S-8, S-9)": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143136941
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143220197
+      }
+    ],
+    "7.3 Repository pattern checks (Property 1)": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143137688
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143220268
+      }
+    ],
+    "7.4 Fix real findings (tell first)": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143326232
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143388451
+      }
+    ],
+    "7.5 Write the local demo runbook": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143326357
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143388953
+      }
+    ],
+    "7.6 First full rehearsal on the local stack": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143393418
+      },
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143778999
+      }
+    ],
+    "7. Step 4: Security review (repository) and first local rehearsal": [
+      {
+        "executionId": "f47b342b-0c1c-4691-9a83-59a9c81b1a13",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796143779121
+      }
+    ],
+    "8. Checkpoint - Step 4": [
+      {
+        "executionId": "eceb26a4-e96e-43da-9287-fcd384002034",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796144298087
+      },
+      {
+        "executionId": "eceb26a4-e96e-43da-9287-fcd384002034",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796144348691
+      },
+      {
+        "executionId": "33c49b57-3ed4-4fea-b8b8-9a5d64b12809",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796144520631
+      },
+      {
+        "executionId": "33c49b57-3ed4-4fea-b8b8-9a5d64b12809",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796144930719
+      },
+      {
+        "executionId": "ecbd85b0-7767-4330-aa4f-adcb8aa5dfc4",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796145225726
+      },
+      {
+        "executionId": "ecbd85b0-7767-4330-aa4f-adcb8aa5dfc4",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796145361060
+      }
+    ],
+    "9.1 Confirmation gate: cutoff dates D1, D2, D3 (Q2) and Decision 1C": [
+      {
+        "executionId": "6073472c-aa5a-4be2-afe3-b227450c070f",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796145578489
+      },
+      {
+        "executionId": "6073472c-aa5a-4be2-afe3-b227450c070f",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796145620809
+      }
+    ],
+    "9.3 Confirmation gate: install the AWS CLI (Q8)": [
+      {
+        "executionId": "e018c42b-f2e3-424d-acfa-942867073bc9",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796147119554
+      },
+      {
+        "executionId": "7a869a22-8e85-406c-8623-01bcdef832e2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796147790957
+      }
+    ],
+    "9.2 Confirmation gate: AWS account, region and sign-in (Q5) and Decision 2A": [
+      {
+        "executionId": "7a869a22-8e85-406c-8623-01bcdef832e2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796147791129
+      },
+      {
+        "executionId": "7a869a22-8e85-406c-8623-01bcdef832e2",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796147937207
+      }
+    ],
+    "9.4 Confirmation gate: Amplify Hosting app name, GitHub repository and Amplify role (Q6, Hosting update 2026-12-01)": [
+      {
+        "executionId": "75bfeb86-f53c-4ea8-85e5-a071bf034299",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149304379
+      },
+      {
+        "executionId": "75bfeb86-f53c-4ea8-85e5-a071bf034299",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149307365
+      }
+    ],
+    "9.5 Confirmation gate: helper scripts (Q9)": [
+      {
+        "executionId": "75bfeb86-f53c-4ea8-85e5-a071bf034299",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149304513
+      },
+      {
+        "executionId": "75bfeb86-f53c-4ea8-85e5-a071bf034299",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149308162
+      }
+    ],
+    "9.6 Confirmation gate: AWS Budgets cost limit and alert email (Q15, Hosting update 2026-12-01)": [
+      {
+        "executionId": "75bfeb86-f53c-4ea8-85e5-a071bf034299",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149316426
+      },
+      {
+        "executionId": "6fbf69d1-7d9f-4339-b0f6-b438bd319bc6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149795357
+      }
+    ],
+    "9.7 Write the teardown instructions in the README": [
+      {
+        "executionId": "6fbf69d1-7d9f-4339-b0f6-b438bd319bc6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149803220
+      },
+      {
+        "executionId": "6fbf69d1-7d9f-4339-b0f6-b438bd319bc6",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796149874564
+      }
+    ],
+    "9.8 Confirmation gate: approve the teardown instructions": [
+      {
+        "executionId": "be7f0b72-2e08-420d-8f11-217b174fb765",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796150186301
+      },
+      {
+        "executionId": "9d734665-4740-4521-82a6-a1c79b4292c8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796150298851
+      }
+    ],
+    "9.19 Git history scan, `.gitignore` check and public GitHub push gate (Hosting update 2026-12-01)": [
+      {
+        "executionId": "9d734665-4740-4521-82a6-a1c79b4292c8",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796150315756
+      },
+      {
+        "executionId": "984b678c-6346-4018-afdb-cdd96dc3a6e7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796151565768
+      },
+      {
+        "executionId": "b1f68f36-d47d-4a0b-b075-fe94a8c65546",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154902299
+      }
+    ],
+    "9.9 Confirmation gate: Stage A approval (Q13, first half)": [
+      {
+        "executionId": "9133f014-02c1-47d0-8600-d16a6b928870",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796150530009
+      }
+    ],
+    "9.10 Run Stage A (A1 to A7) with a dummy value only": [
+      {
+        "executionId": "984b678c-6346-4018-afdb-cdd96dc3a6e7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796151565891
+      },
+      {
+        "executionId": "984b678c-6346-4018-afdb-cdd96dc3a6e7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796151601757
+      }
+    ],
+    "9.11 Confirmation gate: Stage B approval and preconditions G1 to G6 (Q13, second half)": [
+      {
+        "executionId": "b9762fbc-2860-429e-bce1-0c94a32e065d",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796151957610
+      },
+      {
+        "executionId": "6c1ed5d0-b855-435b-beb2-162eddeac427",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796153537004
+      }
+    ],
+    "9.12 Run Stage B (only if 9.11 verified G1 to G6)": [
+      {
+        "executionId": "6c1ed5d0-b855-435b-beb2-162eddeac427",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796153540147
+      },
+      {
+        "executionId": "07568359-c8cd-4891-bc8f-5002809b49de",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154827421
+      }
+    ],
+    "9.13 Record the verdict and the Q14 decision if no technique verified": [
+      {
+        "executionId": "07568359-c8cd-4891-bc8f-5002809b49de",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154828333
+      },
+      {
+        "executionId": "07568359-c8cd-4891-bc8f-5002809b49de",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154831493
+      }
+    ],
+    "9.14 Confirmation gate: approve the ShareTokenSecret technique (Q1)": [
+      {
+        "executionId": "b1f68f36-d47d-4a0b-b075-fe94a8c65546",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154891347
+      },
+      {
+        "executionId": "b1f68f36-d47d-4a0b-b075-fe94a8c65546",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154897490
+      }
+    ],
+    "9.16 Add `frontend/amplify.jsonc` (Hosting update 2026-12-01; replaces `frontend/vercel.json`)": [
+      {
+        "executionId": "b1f68f36-d47d-4a0b-b075-fe94a8c65546",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796154903014
+      },
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155118294
+      }
+    ],
+    "9.18 Confirmation gate: unused S3 key prompt (Q12)": [
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155118543
+      }
+    ],
+    "9.15 Confirmation gate: S3 CORS template edit (Q7), then make it": [
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155119437
+      },
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155161897
+      }
+    ],
+    "9.17 `sam build` and the runtime check": [
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155162513
+      }
+    ],
+    "9.20 Create the Amplify app and run the preview build check (Hosting update 2026-12-01)": [
+      {
+        "executionId": "7e5fc9d7-7818-4889-8f35-5cbf1eb5cffe",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796155168993
+      },
+      {
+        "executionId": "38dbad30-bb33-4856-bdb9-c1a956bcd3ab",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246442052
+      }
+    ],
+    "11.1 Precondition check 0": [
+      {
+        "executionId": "38dbad30-bb33-4856-bdb9-c1a956bcd3ab",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246442178
+      },
+      {
+        "executionId": "38dbad30-bb33-4856-bdb9-c1a956bcd3ab",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246445497
+      }
+    ],
+    "11.2 Give the user the deploy commands and explain each": [
+      {
+        "executionId": "38dbad30-bb33-4856-bdb9-c1a956bcd3ab",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246446431
+      },
+      {
+        "executionId": "38dbad30-bb33-4856-bdb9-c1a956bcd3ab",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246565165
+      }
+    ],
+    "11.3 Post-deploy secret checks that never print the value": [
+      {
+        "executionId": "22af91e3-317e-4c62-ae04-530da2eb1bb1",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246681979
+      }
+    ],
+    "11.4 Read the stack outputs": [
+      {
+        "executionId": "22af91e3-317e-4c62-ae04-530da2eb1bb1",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246682114
+      }
+    ],
+    "11.5 Frontend production environment and Amplify production deploy (Hosting update 2026-12-01)": [
+      {
+        "executionId": "22af91e3-317e-4c62-ae04-530da2eb1bb1",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796246685137
+      },
+      {
+        "executionId": "9be157fe-4825-4588-8dc7-ec75ebca09d7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796247155353
+      }
+    ],
+    "11.8 Journal the deployment": [
+      {
+        "executionId": "9be157fe-4825-4588-8dc7-ec75ebca09d7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796247155483
+      },
+      {
+        "executionId": "9be157fe-4825-4588-8dc7-ec75ebca09d7",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796247281682
+      }
+    ],
+    "13.12 Handle failures": [
+      {
+        "executionId": "a8dabecd-3d77-4914-8b27-aa06fbeabd85",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796248205389
+      },
+      {
+        "executionId": "a8dabecd-3d77-4914-8b27-aa06fbeabd85",
+        "chatSessionId": "sess_fd90ea5b-0dea-46ab-b92b-5ab334d1bbef",
+        "timestamp": 1796248304452
+      }
+    ]
+  }
+}

@@ -286,7 +286,7 @@ describe("Desk Kiro Edition", () => {
   it("shows From <creator> with no chip, no CRT edition line and no spare sticker", async () => {
     setup(1);
     await ready();
-    expect(screen.getByText("From Maya")).toBeTruthy();
+    expect(screen.getByText("Message: Maya")).toBeTruthy();
     expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
     expect(screen.queryByText("KIRO EDITION", { selector: "p" })).toBeNull();
   });

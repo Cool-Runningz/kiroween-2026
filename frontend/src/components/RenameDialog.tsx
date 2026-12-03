@@ -100,7 +100,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
         <div className="mt-7">
           <div className="flex items-baseline justify-between">
             <label htmlFor={fieldId} className="font-mono text-xs uppercase tracking-widest">
-              Floppy name
+              Title
             </label>
             <span
               aria-hidden
@@ -134,7 +134,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
         <div className="mt-6">
           <div className="flex items-baseline justify-between">
             <label htmlFor={fromId} className="font-mono text-xs uppercase tracking-widest">
-              From
+              Message
             </label>
             <span
               aria-hidden

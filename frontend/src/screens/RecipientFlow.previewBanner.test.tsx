@@ -89,9 +89,9 @@ describe("Keep in preview", () => {
     render(<Router />);
     await openToDesk(user);
     await user.click(await screen.findByRole("button", { name: "Open photo: pic.jpg" }));
-    const keep = screen.getByRole("button", { name: "Keep this" }) as HTMLButtonElement;
+    const keep = screen.getByRole("button", { name: "Download" }) as HTMLButtonElement;
     expect(keep.disabled).toBe(true);
-    expect(screen.getByText("Keep this is off in preview.")).toBeTruthy();
+    expect(screen.getByText("Download is off in preview.")).toBeTruthy();
     expect(keep.getAttribute("aria-describedby")).toBeTruthy();
     await user.click(keep);
     expect(requestKeepUrl).not.toHaveBeenCalled();
