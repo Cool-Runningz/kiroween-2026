@@ -4,14 +4,11 @@ import { useStore } from "../store";
 
 /**
  * Leaves preview for the creator's Desk of this disk. Navigation is forced (the server already holds
- * every change), the Desk stage is then set to `desk`, and a one-shot flag asks the Desk to focus the
- * Preview button that started the preview. Nothing here touches the Management_Token or a URL secret.
+ * every change), and a one-shot flag asks the Desk to focus the Preview button that started the preview. Nothing here touches the Management_Token or a URL secret.
  */
 export function backToEditing(diskId: string): void {
-  // `navigate` resets a disk's stage to the sleeve on a fresh visit, so set the stage after it.
   navigate(routePaths.disk(diskId), { force: true });
   const ui = useStore.getState();
-  ui.setDeskStage(diskId, "desk");
   ui.setFocusPreviewButton(true);
 }
 

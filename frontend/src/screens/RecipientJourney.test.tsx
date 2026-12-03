@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Router from "../router/Router";
+import { openToDesk, viewItems } from "./openToDesk";
 import { resetNavigationState } from "../router/navigation";
 import { useRecipientStore } from "../store/recipientStore";
 import { useStore } from "../store";
@@ -103,10 +104,10 @@ describe("recipient journey", () => {
     await user.keyboard("{Enter}");
     const reading = await screen.findByRole("heading", { level: 1, name: /reading it/ });
     await waitFor(() => expect(document.activeElement).toBe(reading));
-    await waitFor(() => expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false));
-    await tabTo(user, "Open the disk");
+    await waitFor(() => expect((screen.getByRole("button", { name: "View items" }) as HTMLButtonElement).disabled).toBe(false), { timeout: 6000 });
+    await tabTo(user, "View items");
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" }, { timeout: 8000 })).toBeTruthy();
 
     const opener = await tabTo(user, "Open letter: Dear you");
     await user.keyboard("{Enter}");
@@ -150,7 +151,7 @@ describe("recipient journey", () => {
     );
     const real = window.location;
     mount();
-    await user.click(await screen.findByRole("button", { name: "Skip the intro" }));
+    await openToDesk(user);
     await user.click(await screen.findByRole("button", { name: "Open photo: pic.jpg" }));
     // Replace only `assign`, so the real hash stays readable.
     const assign = vi.fn();
@@ -159,7 +160,7 @@ describe("recipient journey", () => {
     await waitFor(() => expect(assign).toHaveBeenCalled());
     Object.defineProperty(window, "location", { configurable: true, value: real });
 
-    // Arrival, the re-check on Skip the intro, then the Keep download.
+    // Arrival, the re-check on Open it, then the Keep download.
     expect(fetchSpy).toHaveBeenCalledTimes(3);
     for (const call of fetchSpy.mock.calls) expect(new URL(call[0] as string).origin).toBe(API);
     expect(fetchSpy.mock.calls[2][0]).toBe(`${API}/shared/files/p1/download`);
@@ -195,7 +196,7 @@ describe("recipient journey", () => {
     useStore.setState({ managementToken: MGMT });
     const user = userEvent.setup();
     mount();
-    await user.click(await screen.findByRole("button", { name: "Skip the intro" }));
+    await openToDesk(user);
     await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
 
     expect(localStorage.length).toBe(1);
@@ -222,10 +223,9 @@ describe("recipient journey", () => {
     await screen.findByRole("button", { name: "Open it" });
     expect(container.querySelector(".rise, .blink")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Open it" }));
-    await screen.findByRole("button", { name: "Open the disk" });
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
     expect(container.querySelector(".rise, .blink")).toBeNull();
-    expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Open the disk" }));
+    await viewItems(user);
     await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
     await user.click(screen.getByRole("button", { name: "Open letter: Dear you" }));
     expect(screen.getByRole("dialog").outerHTML).not.toMatch(/animate-|fade|\bblink\b|\brise\b/);

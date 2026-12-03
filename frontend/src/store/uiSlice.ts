@@ -4,9 +4,6 @@ import { readStoredMuted, setMuted as persistMuted } from "../lib/soundEngine";
 
 export type ActiveDialog = "rename" | "delete" | "leave" | null;
 export type EditorStep = "look" | "fill";
-/** Where the creator is inside `/disks/:diskId`. Not part of the URL. */
-export type DeskStage = "arrival" | "reading" | "desk";
-
 /** UI-only state. Nothing here is persisted except `muted`, which mirrors the sound engine's stored preference. */
 export interface UiSlice {
   openItemFileId: string | null;
@@ -19,12 +16,9 @@ export interface UiSlice {
   muted: boolean;
   /** The "Play sounds" choice from the sleeve screen. */
   playSounds: boolean;
-  /** Sleeve, reading or desk per disk, for this session. Absent means "not decided yet". */
-  deskStageByDisk: Record<string, DeskStage>;
   /** One-shot: the Desk focuses its Preview button after returning from preview, then clears this. */
   focusPreviewButton: boolean;
   setFocusPreviewButton(value: boolean): void;
-  setDeskStage(diskId: string, stage: DeskStage): void;
   setOpenItem(fileId: string | null): void;
   setActiveDialog(dialog: ActiveDialog): void;
   setEditorStep(step: EditorStep): void;
@@ -46,11 +40,8 @@ export const createUiSlice: StateCreator<UiSlice, [], [], UiSlice> = (set) => ({
   staleDisk: {},
   muted: readStoredMuted(),
   playSounds: false,
-  deskStageByDisk: {},
   focusPreviewButton: false,
   setFocusPreviewButton: (focusPreviewButton) => set({ focusPreviewButton }),
-  setDeskStage: (diskId, stage) =>
-    set((s) => ({ deskStageByDisk: { ...s.deskStageByDisk, [diskId]: stage } })),
   setOpenItem: (openItemFileId) => set({ openItemFileId }),
   setActiveDialog: (activeDialog) => set({ activeDialog }),
   setEditorStep: (editorStep) => set({ editorStep }),

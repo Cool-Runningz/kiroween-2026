@@ -62,7 +62,7 @@ Frame ids:
 - Visible focus ring on every control (3px mustard, from `tokens.css`).
 - Automated axe check passes with no serious or critical issues.
 - Contrast meets WCAG 2.2 AA for every text and surface pairing. Specifically verify: small mono labels at reduced opacity (`ink/60`, `ink/70`, `paper/80`), mustard text on felt, and dim phosphor text on the CRT.
-- `prefers-reduced-motion`: all animation becomes an instant change. The sleeve screen has "Skip the intro".
+- `prefers-reduced-motion`: all animation becomes an instant change. The sleeve screen has no "Skip the intro" by design.
 - Screen reader: Polaroids, letters and tags have meaningful names. Save status, capacity and errors are announced.
 - Looks right with 0, 1, a few, and the maximum number of items.
 

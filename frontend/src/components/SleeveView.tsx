@@ -11,7 +11,6 @@ import {
 import type { PublicDisk } from "../api/disks";
 
 /** Which control was used. */
-export type SleeveViewChoice = "open" | "skip";
 
 export interface SleeveViewProps {
   disk: Pick<PublicDisk, "name" | "creatorLabel" | "colors" | "labelStyle">;
@@ -24,7 +23,8 @@ export interface SleeveViewProps {
   privacyLine: string;
   playSounds: boolean;
   onPlaySoundsChange: (playSounds: boolean) => void;
-  onChoose: (choice: SleeveViewChoice) => void;
+  /** "Open it", Enter, or a click on the sleeve. There is no way to skip the intro. */
+  onOpen: () => void;
 }
 
 function describeDisk(disk: SleeveViewProps["disk"]): string {
@@ -49,7 +49,7 @@ export default function SleeveView({
   privacyLine,
   playSounds,
   onPlaySoundsChange,
-  onChoose,
+  onOpen,
 }: SleeveViewProps) {
   const descId = useId();
   const from = disk.creatorLabel.trim();
@@ -60,11 +60,11 @@ export default function SleeveView({
       if (event.key !== "Enter" || event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (target && target !== document.body && target.tagName !== "MAIN") return;
-      onChoose("open");
+      onOpen();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onChoose]);
+  }, [onOpen]);
 
   return (
     // A new key remounts the screen so focus moves to the real heading once the disk has loaded.
@@ -84,7 +84,7 @@ export default function SleeveView({
 
       {/* Decorative: clicking the sleeve opens the disk, but it is not a second control for keyboard or screen-reader users. */}
       <div
-        onClick={() => onChoose("open")}
+        onClick={onOpen}
         className="mt-32 w-full max-w-[460px] cursor-pointer motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-3"
       >
         <Sleeve
@@ -101,7 +101,7 @@ export default function SleeveView({
       <button
         type="button"
         aria-describedby={descId}
-        onClick={() => onChoose("open")}
+        onClick={onOpen}
         className="mt-12 bg-mustard px-9 py-4 font-display text-2xl font-extrabold text-ink shadow-[5px_5px_0_#2b2118] motion-safe:transition motion-safe:hover:translate-x-[2px] motion-safe:hover:translate-y-[2px] hover:shadow-[3px_3px_0_#2b2118]"
       >
         Open it
@@ -117,9 +117,6 @@ export default function SleeveView({
           />
           Play sounds
         </label>
-        <button type="button" onClick={() => onChoose("skip")} className="min-h-6 px-1 underline underline-offset-4">
-          Skip the intro
-        </button>
         <span>{privacyLine}</span>
       </div>
     </Screen>

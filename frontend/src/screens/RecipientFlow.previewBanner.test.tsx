@@ -6,6 +6,7 @@ import axe from "axe-core";
 import { ApiError } from "../api/client";
 import type { PublishedView } from "../api/shared";
 import Router from "../router/Router";
+import { openToDesk } from "./openToDesk";
 import { resetNavigationState } from "../router/navigation";
 import { useRecipientStore } from "../store/recipientStore";
 import { useStore } from "../store";
@@ -31,7 +32,7 @@ beforeEach(() => {
   resetNavigationState();
   localStorage.clear();
   useRecipientStore.getState().reset();
-  useStore.setState({ managementToken: MGMT, muted: true, playSounds: false, dirtyByDisk: {}, focusPreviewButton: false, deskStageByDisk: { d1: "arrival" } });
+  useStore.setState({ managementToken: MGMT, muted: true, playSounds: false, dirtyByDisk: {}, focusPreviewButton: false });
   vi.mocked(getPreview).mockResolvedValue(view);
 });
 afterEach(() => {
@@ -68,7 +69,6 @@ describe("preview banner", () => {
     await user.keyboard("{Enter}");
     expect(window.location.pathname).toBe("/disks/d1");
     expect(window.location.href).not.toContain(MGMT);
-    expect(useStore.getState().deskStageByDisk.d1).toBe("desk");
     expect(useStore.getState().focusPreviewButton).toBe(true);
   });
 
@@ -87,7 +87,7 @@ describe("Keep in preview", () => {
   it("is disabled with a visible reason and starts no download", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await user.click(await screen.findByRole("button", { name: /skip the intro/i }));
+    await openToDesk(user);
     await user.click(await screen.findByRole("button", { name: "Open photo: pic.jpg" }));
     const keep = screen.getByRole("button", { name: "Keep this" }) as HTMLButtonElement;
     expect(keep.disabled).toBe(true);

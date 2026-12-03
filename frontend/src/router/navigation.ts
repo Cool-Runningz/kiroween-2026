@@ -1,6 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { useStore } from "../store";
-import { matchRoute } from "./routes";
 
 /** Set once the user has navigated, so the first page load does not steal focus. */
 let hasNavigated = false;
@@ -59,17 +57,6 @@ export function navigate(to: string, options: { replace?: boolean; force?: boole
     return;
   }
   hasNavigated = true;
-  // Req 3.1: a fresh navigation into a disk starts at the sleeve. Back/Forward (popstate)
-  // and reloads do not pass through here, so Back/Forward keep the step. Files and unsaved
-  // state are not touched.
-  const route = matchRoute(to.split("?")[0]);
-  if (route.name === "disk" && route.params.diskId) {
-    const diskId = route.params.diskId;
-    useStore.setState((s) => {
-      const { [diskId]: _drop, ...rest } = s.deskStageByDisk;
-      return { deskStageByDisk: rest };
-    });
-  }
   if (options.replace) window.history.replaceState(null, "", to);
   else window.history.pushState(null, "", to);
   lastHref = window.location.href;

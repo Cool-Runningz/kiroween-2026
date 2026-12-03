@@ -89,7 +89,7 @@ describe("startSound (sleeve gesture)", () => {
     engine.playOpen();
     expect(contexts).toBe(0);
     expect(oscs.length).toBe(0);
-    startSound({ choice: "open", playSounds: true });
+    startSound({ playSounds: true });
     expect(contexts).toBe(1);
     expect(oscs.length).toBe(0); // the clip loads asynchronously; the synth clunk is playOpenSynth
     engine.playOpenSynth();
@@ -97,18 +97,11 @@ describe("startSound (sleeve gesture)", () => {
   });
 
   it("stays muted and persists the choice when Play sounds is cleared", () => {
-    startSound({ choice: "open", playSounds: false });
+    startSound({ playSounds: false });
     expect(engine.isMuted()).toBe(true);
     expect(useStore.getState().muted).toBe(true);
     expect(window.localStorage.getItem(engine.MUTE_STORAGE_KEY)).toBe("true");
     expect(oscs.length).toBe(0);
   });
 
-  it("skip starts the engine without the open cue", () => {
-    startSound({ choice: "skip", playSounds: true });
-    expect(contexts).toBe(1);
-    expect(oscs.length).toBe(0);
-    engine.playSaveSuccess();
-    expect(oscs.length).toBeGreaterThan(0);
-  });
 });

@@ -10,7 +10,8 @@ API endpoints for files, uploads and public share access are not built yet (Phas
 Recipient:  /d/<sharingToken>  ->  Sleeve arrival  ->  Reading the disk  ->  Desk  <->  Guided tour
                                       \-> Link unavailable (off or missing)
 Creator:    Landing  ->  Editor (Look -> Fill -> Send)  ->  My disks
-            Editor "Preview as recipient" -> Sleeve arrival (preview mode)
+            My disks "Edit" -> Creator desk (straight in: no sleeve, no reading screen)
+            Creator desk "Preview" -> Sleeve arrival (preview mode) -> Reading the disk -> Desk -> Back to editing
 ```
 
 Route names above are suggestions. The sharing token is only ever in the recipient URL. The management token is never in a URL.
@@ -18,13 +19,13 @@ Route names above are suggestions. The sharing token is only ever in the recipie
 ## Recipient
 
 ### Sleeve arrival
-Desk surface, headline "<creator> sent you something.", the disk rising from a kraft sleeve, a primary button "Open it", a "Play sounds" checkbox, a "Skip the intro" link, and a privacy line.
+Desk surface, headline "<creator> sent you something.", the disk rising from a kraft sleeve, a primary button "Open it", a "Play sounds" checkbox, and a privacy line. There is no way to skip the intro.
 - Data: `creatorLabel`, `name`, `colors[0]`, `labelStyle`.
-- Behavior: "Open it" or Enter or clicking the sleeve goes to Reading. This click is the user gesture that allows sound to start. "Skip the intro" goes straight to the desk (reading the disk is skipped, but the sound choice is still respected).
+- Behavior: "Open it" or Enter or clicking the sleeve goes to Reading. This click is the user gesture that allows sound to start.
 - Reduced motion: no rise animation.
 
 ### Reading the disk
-A large CRT reads the disk with a boot-style log and progress bar, then shows "DISK READY." and enables "Open the disk".
+A large CRT reads the disk with a boot-style log and progress bar. The drive starts empty and shows the disk once the insert sound lands (about 1.5 s in). Only then does the screen say "DISK READY." and enable the "View items" button, which opens the desk. Nothing moves on by itself. Errors (no disk, read error) never show "View items"; they show "Back to My Disks" or "Try again".
 - States: `phase` = reading | ready.
 - Data: counts of photos, letters and links in the published view. The log text is generated, not stored.
 - This screen is a short moment of delight. Auto-advance is not required; the button is the way forward. Under reduced motion, show the ready state immediately.

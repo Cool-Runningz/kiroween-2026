@@ -8,6 +8,7 @@ import userEvent from "@testing-library/user-event";
 import type { PublicDisk } from "../api/disks";
 import type { PublishedView } from "../api/shared";
 import Router from "../router/Router";
+import { openToDesk } from "./openToDesk";
 import { resetNavigationState } from "../router/navigation";
 import { clearUnauthorized } from "../router/unauthorized";
 import { useRecipientStore } from "../store/recipientStore";
@@ -92,7 +93,6 @@ beforeEach(() => {
     dirtyByDisk: {},
     uploads: {},
     focusPreviewButton: false,
-    deskStageByDisk: { d1: "desk" },
   });
   useStore.getState().clearFiles("d1");
   vi.mocked(getDisk).mockResolvedValue(disk);
@@ -116,7 +116,7 @@ describe("preview parity with the recipient flow (12.11)", () => {
     window.history.replaceState(null, "", `/d#s=${TOKEN}`);
     const real = render(<Router />);
     const realHeadline = (await screen.findByRole("heading", { level: 1 })).textContent;
-    await user.click(await screen.findByRole("button", { name: /skip the intro/i }));
+    await openToDesk(user);
     await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
     const realNames = deskNames();
     real.unmount();
@@ -126,7 +126,7 @@ describe("preview parity with the recipient flow (12.11)", () => {
     resetNavigationState();
     render(<Router />);
     const previewHeadline = (await screen.findByRole("heading", { level: 1 })).textContent;
-    await user.click(await screen.findByRole("button", { name: /skip the intro/i }));
+    await openToDesk(user);
     await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
     const previewNames = deskNames();
 
@@ -136,7 +136,7 @@ describe("preview parity with the recipient flow (12.11)", () => {
     expect(getPreview).toHaveBeenCalledTimes(1);
     // Real flow: arrival plus the access re-check on leaving the sleeve (B-1). Preview does not re-check.
     expect(getPublishedView).toHaveBeenCalledTimes(2);
-  });
+  }, 30_000); // two full journeys, each with the reading screen's hold
 });
 
 describe("creator round trip by keyboard", () => {
@@ -162,10 +162,10 @@ describe("creator round trip by keyboard", () => {
     await user.keyboard("{Enter}");
     const reading = await screen.findByRole("heading", { level: 1, name: /reading it/ });
     await waitFor(() => expect(document.activeElement).toBe(reading));
-    await waitFor(() => expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false));
-    await tabTo(user, "Open the disk");
+    await waitFor(() => expect((screen.getByRole("button", { name: "View items" }) as HTMLButtonElement).disabled).toBe(false), { timeout: 6000 });
+    await tabTo(user, "View items");
     await user.keyboard("{Enter}");
-    await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
+    await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" }, { timeout: 8000 });
     expect(document.body.textContent).not.toMatch(/share link|#s=/i);
     expectNoSecrets();
 

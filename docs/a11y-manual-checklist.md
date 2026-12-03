@@ -46,7 +46,7 @@ Tab through each surface. Expected: a visible focus indicator on every focusable
 - [ ] Landing
 - [ ] My Disks (cards, search, sort, menus)
 - [ ] Creator steps, including the Look step color and label options
-- [ ] Sleeve ("Open it", "Skip the intro")
+- [ ] Sleeve ("Open it", "Play sounds")
 - [ ] Desk objects (disk, Polaroids, letters, tags, mute control)
 - [ ] Every dialog
 
@@ -74,7 +74,6 @@ Set browser zoom to 200% at a desktop width (and repeat at 320 px if you can).
 Turn on "Reduce motion" in macOS System Settings, Accessibility, Display, then reload.
 
 - [ ] Sleeve rise, disk slide and cursor blink do not animate (or use a non-moving version)
-- [ ] "Skip the intro" is offered on the sleeve screen and works
 - [ ] Desk, dialogs and the guided tour still work without the motion
 - [ ] Turn the setting off again afterwards
 
@@ -85,7 +84,7 @@ Unplug or ignore the mouse and trackpad. Expected throughout: every action is re
 - [ ] Landing to create a disk: pick name, colors and label style, finish and save
 - [ ] First-disk notice appears, can be read and dismissed by keyboard, and focus returns somewhere sensible
 - [ ] My Disks: search, sort, open a disk, open the menu for rename, delete and share
-- [ ] Sleeve: reach "Open it" and "Skip the intro", activate each
+- [ ] Sleeve: reach "Open it" and "Play sounds", activate each
 - [ ] Desk: Tab order goes top to bottom, left to right. Activate a Polaroid, a letter and a tag
 - [ ] Opened-item dialog: focus moves into it and stays trapped, Esc closes it, focus returns to the object that opened it
 - [ ] Add, edit and remove a letter
@@ -106,11 +105,11 @@ Turn VoiceOver on with Cmd+F5. Expected throughout: controls have clear names an
 - [ ] After saving, the first-disk notice is announced and its content is readable
 - [ ] Save status is announced (live region)
 
-### 3.2 Sleeve, open and skip
+### 3.2 Sleeve and opening (recipient and creator preview)
 
 - [ ] The sleeve screen announces what it is and who the disk is from
-- [ ] "Open it" and "Skip the intro" have clear names
-- [ ] After opening or skipping, focus lands somewhere sensible on the desk and the CRT status (reading, DISK READY) is announced
+- [ ] "Open it" and "Play sounds" have clear names
+- [ ] After opening, focus lands somewhere sensible on the desk and the CRT status (reading, DISK READY) is announced
 
 ### 3.3 Desk objects
 
@@ -251,7 +250,6 @@ Open a real share link in a fresh private window.
 
 - [ ] **Sleeve headline.** On load, hear the page title or h1 and who the disk is from, and a description of the disk (plastic color). Nothing is read twice. Pass/fail: [ ] pass [ ] fail
 - [ ] **Open it.** Tab to it. Hear: "Open it", button. Pass/fail: [ ] pass [ ] fail
-- [ ] **Skip the intro.** Tab to it. Hear: "Skip the intro", button. Activating it goes straight on to reading. Pass/fail: [ ] pass [ ] fail
 - [ ] **Play sounds.** Hear the sounds choice with its name and state, and that sound only starts after "Open it". Pass/fail: [ ] pass [ ] fail
 - [ ] **Tab order.** Order is headline, then the sleeve controls, with nothing skipped and no trap. Pass/fail: [ ] pass [ ] fail
 - [ ] **Decorations.** The decorative disk art, stickers and sparkles are skipped. Pass/fail: [ ] pass [ ] fail
@@ -261,14 +259,14 @@ Open a real share link in a fresh private window.
 
 - [ ] **Progress bar.** While reading, hear a progress bar with a name (for example "Reading the disk"). It does not announce every percent. Pass/fail: [ ] pass [ ] fail
 - [ ] **Disk ready.** When reading ends, hear "Disk ready" once. Pass/fail: [ ] pass [ ] fail
-- [ ] **Open the disk.** Tab to it. Hear: "Open the disk", button. Activating it moves to the desk. Pass/fail: [ ] pass [ ] fail
+- [ ] **View items.** Disabled while reading, then enabled when "DISK READY." shows. Tab to it. Hear: "View items", button. Activating it opens the desk. Pass/fail: [ ] pass [ ] fail
 - [ ] **Footnote.** The text "Nothing is installed, and nothing is saved to your computer unless you choose Keep this." is readable. Pass/fail: [ ] pass [ ] fail
 - [ ] **Error state.** If reading fails (for example turn the network off before reading), hear the error as an alert and a Try again control. Pass/fail: [ ] pass [ ] fail
 - [ ] **CRT decoration.** Phosphor text that duplicates the status is not read twice. Pass/fail: [ ] pass [ ] fail
 
 ## 5.4 The desk
 
-- [ ] **Landing point.** After "Open the disk", focus and the reading position land somewhere sensible (the heading or the first object), and the disk name is read. Pass/fail: [ ] pass [ ] fail
+- [ ] **Landing point.** After "View items", focus and the reading position land somewhere sensible (the heading or the first object), and the disk name is read. Pass/fail: [ ] pass [ ] fail
 - [ ] **Photos.** Each Polaroid is a button with a meaningful name (caption or "Photo"). Pass/fail: [ ] pass [ ] fail
 - [ ] **Letters.** Each letter is a button with its title or first words as the name. Pass/fail: [ ] pass [ ] fail
 - [ ] **Links.** Each tag is a link (not a button) with its label, and it opens in a new tab or says it does. Pass/fail: [ ] pass [ ] fail

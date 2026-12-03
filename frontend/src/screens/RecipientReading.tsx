@@ -6,7 +6,7 @@ import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 interface RecipientReadingProps {
   view: PublishedView;
-  /** "Open the disk": the flow moves on to the desk. */
+  /** Called when the person presses "View items": the flow moves on to the desk. */
   onOpen: () => void;
 }
 

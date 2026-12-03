@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { PublicDisk } from "../api/disks";
 import Btn from "./Btn";
 import Crt from "./Crt";
@@ -15,6 +15,8 @@ export interface CrtCounts {
   links: number;
 }
 
+/** The drive stays empty until the disk-insert sound lands, then shows the disk. Tune to the clip. */
+export const DRIVE_INSERT_MS = 1500;
 export type CrtReadingState = "reading" | "ready" | "notFound" | "error";
 
 export interface CrtReadingViewProps {
@@ -32,6 +34,7 @@ export interface CrtReadingViewProps {
   /** When true, an empty disk logs "FOUND 0 ITEMS" instead of the three zero counts. */
   zeroAsItems?: boolean;
   footnote: string;
+  /** "View items": called when the person presses the button, which is enabled once the disk is in the drive and ready. */
   onOpen: () => void;
   onRetry: () => void;
   /** The action shown in the "not found" state (a link or button). */
@@ -70,9 +73,16 @@ export default function CrtReadingView({
   const actionsRef = useRef<HTMLDivElement>(null);
   const notFound = state === "notFound";
   const failed = state === "error";
-  const ready = state === "ready";
+  // "Ready" waits for the disk to be in the drive, so the screen never says DISK READY with an empty drive.
+  const [inDrive, setInDrive] = useState(false);
+  const ready = state === "ready" && inDrive;
   const errorCode = notFound || failed;
 
+  // The drive starts empty and takes the disk when the insert sound reaches its clunk.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setInDrive(true), DRIVE_INSERT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   // A retryable error puts focus on "Try again".
   useEffect(() => {
     if (failed) actionsRef.current?.querySelector<HTMLElement>("button")?.focus();
@@ -123,6 +133,7 @@ export default function CrtReadingView({
           style={{ maxWidth: "100%" }}
           diskName="DISK A:"
           diskColor={plastic}
+          inserted={inDrive && !errorCode}
           tone={errorCode ? "warn" : "ready"}
           status={ready ? "Disk ready" : undefined}
           screenLabel="Disk reader screen"
@@ -174,8 +185,8 @@ export default function CrtReadingView({
         ) : failed ? (
           <Btn onClick={onRetry}>Try again</Btn>
         ) : (
-          <Btn onClick={onOpen} disabled={!ready} ariaLabel="Open the disk">
-            Open the disk →
+          <Btn onClick={onOpen} disabled={!ready} ariaLabel="View items">
+            View items →
           </Btn>
         )}
       </div>

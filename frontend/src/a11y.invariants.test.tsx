@@ -4,9 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PublicDisk } from "./api/disks";
 import type { PublicFile } from "./api/files";
-import CrtReadingScreen from "./screens/CrtReadingScreen";
 import Desk from "./screens/Desk";
-import SleeveScreen from "./screens/SleeveScreen";
 import Router from "./router/Router";
 import { resetNavigationState } from "./router/navigation";
 import { clearUnauthorized } from "./router/unauthorized";
@@ -141,19 +139,6 @@ describe("cross-screen structure invariants", () => {
     go("/disks/new");
     useStore.setState({ managementToken: null });
     render(<Router />);
-    expectClean();
-  });
-
-  it("Sleeve: exactly one Open it control, clean", async () => {
-    render(<SleeveScreen diskId="d1" onOpen={() => {}} onSkip={() => {}} onGesture={() => {}} />);
-    await screen.findByRole("heading", { level: 1, name: "Summer 24 is ready." });
-    expect(screen.getAllByRole("button", { name: "Open it" })).toHaveLength(1);
-    expectClean();
-  });
-
-  it("CRT reading screen: clean", async () => {
-    render(<CrtReadingScreen diskId="d1" onOpen={() => {}} />);
-    await screen.findByRole("heading", { level: 1 });
     expectClean();
   });
 

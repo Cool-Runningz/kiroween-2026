@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { ApiError } from "../api/client";
 import type { PublishedView } from "../api/shared";
 import Router from "../router/Router";
+import { openToDesk } from "./openToDesk";
 import { resetNavigationState } from "../router/navigation";
 import { useRecipientStore } from "../store/recipientStore";
 import { useStore } from "../store";
@@ -46,7 +47,7 @@ describe("creator preview route", () => {
 
   it("reaches the desk through the same stages", async () => {
     render(<Router />);
-    await userEvent.click(await screen.findByRole("button", { name: /skip the intro/i }));
+    await openToDesk(userEvent);
     expect(await screen.findByRole("button", { name: /letter|note/i })).toBeTruthy();
   });
 

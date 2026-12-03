@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import type { PublishedView } from "../api/shared";
+import { DRIVE_INSERT_MS } from "../components/CrtReadingView";
 import RecipientReading from "./RecipientReading";
 
 vi.mock("../lib/soundEngine", async (orig) => ({ ...(await orig<typeof import("../lib/soundEngine")>()), playReading: vi.fn() }));
@@ -42,16 +43,16 @@ afterEach(() => {
 });
 
 describe("RecipientReading", () => {
-  it("logs name and creator as uppercase text, finds counts, announces Disk ready and opens", async () => {
+  it("logs name and creator as uppercase text, finds counts, announces Disk ready and View items opens the disk", async () => {
     const onOpen = vi.fn();
     const { container } = render(<RecipientReading view={view(FILES)} onOpen={onOpen} />);
     expect(screen.getByText("READING DISK ........ SUMMER 24")).toBeTruthy();
-    const open = screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement;
-    expect(open.disabled).toBe(true);
+    const viewBtn = screen.getByRole("button", { name: "View items" }) as HTMLButtonElement;
+    expect(viewBtn.disabled).toBe(true);
     expect(screen.queryByText("DISK READY.")).toBeNull();
     await screen.findByText("FROM MAYA");
-    await screen.findByText("DISK READY.");
-    expect(open.disabled).toBe(false);
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
+    expect(viewBtn.disabled).toBe(false);
     expect(screen.getByText("FOUND 1 PHOTO\u00a0\u00a02 LETTERS\u00a0\u00a01 LINK", { normalizer: NBSP })).toBeTruthy();
     expect(screen.getAllByRole("status").some((r) => r.textContent === "Disk ready")).toBe(true);
     expect(screen.getByRole("progressbar", { name: "Reading disk" }).getAttribute("aria-valuenow")).toBe("100");
@@ -60,13 +61,29 @@ describe("RecipientReading", () => {
     expect(screen.getByText("Nothing is installed, and nothing is saved to your computer unless you choose Keep this.")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/browser tab/i);
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
-    await userEvent.setup().click(open);
+    expect(onOpen).not.toHaveBeenCalled(); // nothing moves on by itself
+    await userEvent.setup().click(viewBtn);
     expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves the drive empty until the insert sound lands, then shows the disk", async () => {
+    const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
+    expect(container.querySelector("[data-disk-in-drive]")).toBeNull();
+    await waitFor(() => expect(container.querySelector("[data-disk-in-drive]")).not.toBeNull(), { timeout: 6000 });
+  });
+  it("does not say DISK READY. or enable View items until the disk is in the drive", async () => {
+    const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
+    await new Promise((r) => setTimeout(r, 800)); // the reading steps are done by now
+    expect(screen.queryByText("DISK READY.")).toBeNull();
+    expect((screen.getByRole("button", { name: "View items" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(container.querySelector("[data-disk-in-drive]")).toBeNull();
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
+    expect(container.querySelector("[data-disk-in-drive]")).not.toBeNull();
+    expect(DRIVE_INSERT_MS).toBeGreaterThan(800);
+  });
   it("omits the FROM line for an empty creator, truncates long names and shows no edition line", async () => {
     render(<RecipientReading view={view(FILES, { creatorLabel: "  ", name: "<script>x</script> " + "n".repeat(50), colors: ["ghost-white"] })} onOpen={() => {}} />);
-    await screen.findByText("DISK READY.");
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
     expect(screen.queryByText(/^FROM /)).toBeNull();
     const line = screen.getByText(/^READING DISK \.+ /);
     expect(line.textContent?.endsWith("…")).toBe(true);
@@ -76,15 +93,15 @@ describe("RecipientReading", () => {
 
   it("logs FOUND 0 ITEMS for an empty disk and still gets ready", async () => {
     render(<RecipientReading view={view([])} onOpen={() => {}} />);
-    await screen.findByText("FOUND 0 ITEMS");
+    await screen.findByText("FOUND 0 ITEMS", {}, { timeout: 6000 });
     expect(screen.getByText("DISK READY.")).toBeTruthy();
   });
 
-  it("shows the ready state at once with no blink, slide or sweep under reduced motion", async () => {
+  it("skips the reading steps with no blink, slide or sweep under reduced motion, and View items opens once the disk is in", async () => {
     stubMotion(true);
     const { container } = render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
-    expect(screen.getByText("DISK READY.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false);
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
+    expect((screen.getByRole("button", { name: "View items" }) as HTMLButtonElement).disabled).toBe(false);
     expect(container.querySelector(".blink, .rise")).toBeNull();
     expect(container.querySelector(".transition-\\[width\\]")).toBeNull();
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
@@ -102,7 +119,7 @@ describe("RecipientReading", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     render(<RecipientReading view={view(FILES)} onOpen={() => {}} />);
-    await screen.findByText("DISK READY.");
+    await screen.findByText("DISK READY.", {}, { timeout: 6000 });
     expect(fetchSpy).not.toHaveBeenCalled();
     for (const s of spies) expect(s).not.toHaveBeenCalled();
     spies.forEach((s) => s.mockRestore());

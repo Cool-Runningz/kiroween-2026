@@ -6,6 +6,7 @@ import axe from "axe-core";
 import { ApiError } from "../api/client";
 import type { PublishedView } from "../api/shared";
 import Router from "../router/Router";
+import { openToDesk, viewItems } from "./openToDesk";
 import { navigate, resetNavigationState } from "../router/navigation";
 import { useRecipientStore } from "../store/recipientStore";
 import { useStore } from "../store";
@@ -74,7 +75,7 @@ describe("RecipientFlow sleeve", () => {
     expect(screen.getByText("it's addressed to you")).toBeTruthy();
     expect(screen.getByText("Only people with this link can open it")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: "Play sounds" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Skip the intro" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Skip the intro" })).toBeNull(); // there is no way to skip
     expect(screen.queryByText(/SECRET LETTER BODY/)).toBeNull();
     expect(document.title).toBe("A disk for you · Floppygram");
     expect(await violations(container)).toEqual([]);
@@ -115,23 +116,14 @@ describe("RecipientFlow sleeve", () => {
     await user.click(await screen.findByRole("checkbox", { name: "Play sounds" }));
     expect(startSound).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Open it" }));
-    expect(startSound).toHaveBeenCalledWith({ choice: "open", playSounds: true });
+    expect(startSound).toHaveBeenCalledWith({ playSounds: true });
     const reading = await screen.findByRole("heading", { level: 1, name: /reading it/ });
     await waitFor(() => expect(document.activeElement).toBe(reading));
     expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Reading your disk page");
-    await waitFor(() => expect((screen.getByRole("button", { name: "Open the disk" }) as HTMLButtonElement).disabled).toBe(false));
-    await user.click(screen.getByRole("button", { name: "Open the disk" }));
+    await viewItems(user);
     expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" })).toBeTruthy();
     // One load on arrival, one re-check when leaving the sleeve (B-1).
     expect(getPublishedView).toHaveBeenCalledTimes(2);
-  });
-
-  it("Skip the intro initializes sound and goes straight to the desk", async () => {
-    const user = userEvent.setup();
-    mount();
-    await user.click(await screen.findByRole("button", { name: "Skip the intro" }));
-    expect(startSound).toHaveBeenCalledWith({ choice: "skip", playSounds: false });
-    expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" })).toBeTruthy();
   });
 
   it("shows the disk already risen under reduced motion and animates otherwise", async () => {
@@ -197,23 +189,14 @@ describe("RecipientFlow re-checks access when leaving the sleeve (B-1)", () => {
     await user.click(screen.getByRole("button", { name: "Open it" }));
     const h1 = await screen.findByRole("heading", { level: 1, name: takenBack });
     await waitFor(() => expect(document.activeElement).toBe(h1));
-    expect(screen.queryByRole("button", { name: "Open the disk" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "View items" })).toBeNull();
     expect(await violations(container)).toEqual([]);
-  });
-
-  it("Skip the intro re-checks too", async () => {
-    const user = userEvent.setup();
-    mount();
-    await screen.findByRole("button", { name: "Skip the intro" });
-    vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
-    await user.click(screen.getByRole("button", { name: "Skip the intro" }));
-    expect(await screen.findByRole("heading", { level: 1, name: takenBack })).toBeTruthy();
   });
 
   it("Eject then Open it re-checks and shows taken back", async () => {
     const user = userEvent.setup();
     mount();
-    await user.click(await screen.findByRole("button", { name: "Skip the intro" }));
+    await openToDesk(user);
     await user.click(await screen.findByRole("button", { name: "Eject" }));
     await screen.findByRole("button", { name: "Open it" });
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));

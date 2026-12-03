@@ -47,4 +47,4 @@ Before building or changing any UI, read `docs/design/README.md`.
 - White text on tomato (`#d8452a`) is 4.4:1, below AA for 12px text. On paper panels use `DialogBtn` (`#a8321c`, 6.7:1) and `#a8321c` for error text. See `docs/design/components.md`.
 - Save status, capacity warnings and upload errors are announced in live regions (`role="status"` or `role="alert"`).
 - Text over the felt, walnut and slate surfaces must meet WCAG 2.2 AA. Check the small mono labels that use reduced opacity before shipping.
-- Every motion (sleeve rise, disk slide, cursor blink) has a `prefers-reduced-motion` version, and the sleeve screen offers "Skip the intro".
+- Every motion (sleeve rise, disk slide, cursor blink) has a `prefers-reduced-motion` version, and the sleeve screen has no "Skip the intro" (decided: the arrival is always played through; motion is already instant under `prefers-reduced-motion`).

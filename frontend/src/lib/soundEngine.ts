@@ -50,7 +50,7 @@ export function setMuted(next: boolean): void {
   if (next) stopAll();
 }
 
-/** Creates the AudioContext. Call only from a user gesture ("Open it" / "Skip the intro"). */
+/** Creates the AudioContext. Call only from a user gesture ("Open it"). */
 export function init(): void {
   try {
     if (!ctx) {

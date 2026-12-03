@@ -1,15 +1,14 @@
 import { useEffect } from "react";
 import type { PublishedView } from "../api/shared";
-import SleeveView, { type SleeveViewChoice } from "../components/SleeveView";
+import SleeveView from "../components/SleeveView";
 import { startSound } from "../lib/startSound";
 import { screenTitles } from "../router/routes";
 import { useStore } from "../store";
 
 interface RecipientSleeveProps {
   disk: PublishedView["disk"];
-  /** "Open it" goes to the CRT reading screen, "Skip the intro" straight to the desk. */
+  /** "Open it" goes to the CRT reading screen. */
   onOpen: () => void;
-  onSkip: () => void;
 }
 
 /**
@@ -17,7 +16,7 @@ interface RecipientSleeveProps {
  * name and creator label; no contents are visible before the disk is opened. Sound starts inside
  * the click or key handler, which is the user gesture the browser needs.
  */
-export default function RecipientSleeve({ disk, onOpen, onSkip }: RecipientSleeveProps) {
+export default function RecipientSleeve({ disk, onOpen }: RecipientSleeveProps) {
   const playSounds = useStore((s) => s.playSounds);
   const setPlaySounds = useStore((s) => s.setPlaySounds);
 
@@ -26,10 +25,9 @@ export default function RecipientSleeve({ disk, onOpen, onSkip }: RecipientSleev
     setPlaySounds(!useStore.getState().muted);
   }, [setPlaySounds]);
 
-  const choose = (choice: SleeveViewChoice) => {
-    startSound({ choice, playSounds: useStore.getState().playSounds });
-    if (choice === "open") onOpen();
-    else onSkip();
+  const open = () => {
+    startSound({ playSounds: useStore.getState().playSounds });
+    onOpen();
   };
 
   const from = disk.creatorLabel.trim();
@@ -43,7 +41,7 @@ export default function RecipientSleeve({ disk, onOpen, onSkip }: RecipientSleev
       privacyLine="Only people with this link can open it"
       playSounds={playSounds}
       onPlaySoundsChange={setPlaySounds}
-      onChoose={choose}
+      onOpen={open}
     />
   );
 }
