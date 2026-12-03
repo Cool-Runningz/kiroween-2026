@@ -40,11 +40,16 @@ export function formatItemCount(count: number): string {
   return `${count} ${count === 1 ? "item" : "items"}`;
 }
 
-/** "Never saved", or "Saved" with the date. */
+/** "Dec 2, 2026, 3:42 PM" in the viewer's time zone, or null when the value is not a date. */
+export function formatPublishedAt(iso: string): string | null {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return new Date(t).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+
+/** "Not published yet", or "Published" with the date and time. */
 export function savedStatus(savedAt: string | undefined): string {
-  if (!savedAt) return "Never saved";
-  const t = Date.parse(savedAt);
-  if (Number.isNaN(t)) return "Saved";
-  const date = new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  return `Saved ${date}`;
+  if (!savedAt) return "Not published yet";
+  const when = formatPublishedAt(savedAt);
+  return when ? `Published ${when}` : "Published";
 }

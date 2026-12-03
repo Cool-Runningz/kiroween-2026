@@ -5,6 +5,7 @@ import DialogBtn from "./DialogBtn";
 import LiveRegion from "./LiveRegion";
 import NewLinkDialog from "./NewLinkDialog";
 import Notice from "./Notice";
+import ShareSwitch from "./ShareSwitch";
 
 export interface SharePanelProps {
   diskId: string;
@@ -123,7 +124,7 @@ export default function SharePanel({ diskId, diskName }: SharePanelProps) {
     <>
       <div className={`mt-7 p-5 ${on ? "bg-mustard" : "border-2 border-dashed border-ink bg-ink/5"}`}>
         <p className="font-mono text-xs uppercase tracking-widest">
-          {on ? "Anyone with this link can open the saved disk" : "Link is off"}
+          {on ? "Anyone with this link can open the published disk" : "Link is off"}
         </p>
         {needsNewLink ? (
           <p className="mt-2 border-2 border-ink bg-paper px-3 py-2 text-base leading-snug">{NEEDS_NEW_LINK}</p>
@@ -164,7 +165,7 @@ export default function SharePanel({ diskId, diskName }: SharePanelProps) {
       </div>
 
       <ul className="mt-5 space-y-2 text-[15px] leading-snug">
-        <li>• They see the last version you saved. Unsaved edits stay private until you save.</li>
+        <li>• They see the last version you published. Unpublished edits stay private until you publish.</li>
         <li>• They don't need an account, and they can't change anything.</li>
       </ul>
 
@@ -177,16 +178,9 @@ export default function SharePanel({ diskId, diskName }: SharePanelProps) {
       <div className="mt-7 flex items-center justify-between gap-4 border-t-2 border-ink pt-5">
         <div>
           <p className="font-display text-xl font-extrabold">{on ? "Sharing is on" : "Sharing is off"}</p>
-          <p className="max-w-[300px] text-sm text-ink/80">{switchSentence}</p>
+          <p className="max-w-[300px] text-sm text-ink/80">{busy ? "Working…" : switchSentence}</p>
         </div>
-        <DialogBtn
-          variant={on ? "ghost" : "primary"}
-          disabled={busy || !saved}
-          onClick={() => void toggle()}
-          className="shrink-0"
-        >
-          {busy ? "Working…" : on ? "Turn link off" : "Turn link on"}
-        </DialogBtn>
+        <ShareSwitch on={on} busy={busy} disabled={!saved} onToggle={() => void toggle()} />
       </div>
 
       {state.hasLink && saved ? (

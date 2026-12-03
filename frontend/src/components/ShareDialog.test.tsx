@@ -84,7 +84,7 @@ describe("ShareDialog", () => {
     expect(dialog.closest(".on-paper") ?? dialog.classList.contains("on-paper")).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "Share link" }) as HTMLInputElement).value).toBe(LINK);
     expect(screen.getByRole("button", { name: "Copy link" })).toHaveProperty("disabled", false);
-    expect(dialog.textContent).toContain("They see the last version you saved. Unsaved edits stay private until you save.");
+    expect(dialog.textContent).toContain("They see the last version you published. Unpublished edits stay private until you publish.");
     expect(dialog.textContent).toContain("They don't need an account, and they can't change anything.");
     expect(dialog.textContent).toContain("A download that already started will finish.");
     expect(await axeViolations()).toEqual([]);
@@ -128,15 +128,16 @@ describe("ShareDialog", () => {
     const user = userEvent.setup();
     render(<Host />);
     await openDialog(user);
-    await user.click(screen.getByRole("button", { name: "Turn link off" }));
-    const working = screen.getByRole("button", { name: "Working…" });
+    await user.click(screen.getByRole("switch", { name: "Share link" }));
+    const working = screen.getByRole("switch", { name: "Share link" });
     expect(working).toHaveProperty("disabled", true);
+    expect(screen.getByText("Working…")).toBeTruthy();
     await act(async () => finish(state({ sharingEnabled: false, sharingToken: undefined, linkReady: false })));
     expect(await screen.findByText("Sharing is off", { selector: '[role="status"]' })).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "Share link" }) as HTMLInputElement).value).toBe("No link while sharing is off");
     expect(screen.getByRole("button", { name: "Copy link" })).toHaveProperty("disabled", true);
     expect(screen.getByText("Turn it back on to use the same link again.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Turn link on" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("ariaChecked", "false");
     expect(useStore.getState().disks[0].sharingEnabled).toBe(false);
     expect(await axeViolations()).toEqual([]);
   });
@@ -147,8 +148,9 @@ describe("ShareDialog", () => {
     const user = userEvent.setup();
     render(<Host />);
     await openDialog(user);
-    await user.click(screen.getByRole("button", { name: "Turn link on" }));
+    await user.click(screen.getByRole("switch", { name: "Share link" }));
     expect(await screen.findByText("Sharing is on", { selector: '[role="status"]' })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("ariaChecked", "true");
   });
 
   it("shows a role=alert when the change fails and keeps the switch available", async () => {
@@ -157,10 +159,10 @@ describe("ShareDialog", () => {
     const user = userEvent.setup();
     render(<Host />);
     await openDialog(user);
-    await user.click(screen.getByRole("button", { name: "Turn link off" }));
+    await user.click(screen.getByRole("switch", { name: "Share link" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Can't reach Floppygram");
-    expect(screen.getByRole("button", { name: "Turn link off" })).toHaveProperty("disabled", false);
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("disabled", false);
   });
 
   it("disables the switch for a never-saved disk and says why", async () => {
@@ -168,8 +170,8 @@ describe("ShareDialog", () => {
     const user = userEvent.setup();
     render(<Host />);
     await openDialog(user);
-    expect(screen.getByRole("button", { name: "Turn link on" })).toHaveProperty("disabled", true);
-    expect(screen.getByText("Save the disk first. Nobody can open it until it has been saved once.")).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("disabled", true);
+    expect(screen.getByText("Publish the disk first. Nobody can open it until it has been published once.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make a new link" })).toBeNull();
     expect(await axeViolations()).toEqual([]);
   });
@@ -204,7 +206,7 @@ describe("ShareDialog", () => {
     expect(notice.some((n) => n.getAttribute("role") === "status")).toBe(true);
     expect(screen.queryByRole("textbox", { name: "Share link" })).toBeNull();
     expect(screen.getByRole("button", { name: "Copy link" })).toHaveProperty("disabled", true);
-    expect(screen.getByRole("button", { name: "Turn link off" })).toHaveProperty("disabled", false);
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("disabled", false);
     expect(screen.queryByText("Getting your link ready…")).toBeNull();
     await act(() => vi.advanceTimersByTimeAsync(LINK_REREAD_DELAY_MS * 4));
     expect(getSharing).toHaveBeenCalledTimes(1);
@@ -238,7 +240,7 @@ describe("ShareDialog", () => {
     await user.click(screen.getByRole("button", { name: "Make new link" }));
     expect(await screen.findByText("New link made. Turn sharing on to show it.")).toBeTruthy();
     expect(screen.getByText("Turn sharing on to show your new link.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Turn link on" })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("ariaChecked", "false");
     expect(setSharing).not.toHaveBeenCalled();
   });
 
@@ -275,10 +277,16 @@ describe("ShareDialog", () => {
     const user = userEvent.setup();
     render(<Host />);
     await openDialog(user);
-    const order = ["Close", "Share link", "Copy link", "Turn link off", "Make a new link"];
-    for (const name of order) {
+    const order: Array<["textbox" | "button" | "switch", string]> = [
+      ["button", "Close"],
+      ["textbox", "Share link"],
+      ["button", "Copy link"],
+      ["switch", "Share link"],
+      ["button", "Make a new link"],
+    ];
+    for (const [role, name] of order) {
       await user.tab();
-      expect(document.activeElement).toBe(screen.getByRole(name === "Share link" ? "textbox" : "button", { name }));
+      expect(document.activeElement).toBe(screen.getByRole(role, { name }));
     }
     await user.tab();
     expect(screen.getByRole("button", { name: "Close" })).toBe(document.activeElement);

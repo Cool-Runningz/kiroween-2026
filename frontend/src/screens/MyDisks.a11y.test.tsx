@@ -7,7 +7,7 @@ import { useStore } from "../store";
 import Router from "../router/Router";
 import { clearUnauthorized, useUnauthorized } from "../router/unauthorized";
 import { resetNavigationState } from "../router/navigation";
-import { filterDisks, formatBytes, sortDisks } from "../lib/diskList";
+import { filterDisks, formatBytes, formatPublishedAt, savedStatus, sortDisks } from "../lib/diskList";
 import type { PublicDisk } from "../api/disks";
 
 // jsdom cannot judge color contrast; task 20 covers it.
@@ -82,15 +82,15 @@ describe("My Disks", () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByText(/Never saved/)).toBeTruthy();
-    expect(screen.getAllByText(/^Saved /)).toHaveLength(2);
+    expect(screen.getByText(/Not published yet/)).toBeTruthy();
+    expect(screen.getAllByText(/^Published /)).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Share Summer" })).toBeTruthy();
     // Only saved disks can be shared: "moving day" has never been saved, so it has no Share button.
     expect(screen.getAllByRole("button", { name: /^Share / })).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Share moving day" })).toBeNull();
     expect(screen.getByRole("button", { name: "Rename moving day" })).toBeTruthy();
     expect(screen.getAllByText("Shared")).toHaveLength(1); // a: saved and on
-    expect(screen.getAllByText("Link off")).toHaveLength(1); // c: saved, off. b is "Never saved"
+    expect(screen.getAllByText("Link off")).toHaveLength(1); // c: saved, off. b is "Not published yet"
     // No visible chip. Only the Kiro disk (c) conveys the edition, in screen-reader-only text.
     expect(screen.getAllByText("Kiro Edition", { selector: "p.sr-only" })).toHaveLength(1);
     expect(screen.queryByText("Kiro Edition", { selector: "span" })).toBeNull();
@@ -107,6 +107,27 @@ describe("My Disks", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
+  it("says when a disk was published, with the time of day", () => {
+    const when = formatPublishedAt("2026-12-02T15:42:00Z");
+    expect(when).toMatch(/^Dec \d{1,2}, 2026, \d{1,2}:\d{2} (AM|PM)$/);
+    expect(savedStatus("2026-12-02T15:42:00Z")).toBe(`Published ${when}`);
+    expect(savedStatus(undefined)).toBe("Not published yet");
+    expect(savedStatus("not a date")).toBe("Published");
+    // two publishes on the same day are told apart
+    expect(savedStatus("2026-12-02T09:05:00Z")).not.toBe(savedStatus("2026-12-02T18:30:00Z"));
+  });
+  it("shows an icon beside Shared and Link off, as decoration beside the words", async () => {
+    stubFetch(() => json({ disks: DISKS }));
+    const { container } = render(<Router />);
+    await screen.findByRole("list", { name: "Your disks" });
+    const shared = container.querySelector('[data-disk-sharing="a"]') as HTMLElement;
+    const off = container.querySelector('[data-disk-sharing="c"]') as HTMLElement;
+    expect(shared.textContent).toBe("Shared");
+    expect(off.textContent).toBe("Link off");
+    expect(shared.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(off.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(shared.querySelector("svg")?.innerHTML).not.toBe(off.querySelector("svg")?.innerHTML); // different shapes, not just color
+  });
   it("searches case-insensitively and shows the no-match state", async () => {
     stubFetch(() => json({ disks: DISKS }));
     const user = userEvent.setup();

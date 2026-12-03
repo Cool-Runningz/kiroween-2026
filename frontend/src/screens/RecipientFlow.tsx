@@ -69,7 +69,7 @@ function RetryError({ onRetry }: { onRetry: () => void }) {
 function NotSavedPreview({ diskId }: { diskId: string }) {
   return (
     <Screen title="Preview" heading="Nothing to preview yet" className={felt}>
-      <p className="mt-4 max-w-prose text-center text-xl">Nothing has been saved yet, so there is nothing to preview.</p>
+      <p className="mt-4 max-w-prose text-center text-xl">Nothing has been published yet, so there is nothing to preview.</p>
       <button type="button" onClick={() => backToEditing(diskId)} className={`mt-6 ${BACK_BUTTON_CLASS}`}>
         Back to editing
       </button>

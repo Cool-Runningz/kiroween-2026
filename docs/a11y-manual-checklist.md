@@ -242,7 +242,7 @@ Start on My Disks or the Desk, with a saved disk.
 - [ ] **Copy fails.** If you can block the clipboard, activate Copy link. Hear: the error as an alert, and the link field is still reachable to copy by hand. Pass/fail: [ ] pass [ ] fail
 - [ ] **Focus trap.** Tab and Shift+Tab many times. Focus stays inside the dialog and never reaches the page behind it. Pass/fail: [ ] pass [ ] fail
 - [ ] **Close.** Press Esc (and then try the Close button). Focus returns to the Share button that opened it. On My Disks, if the disk no longer exists, focus goes to the next card's action. Pass/fail: [ ] pass [ ] fail
-- [ ] **My Disks status.** Each card reads its status as text: "Shared", "Link off" or "Never saved". Pass/fail: [ ] pass [ ] fail
+- [ ] **My Disks status.** Each card reads its status as text: "Shared", "Link off" or "Not published yet". Pass/fail: [ ] pass [ ] fail
 
 ## 5.2 Arrival (recipient): sleeve
 

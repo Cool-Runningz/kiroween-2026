@@ -44,7 +44,7 @@ for (const [s, bg] of Object.entries({ paper, "paper-2": tok("paper-2"), beige: 
 }
 rows.push(
   { name: "white on #a8321c (primary Btn / DialogBtn)", fg: "#ffffff", alpha: 1, bg: "#a8321c", min: AA },
-  { name: "paper on ink (DeskBar Save disk)", fg: paper, alpha: 1, bg: ink, min: AA },
+  { name: "paper on ink (DeskBar Publish)", fg: paper, alpha: 1, bg: ink, min: AA },
   { name: "#a8321c on white", fg: "#a8321c", alpha: 1, bg: "#ffffff", min: AA },
   { name: "tomato-dark #a8321c on paper (Delete / Copy edit link)", fg: "#a8321c", alpha: 1, bg: paper, min: AA },
   { name: "phos-dim on CRT bg", fg: tok("phos-dim"), alpha: 1, bg: tok("crt-bg"), min: AA },

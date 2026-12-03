@@ -17,6 +17,12 @@ export interface LetterProps {
   onRemove?: () => void;
 }
 
+/** The note's text is up to 10,000 characters. The card only ever shows two lines, so hand the browser a short slice. */
+const PREVIEW_CHARS = 240;
+export function previewText(text: string): string {
+  return text.length > PREVIEW_CHARS ? text.slice(0, PREVIEW_CHARS) : text;
+}
+
 /** A note on lined paper. Render inside a `ul`. Open, Edit and Remove are separate sibling buttons. */
 export default function Letter({ fileName, text, rotate = 0, width = 300, className = "", style, onOpen, onEdit, onRemove }: LetterProps) {
   const title = noteTitle(text);
@@ -32,7 +38,10 @@ export default function Letter({ fileName, text, rotate = 0, width = 300, classN
         >
           <span aria-hidden className="block truncate font-mono text-xs uppercase tracking-widest text-ink/70">{fileName}</span>
           <span aria-hidden className="mt-1 block truncate font-hand text-3xl leading-8">{title}</span>
-          <span aria-hidden className="mt-1 line-clamp-2 block font-type text-[15px] leading-8 text-ink/80">{text}</span>
+          {/* No `block` here: line-clamp sets its own display, and `block` would turn the clamp off. */}
+          <span aria-hidden className="mt-1 line-clamp-2 font-type text-[15px] leading-8 text-ink/80">
+            {previewText(text)}
+          </span>
         </button>
       </div>
     </li>

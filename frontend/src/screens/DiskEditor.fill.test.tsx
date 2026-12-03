@@ -83,7 +83,7 @@ describe("Disk Editor, Fill step", () => {
     expect(within(list).getAllByRole("button", { name: /^Remove / })).toHaveLength(3);
     expect(screen.queryByRole("button", { name: /move (up|down)|reorder/i })).toBeNull();
     expect(screen.getByRole("button", { name: "Add photos" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Save disk" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Publish" })).toBeTruthy();
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
   });
 
@@ -121,12 +121,12 @@ describe("Disk Editor, Fill step", () => {
     remove.focus();
     await user.keyboard("{Enter}");
     await screen.findByText(/Letter removed\./, { selector: "[role='status']" });
-    const fillStatus = () => screen.getAllByRole("status").find((e) => /Unsaved|Saved|Never/.test(e.textContent ?? ""))!;
-    expect(fillStatus().textContent).toContain("Unsaved changes");
-    expect(screen.getAllByText("Unsaved changes").length).toBe(2); // the preview chip and the Fill status
-    await user.click(screen.getByRole("button", { name: "Save disk" }));
+    const fillStatus = () => screen.getAllByRole("status").find((e) => /Unpublished|Published|Not published/.test(e.textContent ?? ""))!;
+    expect(fillStatus().textContent).toContain("Unpublished changes");
+    expect(screen.getAllByText("Unpublished changes").length).toBe(2); // the preview chip and the Fill status
+    await user.click(screen.getByRole("button", { name: "Publish" }));
     await waitFor(() => expect(screen.queryByText(/Letter removed\./)).toBeNull());
-    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Saved$/).length).toBe(2));
+    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Published$/).length).toBe(2));
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
   });
   it("clears the Look-step notice on Save", async () => {
@@ -137,16 +137,16 @@ describe("Disk Editor, Fill step", () => {
     await screen.findByText(/Look updated\./, { selector: "[role='status']" });
     await user.click(screen.getByRole("tab", { name: /Fill/ }));
     await screen.findByRole("heading", { name: "Fill it up." });
-    await user.click(screen.getByRole("button", { name: "Save disk" }));
-    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Saved$/).length).toBe(2));
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await waitFor(() => expect(screen.getAllByText(/^(✓ )?Published$/).length).toBe(2));
     expect(screen.queryByText(/Look updated\./)).toBeNull();
   });
   it("shows a loading state in the preview while an existing disk loads", async () => {
     render(<Router />);
     expect(screen.getAllByText("Loading…").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Not saved yet")).toBeNull();
+    expect(screen.queryByText("Not published yet")).toBeNull();
     await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
-    expect(screen.getByText("Never saved")).toBeTruthy();
+    expect(screen.getByText("Not published yet")).toBeTruthy();
   });
   it("opens the add letter dialog from the Fill step", async () => {
     const user = userEvent.setup({ delay: null });

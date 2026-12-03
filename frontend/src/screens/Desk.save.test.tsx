@@ -71,7 +71,7 @@ async function ready() {
   await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
 }
 const status = () => document.querySelector<HTMLElement>("header [role='status']")!;
-const saveButton = () => screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement;
+const saveButton = () => screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
 
 describe("Save", () => {
   it("saves by keyboard with the last-seen generation, shows Saving, clears dirty and announces Saved", async () => {
@@ -84,43 +84,56 @@ describe("Save", () => {
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
-    expect(status().textContent).toContain("Unsaved changes");
-    expect(screen.getByText("Recipients see the last saved version.")).toBeTruthy();
+    expect(status().textContent).toContain("Unpublished changes");
+    expect(screen.getByText("Recipients see the last published version.")).toBeTruthy();
     saveButton().focus();
     await user.keyboard("{Enter}");
-    await waitFor(() => expect(status().textContent).toContain("Saving…"));
+    await waitFor(() => expect(status().textContent).toContain("Publishing…"));
     expect(saveButton().disabled).toBe(true);
     expect(saveBodies).toEqual([{ expectedGeneration: 3 }]);
     release();
-    await waitFor(() => expect(status().textContent).toContain("Saved"));
+    await waitFor(() => expect(status().textContent).toContain("Published"));
     expect(useStore.getState().dirtyByDisk["d1"]).toBe(false);
-    expect(saveButton().disabled).toBe(false);
-    await waitFor(() => expect(document.activeElement).toBe(saveButton()));
-    // The next save uses the new generation.
+    // Nothing left to publish right after a save, so the button goes back to disabled.
+    expect(saveButton().disabled).toBe(true);
+    // Make another change so the next save (with the new generation) can be exercised.
+    useStore.getState().markDirty("d1");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+    saveButton().focus();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(saveBodies).toEqual([{ expectedGeneration: 3 }, { expectedGeneration: 4 }]));
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
   });
 
-  it("allows Save with no changes", async () => {
+  it("disables Save when there is nothing to publish", async () => {
+    render(<Desk diskId="d1" />);
+    await ready();
+    expect(status().textContent).toMatch(/^Published .*2026/);
+    expect(saveButton().disabled).toBe(true);
+  });
+
+  it("allows Save once a change is made, and disables it again after publishing", async () => {
     const user = userEvent.setup({ delay: null });
     render(<Desk diskId="d1" />);
     await ready();
-    expect(status().textContent).toMatch(/^Saved .*2026/);
+    useStore.getState().markDirty("d1");
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
     await user.click(saveButton());
-    await waitFor(() => expect(status().textContent).toContain("Saved"));
+    await waitFor(() => expect(status().textContent).toContain("Published"));
+    expect(saveButton().disabled).toBe(true);
   });
 
-  it("says Never saved after a reload when savedAt is absent", async () => {
+  it("says Not published yet after a reload when savedAt is absent", async () => {
     disk = diskBody({ savedAt: undefined });
     render(<Desk diskId="d1" />);
     await ready();
-    expect(status().textContent).toBe("Never saved");
+    expect(status().textContent).toBe("Not published yet");
   });
 
   it("blocks the write and offers Reload disk on STALE_WRITE", async () => {
     const user = userEvent.setup({ delay: null });
     saveResponse = async () => json(409, { code: "STALE_WRITE", error: "x" });
+    useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
     await user.click(saveButton());
@@ -133,11 +146,12 @@ describe("Save", () => {
   it("shows the uploading message beside Save and refetches on UPLOADS_IN_FLIGHT", async () => {
     const user = userEvent.setup({ delay: null });
     saveResponse = async () => json(409, { code: "UPLOADS_IN_FLIGHT", error: "x" });
+    useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
     const before = filesFetches;
     await user.click(saveButton());
-    const alert = await screen.findByText("Photos are still uploading. Save once they finish.");
+    const alert = await screen.findByText("Photos are still uploading. Publish once they finish.");
     expect(alert.getAttribute("role")).toBe("alert");
     await waitFor(() => expect(filesFetches).toBeGreaterThan(before));
     await waitFor(() => expect(document.activeElement).toBe(saveButton()));
@@ -154,7 +168,7 @@ describe("Save", () => {
     await ready();
     await user.click(saveButton());
     expect((await screen.findByText(/Can't reach Floppygram/)).getAttribute("role")).toBe("alert");
-    expect(status().textContent).toContain("Unsaved changes");
+    expect(status().textContent).toContain("Unpublished changes");
     expect(useStore.getState().dirtyByDisk["d1"]).toBe(true);
   });
 });

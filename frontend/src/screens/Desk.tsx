@@ -16,6 +16,8 @@ import LiveRegion from "../components/LiveRegion";
 import Screen, { ScreenHeading } from "../components/Screen";
 import StaleBanner from "../components/StaleBanner";
 import Notice from "../components/Notice";
+import PublishNote from "../components/PublishNote";
+import ShareDialog from "../components/ShareDialog";
 import Sticky from "../components/Sticky";
 import UploadAnnouncer from "../components/UploadAnnouncer";
 import UploadRow from "../components/UploadRow";
@@ -128,6 +130,7 @@ export default function Desk({
   const [unauthorizedShown, setUnauthorizedShown] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [adding, setAdding] = useState<"letter" | "link" | null>(null);
+  const [sharing, setSharing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const removedRef = useRef<number | null>(null);
   const [reloading, setReloading] = useState(false);
@@ -427,11 +430,15 @@ export default function Desk({
         : disk.savedAt
           ? "clean"
           : "unknown";
-  const crtStatus: [string, boolean] = capacity.full ? ["DISK FULL", true] : dirty ? ["NOT SAVED", true] : ["DISK READY", false];
+  const crtStatus: [string, boolean] = capacity.full ? ["DISK FULL", true] : dirty ? ["NOT PUBLISHED", true] : ["DISK READY", false];
   const single = ordered.length === 1 && uploadRows.length === 0;
   const uploadsPending = pendingCount(uploads, diskId) > 0;
   const uploadNote = uploadStatusNote(uploads, diskId);
-  const previewBlocked = uploadsPending || (disk.pendingUploadCount ?? 0) > 0;
+  const uploadsBlockPreview = uploadsPending || (disk.pendingUploadCount ?? 0) > 0;
+  // Preview shows the last saved version, so a disk that has never been saved has nothing to show yet.
+  const neverSaved = !disk.savedAt;
+  const previewBlocked = uploadsBlockPreview || neverSaved;
+  const previewReason = uploadsBlockPreview ? "Finish uploads to preview." : "Publish the disk to preview it.";
   const chooseFiles = (list: FileList | readonly File[] | null | undefined) => {
     const chosen = Array.from(list ?? []);
     if (chosen.length > 0 && !addPhotosDisabled) {
@@ -515,23 +522,29 @@ export default function Desk({
             }}
           />
           <div ref={previewWrapRef} className="mt-6">
-            <Btn
-              variant="paper"
-              disabled={previewBlocked}
-              ariaDescribedBy={previewBlocked ? "desk-preview-reason" : undefined}
-              onClick={() => navigate(routePaths.diskPreview(diskId), { force: true })}
-            >
-              Preview
-            </Btn>
+            <div className="flex flex-wrap items-center gap-3">
+              <Btn
+                variant="paper"
+                disabled={previewBlocked}
+                ariaDescribedBy={previewBlocked ? "desk-preview-reason" : undefined}
+                onClick={() => navigate(routePaths.diskPreview(diskId), { force: true })}
+              >
+                Preview
+              </Btn>
+              {/* Nothing to share until the disk has been published once. */}
+              {neverSaved ? null : (
+                <Btn variant="ghost" onClick={() => setSharing(true)}>
+                  Share
+                </Btn>
+              )}
+            </div>
             {previewBlocked ? (
               <p id="desk-preview-reason" className="mt-2 font-mono text-xs text-paper/90">
-                Finish uploads to preview.
+                {previewReason}
               </p>
             ) : null}
           </div>
-          <p aria-hidden="true" className="mt-6 -rotate-2 font-hand text-3xl leading-7 text-paper">
-            changes stay here until you save.
-          </p>
+          <PublishNote state={neverSaved ? "scratch" : dirty ? "unpublished" : "published"} className="mt-6" />
         </aside>
 
         <section
@@ -603,8 +616,8 @@ export default function Desk({
             setEditingId(null);
             announce(
               editingFile.type === "note"
-                ? "Letter changed. Recipients still see the last saved version until you save."
-                : "Link changed. Recipients still see the last saved version until you save.",
+                ? "Letter changed. Recipients still see the last published version until you publish."
+                : "Link changed. Recipients still see the last published version until you publish.",
             );
           }}
           onConflict={(code) => {
@@ -642,6 +655,7 @@ export default function Desk({
           onLeave={leave.leave}
         />
       ) : null}
+      {sharing ? <ShareDialog diskId={diskId} diskName={disk.name} onClose={() => setSharing(false)} /> : null}
       {openFile ? <ItemModal file={openFile} onClose={() => setOpenItem(null)} onEdit={editItem} onRemove={(id) => void removeItem(id)} /> : null}
     </Screen>
   );

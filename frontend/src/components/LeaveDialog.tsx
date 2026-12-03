@@ -22,10 +22,15 @@ const button =
   "min-h-11 px-5 py-2 font-mono text-xs font-medium uppercase tracking-widest motion-safe:transition disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 const keep = `${button} bg-ink text-paper shadow-[4px_4px_0_#d8452a]`;
 const other = `${button} border-2 border-ink bg-transparent text-ink`;
+// The quiet third choice: a text link under the two buttons, still a 44px target.
+const quiet =
+  "mt-2 min-h-11 py-2 font-mono text-xs font-medium uppercase tracking-widest text-ink underline underline-offset-4 aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
 
 /**
  * Asks before leaving the desk with changes recipients cannot see yet (Req 12.7, 12.8). "Keep
- * editing" has the first focus, so Enter never leaves by accident.
+ * editing" has the first focus, so Enter never leaves by accident. Two buttons carry the main
+ * choices; leaving as a draft is a quiet link. Edits are already stored as a draft, so leaving loses
+ * nothing except photos that are still uploading, and then the link says "Leave without publishing".
  */
 export default function LeaveDialog({
   unsaved,
@@ -39,9 +44,9 @@ export default function LeaveDialog({
   const stayRef = useRef<HTMLButtonElement>(null);
   const uploading = uploadNames.length > 0;
   const saveNote = uploading
-    ? "Save and leave is paused until the uploads finish."
+    ? "Publish and leave is paused until the uploads finish."
     : saveBlocked
-      ? "Save is paused until you reload the disk."
+      ? "Publishing is paused until you reload the disk."
       : "";
   // While saving the buttons stay focusable (aria-disabled) so focus is not dropped.
   const guard = (fn: () => void) => () => {
@@ -61,7 +66,7 @@ export default function LeaveDialog({
       </h2>
       {unsaved || !uploading ? (
         <p className="mt-3 text-base leading-6">
-          Your changes stay on your desk, but recipients keep seeing the last saved version until you save.
+          Your changes stay on your desk, but recipients keep seeing the last published version until you publish.
         </p>
       ) : null}
       {uploading ? (
@@ -93,14 +98,14 @@ export default function LeaveDialog({
           aria-describedby={saveNote ? NOTE_ID : undefined}
           onClick={guard(onSaveAndLeave)}
         >
-          {saving ? "Saving…" : "Save and leave"}
-        </button>
-        <button type="button" className={other} aria-disabled={saving || undefined} onClick={guard(onLeave)}>
-          Leave without saving
+          {saving ? "Publishing…" : "Publish and leave"}
         </button>
       </div>
+      <button type="button" className={quiet} aria-disabled={saving || undefined} onClick={guard(onLeave)}>
+        {uploading ? "Leave without publishing" : "Leave, keep as draft"}
+      </button>
       <p role="status" className="sr-only">
-        {saving ? "Saving" : ""}
+        {saving ? "Publishing" : ""}
       </p>
     </ModalShell>
   );

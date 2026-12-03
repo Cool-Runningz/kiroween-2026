@@ -4,6 +4,7 @@ import RenameDialog from "../components/RenameDialog";
 import ShareDialog from "../components/ShareDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
+import LinkStatusIcon from "../components/LinkStatusIcon";
 import LiveRegion from "../components/LiveRegion";
 import Wordmark from "../components/Wordmark";
 import Screen, { ScreenHeading } from "../components/Screen";
@@ -79,7 +80,11 @@ function DiskCard({
           {savedStatus(disk.savedAt)}
         </p>
         {disk.savedAt && (
-          <p className="mt-0.5 font-mono text-xs uppercase tracking-widest" data-disk-sharing={disk.diskId}>
+          <p
+            className={`mt-0.5 flex items-center gap-2 font-mono text-xs uppercase tracking-widest ${disk.sharingEnabled ? "font-semibold" : ""}`}
+            data-disk-sharing={disk.diskId}
+          >
+            <LinkStatusIcon on={disk.sharingEnabled} className={disk.sharingEnabled ? "text-felt" : "text-ink/70"} />
             {disk.sharingEnabled ? "Shared" : "Link off"}
           </p>
         )}
@@ -164,7 +169,7 @@ export default function MyDisks() {
   const finishRename = (updated: PublicDisk) => {
     replaceDisk(updated);
     setRenaming(null);
-    setAfter({ notice: `Updated ${updated.name}. Recipients see the changes after you save the disk.` });
+    setAfter({ notice: `Updated ${updated.name}. Recipients see the changes after you publish the disk.` });
   };
 
   // ModalShell returns focus to the Share button that opened the dialog. If that disk is gone, go to the next card.

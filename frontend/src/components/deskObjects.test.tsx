@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { DeskPolaroid } from "./Polaroid";
-import Letter from "./Letter";
+import Letter, { previewText } from "./Letter";
 import Tag from "./Tag";
 
 const axeOptions = { rules: { "color-contrast": { enabled: false } } };
@@ -86,5 +86,28 @@ describe("desk objects", () => {
     const { container } = renderAll();
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+});
+
+describe("Letter card preview", () => {
+  const long = "Lorem ipsum dolor sit amet. ".repeat(300); // about 8,400 characters
+
+  it("clamps a long letter to two lines on the card and never renders the whole text", () => {
+    render(
+      <ul>
+        <Letter fileName="letter.txt" text={long} onOpen={() => {}} />
+      </ul>,
+    );
+    const body = document.querySelector("button span.font-type") as HTMLElement;
+    expect(body.className).toContain("line-clamp-2");
+    // `block` would override the clamp's own display and show the full text.
+    expect(body.className.split(/\s+/)).not.toContain("block");
+    expect(body.textContent?.length).toBeLessThanOrEqual(240);
+    expect(document.body.textContent).not.toContain(long.trim());
+  });
+
+  it("previewText leaves short text alone and cuts long text", () => {
+    expect(previewText("Dear you")).toBe("Dear you");
+    expect(previewText("x".repeat(10_000))).toHaveLength(240);
   });
 });

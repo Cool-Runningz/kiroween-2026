@@ -48,7 +48,7 @@ export function useRemoveItem({ diskId, ordered, announce, refreshDisk, onRemove
         useStore.getState().removeLocalFile(diskId, fileId);
         useStore.getState().markDirty(diskId);
         const noun = target.type === "photo" ? "Photo" : target.type === "note" ? "Letter" : "Link";
-        announce(`${noun} removed. Recipients still see the last saved version until you save.`);
+        announce(`${noun} removed. Recipients still see the last published version until you publish.`);
         refreshDisk();
       } catch (error) {
         if (handleUnauthorized(error)) return;

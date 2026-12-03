@@ -35,7 +35,7 @@ export default function PreviewBanner({ diskId, showBack = true }: PreviewBanner
     >
       <p className="font-mono text-xs font-medium uppercase tracking-widest">Preview</p>
       <p role="status" className="min-w-0 flex-1 text-sm">
-        {dirty ? "Showing your last saved version. Save to include recent changes." : ""}
+        {dirty ? "Showing your last published version. Publish to include recent changes." : ""}
       </p>
       {showBack ? (
         <button type="button" onClick={() => backToEditing(diskId)} className={BACK_BUTTON_CLASS}>

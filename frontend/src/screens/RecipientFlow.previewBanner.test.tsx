@@ -56,7 +56,7 @@ describe("preview banner", () => {
     const status = screen.getByRole("region", { name: "Preview" }).querySelector('[role="status"]')!;
     expect(status.textContent).toBe("");
     act(() => useStore.getState().markDirty("d1"));
-    expect(status.textContent).toBe("Showing your last saved version. Save to include recent changes.");
+    expect(status.textContent).toBe("Showing your last published version. Publish to include recent changes.");
     expect(await violations()).toEqual([]);
   });
 
@@ -104,7 +104,7 @@ describe("never-saved preview", () => {
     const user = userEvent.setup();
     vi.mocked(getPreview).mockRejectedValue(new ApiError(409, "NOT_SAVED_YET", "x"));
     render(<Router />);
-    expect(await screen.findByText("Nothing has been saved yet, so there is nothing to preview.")).toBeTruthy();
+    expect(await screen.findByText("Nothing has been published yet, so there is nothing to preview.")).toBeTruthy();
     expect(screen.queryByText(/We can't find that disk/)).toBeNull();
     expect(screen.queryByRole("button", { name: /skip the intro/i })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Back to editing" })).toHaveLength(1);

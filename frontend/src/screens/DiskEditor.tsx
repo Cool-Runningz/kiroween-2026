@@ -115,7 +115,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
 
   const diskId = initialDiskId;
   const [values, setValues] = useState<Values>(BLANK);
-  /** What the Backend last confirmed, to tell "Saved" from "Not saved yet" after edits. */
+  /** What the Backend last confirmed, to tell "Saved" from "Not published yet" after edits. */
   const [confirmed, setConfirmed] = useState<Values | null>(null);
   const [loading, setLoading] = useState(initialDiskId !== undefined);
   const [submitting, setSubmitting] = useState(false);
@@ -264,7 +264,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
   // as unsaved changes too. A new disk has no saved state yet, and an existing one may still be loading.
   const diskLoading = editing && disk === null && !formError;
   const previewState: DeskSaveState = editing && !diskLoading && confirmed !== null && !sameValues(values, confirmed) ? "unsaved" : saveState;
-  const status = !editing ? "Not saved yet" : diskLoading ? "Loading…" : saveStatusText(previewState, disk?.savedAt);
+  const status = !editing ? "Not published yet" : diskLoading ? "Loading…" : saveStatusText(previewState, disk?.savedAt);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -301,7 +301,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       if (diskId !== undefined && token) {
         disk = await updateDisk(diskId, input, token);
         useStore.getState().markDirty(diskId);
-        setAnnouncement("Look updated. Name and look changes reach recipients after you Save the disk.");
+        setAnnouncement("Look updated. Name and look changes reach recipients after you publish the disk.");
       } else {
         // The first createDisk returns a management token once. Keep it in the store only.
         const created = await createDisk(input, token ?? undefined);
@@ -365,7 +365,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
               <span className="font-bold">{status}</span>
             </p>
             <p className="mt-2 text-sm">
-              Changes to the name and look reach recipients only after you Save the disk.
+              Changes to the name and look reach recipients only after you publish the disk.
             </p>
           </div>
         )}
@@ -534,7 +534,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                     onClick={() => void save()}
                     className="min-h-11 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Save disk
+                    Publish
                   </button>
                   <MuteToggle />
                   {saveError ? (
@@ -543,10 +543,10 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                     </span>
                   ) : null}
                 </div>
-                <p className="text-sm">Recipients see the last saved version.</p>
+                <p className="text-sm">Recipients see the last published version.</p>
                 {uploadsPending ? (
                   <p id="editor-save-pause" className={mono}>
-                    Save is paused until uploads finish.
+                    Publishing is paused until uploads finish.
                   </p>
                 ) : null}
               </>

@@ -27,7 +27,7 @@ describe("messageFor", () => {
 
   it("maps each Phase 5 sharing code to its exact design.md message", () => {
     const expected: Record<string, string> = {
-      NOT_SAVED_YET: "Save the disk first. Nobody can open it until it has been saved once.",
+      NOT_SAVED_YET: "Publish the disk first. Nobody can open it until it has been published once.",
       NO_LINK_YET: "This disk doesn't have a link yet. Turn the link on first.",
       LINK_OFF: "This disk was taken back.",
       CLIPBOARD_FAILED: "Couldn't copy the link. Select it and copy it by hand.",

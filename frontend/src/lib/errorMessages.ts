@@ -51,7 +51,7 @@ const MESSAGES: Record<string, Template> = {
   UPLOAD_INVALID: (c) =>
     `${nameOf(c)} didn't match its type or size, so it was not added. Choose a different file to try again.`,
   STALE_WRITE: () => "This disk was changed somewhere else. Reload it to keep editing safely.",
-  UPLOADS_IN_FLIGHT: () => "Photos are still uploading. Save once they finish.",
+  UPLOADS_IN_FLIGHT: () => "Photos are still uploading. Publish once they finish.",
   CONFIRMATION_IN_PROGRESS: () => "Still finishing up. This will just take a moment.",
   OPERATION_IN_PROGRESS: () => "Still finishing up. This will just take a moment.",
   // Silent: the caller refreshes the file list and shows the photo as uploaded.
@@ -63,7 +63,7 @@ const MESSAGES: Record<string, Template> = {
   UNAUTHORIZED: () => "This browser no longer has access to that disk.",
   NOT_FOUND: () => "That disk or item isn't there anymore.",
   INTERNAL_ERROR: () => GENERIC,
-  NOT_SAVED_YET: () => "Save the disk first. Nobody can open it until it has been saved once.",
+  NOT_SAVED_YET: () => "Publish the disk first. Nobody can open it until it has been published once.",
   NO_LINK_YET: () => "This disk doesn't have a link yet. Turn the link on first.",
   LINK_OFF: () => "This disk was taken back.",
   CLIPBOARD_FAILED: () => "Couldn't copy the link. Select it and copy it by hand.",

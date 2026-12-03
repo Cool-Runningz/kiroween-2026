@@ -4,6 +4,8 @@ Each entry gives the Magic Patterns frame, what it shows, its states (switchable
 
 API endpoints for files, uploads and public share access are not built yet (Phase 2 covers disk metadata only: create, list, get, update, save, delete). Where a screen needs one of those, it is marked "endpoint to be specified". Do not invent routes; follow the spec for that phase.
 
+> **Wording: scratch pad and Publish.** Edits are stored on the creator's desk as they are made (a scratch pad). Nothing reaches the share link until the creator presses **Publish** (the old "Save disk"). User-facing copy says published, unpublished and "not published yet"; code and the API still use `save`, `savedAt` and `publishedGeneration`. The desk shows a plain note for the three states: "Scratch pad" (never published), "Unpublished changes" and "Published". Item and rename dialogs still say "Save changes" and "Save" because they store to the scratch pad.
+
 ## Flow
 
 ```
@@ -66,7 +68,7 @@ Left: the live disk on the desk, always visible, plus a status card (saved state
 - **Look:** disk name, "From" (creator label), "label line", plastic color (six curated colors), label style (Plain, Handwritten, Typed), Ghost Edition toggle.
 - **Fill:** Add Photos / Letter / Link; choose-files text (file picker is required, drag-and-drop is optional on top); the item list with up/down/remove buttons.
 - **Send:** share link with Copy, and the private edit link with a warning to keep it safe.
-- Footer: Back, "Preview as recipient", "Save disk".
+- Footer: Back, "Preview as recipient", "Publish".
 - States (frame controls): `step`, `saveState` = unsaved | saving | saved, `capacity` = ok | near | full, `notice` = none | too-big.
 - Data and rules:
   - Creator sees file items where `removedInGeneration` is null and `uploadStatus != 'pending'`. Capacity uses `totalWorkingSize` (limit 50 MB, 10 MB per file; the backend enforces these, the UI only explains them).
@@ -101,7 +103,7 @@ A state of the disk, not a separate screen. Frames that show a disk take an `edi
 - The ghost is the official Kiro SVG (`docs/design/assets/kiro-ghost.svg`).
 
 ### Share dialog
-Modal opened from "Share" on My Disks and from the Send step. Shows the share link in a read-only field with "Copy link" (a polite live region confirms "Link copied to your clipboard"), two plain-language bullets (recipients see the last saved version, no account, read-only), and a sharing switch: "Turn link off" / "Turn link on".
+Modal opened from "Share" on My Disks and from the Send step. Shows the share link in a read-only field with "Copy link" (a polite live region confirms "Link copied to your clipboard"), two plain-language bullets (recipients see the last saved version, no account, read-only), and a sharing switch (`role="switch"`, accessible name "Share link", state carried by `aria-checked`) next to a "Sharing is on"/"Sharing is off" heading.
 - States: `sharing` = on | off, `copied`.
 - When off: the link field is replaced with a message and Copy is disabled.
 - Data: `sharingEnabled`. Turning off must be enforced server-side. Copy states the known limit honestly: a download that already started finishes, because signed URLs stay valid until they expire. Keep that TTL short (see `aws-security-cost.md`).
@@ -136,7 +138,7 @@ Shown once, in the editor's paper panel, after the first disk is created (the re
 ### Mobile editor
 Single column at 390px. Top: a small disk and the capacity bar on the desk surface. Then the Look / Fill / Send step bar, the step content, and a fixed bottom bar with "Preview" and "Save disk". Reorder buttons, remove buttons and upload actions are at least 44px tall. Upload in-flight and failed states match the desktop editor, and Save shows "Waiting..." while uploads run.
 - Frame controls: `step`, `uploads`, `saveState`.
-- Preview on mobile follows the same rule as desktop (last saved version).
+- Preview on mobile follows the same rule as desktop (last saved version). The Preview button is disabled, with a visible reason under it, until the disk has been saved once ("Save the disk to preview it.") and while uploads are still in flight ("Finish uploads to preview.").
 
 ### Design system sheet
 A visual reference of the disk colors, objects, machine, sleeve, buttons, focus, capacity, type and desk surfaces. Not a product screen.
@@ -147,7 +149,7 @@ Items the design touched that the data model or MVP scope does not support, with
 
 1. **"Keep everything" / "Keep all" / "Download all": cut (decided).** ZIP downloads are deferred. The MVP has "Keep this" per item only. The design frames no longer show the bulk button.
 2. **Opened counts on My Disks: cut (decided).** Nothing records opens, and tracking views is a new feature. My Disks shows item count, size, status and last saved time only.
-3. **Disk status on My Disks (decided).** Use "Shared" (`sharingEnabled` and saved), "Link off" (`sharingEnabled` false), and "Never saved" (no `savedAt`). Do not show per-disk "Unsaved changes" in the list.
+3. **Disk status on My Disks (decided).** Use "Shared" (`sharingEnabled` and saved), "Link off" (`sharingEnabled` false), and "Not published yet" (no `savedAt`). Do not show per-disk "Unsaved changes" in the list.
 4. **Label line ("for Maya") (recommended, needs spec).** The disk has `name`, `creatorLabel`, `colors`, `labelStyle` and no field for the second label line. Recommendation: add an optional `labelLine` string to the draft and published fields (a fifth field alongside the four). Until that lands, the editor can omit the label line and the disk shows `name` only. The "Preview as Maya" button is now just "Preview", so the design no longer assumes a recipient name.
 5. **Preview (recommended, needs spec).** Recipients only see published state. Recommendation: Preview shows the **last saved version** through the normal recipient flow, with a visible "Preview" banner and a way back to the editor. If the disk has unsaved changes, the banner says "Showing your last saved version. Save to include recent changes." Previewing unsaved work needs a creator-authenticated working view and is a stretch goal.
 6. **Where edit links live (needs spec).** The design says "this browser keeps the private edit links", but browser storage of management tokens is not specified. Specify it in the My Disks spec (for example localStorage keyed by identity, never in a URL, never logged) before building My Disks.

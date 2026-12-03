@@ -128,7 +128,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
             </p>
           ) : null}
           <p id={hintId} className="mt-2 text-sm leading-snug text-ink/80">
-            Recipients see the changes after you save the disk.
+            Recipients see the changes after you publish the disk.
           </p>
         </div>
         <div className="mt-6">

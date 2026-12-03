@@ -111,10 +111,10 @@ describe("Add photos on the Desk", () => {
 
     const bar = await screen.findByRole("progressbar", { name: /a\.jpg/ });
     expect(bar).toBeTruthy();
-    const save = screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement;
+    const save = screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     expect(save.getAttribute("aria-describedby")).toBeTruthy();
-    expect(screen.getByText("2 photos still uploading. Save is paused until they finish.")).toBeTruthy();
+    expect(screen.getByText("2 photos still uploading. Publishing is paused until they finish.")).toBeTruthy();
     // Rows are the first items of the desk list.
     const rows = document.querySelectorAll("ul > li");
     expect(rows[0]?.hasAttribute("data-upload-row")).toBe(true);
@@ -169,7 +169,7 @@ describe("Add photos on the Desk", () => {
     });
     expect(within(row).getByRole("button", { name: /Try again/ })).toBeTruthy();
     expect(within(row).getByRole("button", { name: /Remove/ })).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/1 photo didn't upload/)).toBeTruthy();
   });
 

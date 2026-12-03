@@ -91,7 +91,7 @@ describe("My Disks rename", () => {
     const dialog = screen.getByRole("dialog", { name: "Rename Summer" });
     const input = within(dialog).getByRole("textbox", { name: "Disk name" });
     expect(document.activeElement).toBe(input);
-    expect(dialog.textContent).toContain("after you save");
+    expect(dialog.textContent).toContain("after you publish");
     expect(dialog.classList.contains("on-paper")).toBe(true);
     expect(within(dialog).getByText("6 / 25")).toBeTruthy();
     const from = within(dialog).getByRole("textbox", { name: "From" }) as HTMLInputElement;
@@ -122,7 +122,7 @@ describe("My Disks rename", () => {
     expect(put?.body).toEqual({ name: "Summer 25", creatorLabel: "Maya and Sam", colors: ["cherry-red"], labelStyle: "handwritten" });
     expect(names()).toContain("Summer 25");
     await waitFor(() =>
-      expect(screen.getAllByRole("status").some((r) => /Recipients see the changes after you save/.test(r.textContent ?? ""))).toBe(true),
+      expect(screen.getAllByRole("status").some((r) => /Recipients see the changes after you publish/.test(r.textContent ?? ""))).toBe(true),
     );
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Rename Summer 25" }));
     expect(container.querySelector("[inert]")).toBeNull();

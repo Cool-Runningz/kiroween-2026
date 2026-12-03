@@ -93,7 +93,7 @@ describe("leave guard", () => {
     await user.keyboard("{Enter}");
     await screen.findByRole("alertdialog", { name: "Leave this disk?" });
     expect(window.location.pathname).toBe("/disks/d1");
-    await user.click(screen.getByRole("button", { name: "Leave without saving" }));
+    await user.click(screen.getByRole("button", { name: "Leave, keep as draft" }));
     expect(window.location.pathname).toBe("/disks");
   });
   it("asks when dirty, defaults to Keep editing, has no axe violations, and Esc stays", async () => {
@@ -101,20 +101,25 @@ describe("leave guard", () => {
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
-    const save = screen.getByRole("button", { name: "Save disk" });
+    const save = screen.getByRole("button", { name: "Publish" });
     save.focus();
     act(() => navigate("/disks"));
     const d = await screen.findByRole("alertdialog", { name: "Leave this disk?" });
     expect(window.location.pathname).toBe("/disks/d1");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep editing" }));
     expect((await axe.run(d, axeOptions)).violations.map((v) => v.id)).toEqual([]);
+    const stay = screen.getByRole("button", { name: "Keep editing" });
+    const draft = screen.getByRole("button", { name: "Leave, keep as draft" });
+    expect(draft.className).toContain("underline"); // a quiet link, not a third button
+    expect(draft.className).not.toContain("border-2");
+    expect(stay.parentElement).not.toBe(draft.parentElement); // on its own line under the two buttons
     await user.keyboard("{Escape}");
     expect(dialog()).toBeNull();
     expect(window.location.pathname).toBe("/disks/d1");
     expect(document.activeElement).toBe(save);
   });
 
-  it("Tab cycles inside the dialog and Leave without saving navigates", async () => {
+  it("Tab cycles inside the dialog and Leave, keep as draft navigates", async () => {
     const user = userEvent.setup({ delay: null });
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
@@ -122,36 +127,36 @@ describe("leave guard", () => {
     act(() => navigate("/disks"));
     await screen.findByRole("alertdialog");
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save and leave" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Publish and leave" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Leave without saving" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Leave, keep as draft" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep editing" }));
-    await user.click(screen.getByRole("button", { name: "Leave without saving" }));
+    await user.click(screen.getByRole("button", { name: "Leave, keep as draft" }));
     expect(window.location.pathname).toBe("/disks");
     expect(saves).toBe(0);
   });
 
-  it("Save and leave saves once through the Desk save, then navigates", async () => {
+  it("Publish and leave saves once through the Desk save, then navigates", async () => {
     const user = userEvent.setup({ delay: null });
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
     act(() => navigate("/disks"));
-    await user.click(await screen.findByRole("button", { name: "Save and leave" }));
+    await user.click(await screen.findByRole("button", { name: "Publish and leave" }));
     await waitFor(() => expect(window.location.pathname).toBe("/disks"));
     expect(saves).toBe(1);
     expect(useStore.getState().dirtyByDisk.d1).toBe(false);
   });
 
-  it("stays on the desk and shows the Save error when Save and leave fails", async () => {
+  it("stays on the desk and shows the Save error when Publish and leave fails", async () => {
     const user = userEvent.setup({ delay: null });
     saveStatus = 409;
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
     act(() => navigate("/disks"));
-    await user.click(await screen.findByRole("button", { name: "Save and leave" }));
+    await user.click(await screen.findByRole("button", { name: "Publish and leave" }));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(window.location.pathname).toBe("/disks/d1");
     expect((await screen.findAllByRole("alert")).length).toBeGreaterThan(0);
@@ -171,11 +176,11 @@ describe("leave guard", () => {
     });
     await screen.findByRole("alertdialog");
     expect(window.location.pathname).toBe("/disks/d1");
-    await user.click(screen.getByRole("button", { name: "Leave without saving" }));
+    await user.click(screen.getByRole("button", { name: "Leave, keep as draft" }));
     expect(window.location.pathname).toBe("/disks");
   });
 
-  it("lists pending uploads and disables Save and leave until they finish", async () => {
+  it("lists pending uploads and disables Publish and leave until they finish", async () => {
     const user = userEvent.setup({ delay: null });
     render(<Desk diskId="d1" />);
     await ready();
@@ -191,9 +196,12 @@ describe("leave guard", () => {
     act(() => navigate("/disks"));
     const d = await screen.findByRole("alertdialog");
     expect(d.textContent).toContain("beach.jpg");
-    const saveAndLeave = screen.getByRole("button", { name: "Save and leave" }) as HTMLButtonElement;
+    const saveAndLeave = screen.getByRole("button", { name: "Publish and leave" }) as HTMLButtonElement;
     expect(saveAndLeave.disabled).toBe(true);
     expect(saveAndLeave.getAttribute("aria-describedby")).toBeTruthy();
+    // Photos still uploading are lost on leaving, so the quiet link does not say "keep as draft".
+    expect(screen.getByRole("button", { name: "Leave without publishing" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Leave, keep as draft" })).toBeNull();
     expect((await axe.run(d, axeOptions)).violations.map((v) => v.id)).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Keep editing" }));
     expect(dialog()).toBeNull();

@@ -266,8 +266,8 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
             setEditingId(null);
             announce(
               editingFile.type === "note"
-                ? "Letter changed. Recipients still see the last saved version until you save."
-                : "Link changed. Recipients still see the last saved version until you save.",
+                ? "Letter changed. Recipients still see the last published version until you publish."
+                : "Link changed. Recipients still see the last published version until you publish.",
             );
           }}
           onConflict={(code) => {

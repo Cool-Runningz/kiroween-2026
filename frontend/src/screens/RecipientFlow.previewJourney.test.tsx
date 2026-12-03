@@ -49,6 +49,7 @@ const disk: PublicDisk = {
   totalWorkingSize: 1024,
   totalPublishedSize: 0,
   createdAt: "2026-01-01T00:00:00Z",
+  savedAt: "2026-01-02T00:00:00Z",
 };
 
 let consoleSpies: ReturnType<typeof vi.spyOn>[];

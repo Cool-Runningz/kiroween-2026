@@ -78,7 +78,7 @@ describe("Stale-write guard", () => {
     expect(useStore.getState().staleDisk["d1"]).toBe(true);
     expect(useStore.getState().dirtyByDisk["d1"]).toBeFalsy();
     expect(within(banner).getByRole("button", { name: "Reload disk" })).toBeTruthy();
-    for (const name of [/Add photos/, /Add letter/, /Add link/, "Save disk"]) {
+    for (const name of [/Add photos/, /Add letter/, /Add link/, "Publish"]) {
       expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
     }
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
@@ -110,7 +110,8 @@ describe("Stale-write guard", () => {
     expect(useStore.getState().staleDisk["d1"]).toBe(false);
     expect(screen.getByText("Disk reloaded. You can keep editing.", { selector: "[role='status']" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: /Add photos/ }));
-    expect((screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement).disabled).toBe(false);
+    // The blocked removal never applied, so there is still nothing unpublished to publish.
+    expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: /Add letter/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 

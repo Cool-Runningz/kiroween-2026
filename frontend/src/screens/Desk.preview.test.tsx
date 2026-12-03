@@ -10,6 +10,12 @@ import Desk from "./Desk";
 
 vi.mock("../api/disks", () => ({ getDisk: vi.fn() }));
 vi.mock("../api/files", () => ({ listFiles: vi.fn() }));
+vi.mock("../api/sharing", () => ({
+  getSharing: vi.fn().mockResolvedValue({ sharingEnabled: false, hasLink: false, sharingToken: null, linkReady: false, needsNewLink: false, saved: true }),
+  setSharing: vi.fn(),
+  regenerateLink: vi.fn(),
+  getPreview: vi.fn(),
+}));
 import { getDisk } from "../api/disks";
 
 const axeOptions = { rules: { "color-contrast": { enabled: false } } };
@@ -26,6 +32,7 @@ const disk = (over: Partial<PublicDisk> = {}): PublicDisk => ({
   totalWorkingSize: 1024,
   totalPublishedSize: 0,
   createdAt: "2026-01-01T00:00:00Z",
+  savedAt: "2026-01-02T00:00:00Z",
   ...over,
 });
 
@@ -94,6 +101,55 @@ describe("Desk Preview button", () => {
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
 
+  it("is disabled with a visible reason until the disk has been saved once", async () => {
+    const user = userEvent.setup({ delay: null });
+    const { container } = setup({ savedAt: undefined });
+    const btn = (await previewBtn()) as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(screen.getByText("Publish the disk to preview it.")).toBeTruthy();
+    expect(btn.getAttribute("aria-describedby")).toBe("desk-preview-reason");
+    expect(screen.queryByText("Finish uploads to preview.")).toBeNull();
+    await user.click(btn);
+    expect(window.location.pathname).toBe("/disks/d1"); // nothing happens
+    const results = await axe.run(container, axeOptions);
+    expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  });
+  it("shows the upload reason, not the save reason, when both apply", async () => {
+    setup({ savedAt: undefined, pendingUploadCount: 1 });
+    expect(((await previewBtn()) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Finish uploads to preview.")).toBeTruthy();
+    expect(screen.queryByText("Publish the disk to preview it.")).toBeNull();
+  });
+  it("offers Share on the edit desk only after the disk has been published, and opens the Share dialog", async () => {
+    const user = userEvent.setup({ delay: null });
+    const first = setup({ savedAt: undefined });
+    await previewBtn();
+    expect(screen.queryByRole("button", { name: "Share" })).toBeNull(); // nothing to share yet
+    first.unmount();
+    setup();
+    await previewBtn();
+    const share = screen.getByRole("button", { name: "Share" });
+    await user.click(share);
+    expect(await screen.findByRole("heading", { name: "Share Summer 24" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Share Summer 24" })).toBeNull());
+    expect(document.activeElement).toBe(share); // focus goes back to the button that opened it
+  });
+  it("explains the scratch pad: scratch, unpublished changes, then published", async () => {
+    const first = setup({ savedAt: undefined });
+    await previewBtn();
+    expect(screen.getByRole("region", { name: "Publishing" }).textContent).toContain("Nobody can open this disk until you publish it.");
+    first.unmount();
+    useStore.getState().markDirty("d1");
+    const second = setup();
+    await previewBtn();
+    expect(screen.getByRole("region", { name: "Publishing" }).textContent).toContain("Recipients still see the last published version until you publish.");
+    second.unmount();
+    useStore.getState().markSaved("d1");
+    setup();
+    await previewBtn();
+    expect(screen.getByRole("region", { name: "Publishing" }).textContent).toContain("Recipients see this version.");
+  });
   it("is disabled when the server reports pending uploads", async () => {
     setup({ pendingUploadCount: 1 });
     expect(((await previewBtn()) as HTMLButtonElement).disabled).toBe(true);

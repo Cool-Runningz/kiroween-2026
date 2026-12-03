@@ -56,15 +56,15 @@ describe("DeskBar", () => {
   it("keeps one persistent status region that reports each save state", () => {
     const { rerender, props } = setup({ saveState: "clean" });
     const region = screen.getByRole("status");
-    expect(region.textContent).toBe("Saved");
+    expect(region.textContent).toBe("Published");
     rerender(<DeskBar {...props} saveState="clean" savedAt="2026-01-02T12:00:00Z" />);
-    expect(region.textContent).toMatch(/^Saved .*2026/);
+    expect(region.textContent).toMatch(/^Published .*2026/);
     rerender(<DeskBar {...props} saveState="unknown" />);
-    expect(region.textContent).toBe("Never saved");
+    expect(region.textContent).toBe("Not published yet");
     for (const [state, text] of [
-      ["unsaved", "Unsaved changes"],
-      ["saving", "Saving…"],
-      ["saved", "Saved"],
+      ["unsaved", "Unpublished changes"],
+      ["saving", "Publishing…"],
+      ["saved", "Published"],
     ] as const) {
       rerender(<DeskBar {...props} saveState={state} />);
       expect(screen.getByRole("status")).toBe(region);
@@ -76,27 +76,35 @@ describe("DeskBar", () => {
     setup();
     expect(screen.getByRole("link", { name: /My disks/ }).getAttribute("href")).toBe("/disks");
   });
+
+  it("the Floppygram wordmark links home", () => {
+    setup();
+    expect(screen.getByRole("link", { name: "Floppygram" }).getAttribute("href")).toBe("/");
+  });
   it("disables Save with a stated reason while uploads are pending", () => {
     setup({ uploadsPending: true });
-    const save = screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement;
+    const save = screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     const note = document.getElementById(save.getAttribute("aria-describedby") ?? "");
-    expect(note?.textContent).toBe("Save is paused until uploads finish.");
+    expect(note?.textContent).toBe("Publishing is paused until uploads finish.");
   });
 
-  it("allows Save when nothing changed and no uploads are pending, and disables it while saving", async () => {
+  it("allows Save only when there are unpublished changes, and disables it while saving", async () => {
     const user = userEvent.setup();
     const { props, rerender } = setup({ saveState: "clean" });
-    const save = screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement;
+    const cleanSave = screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
+    expect(cleanSave.disabled).toBe(true);
+    rerender(<DeskBar {...props} saveState="unsaved" />);
+    const save = screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement;
     expect(save.disabled).toBe(false);
     expect(save.hasAttribute("aria-describedby")).toBe(false);
     await user.click(save);
     expect(props.onSave).toHaveBeenCalledTimes(1);
     rerender(<DeskBar {...props} saveState="saving" />);
-    expect((screen.getByRole("button", { name: "Save disk" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("tabs through Add slot, mute, then Save in order", async () => {
+  it("tabs through wordmark, My disks, Add slot, mute, then Save in order", async () => {
     const user = userEvent.setup();
     render(
       <DeskBar
@@ -109,13 +117,15 @@ describe("DeskBar", () => {
       />,
     );
     await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Floppygram" }));
+    await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: /My disks/ }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add letter" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Mute sounds" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save disk" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Publish" }));
   });
 
   it("has no axe violations in the unsaved, uploading and muted states", async () => {

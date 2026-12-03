@@ -63,7 +63,7 @@ describe("Remove", () => {
     await user.keyboard("{Enter}");
     await waitFor(() => expect(screen.queryByRole("button", { name: /^Remove link/ })).toBeNull());
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText(/Link removed\. Recipients still see the last saved version until you save\./, { selector: "[role='status']" })).toBeTruthy();
+    expect(screen.getByText(/Link removed\. Recipients still see the last published version until you publish\./, { selector: "[role='status']" })).toBeTruthy();
     expect(useStore.getState().dirtyByDisk["d1"]).toBe(true);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open letter: Dear Sam" })));
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
@@ -132,7 +132,7 @@ describe("Edit", () => {
     expect(useStore.getState().filesByDisk["d1"]!.map((f) => f.fileId)).toEqual(["n2"]);
     expect(useStore.getState().dirtyByDisk["d1"]).toBe(true);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Open letter: Dear Sam, hi" })));
-    expect(screen.getByText(/Letter changed\. Recipients still see the last saved version/, { selector: "[role='status']" })).toBeTruthy();
+    expect(screen.getByText(/Letter changed\. Recipients still see the last published version/, { selector: "[role='status']" })).toBeTruthy();
   });
 
   it("opens the edit form from the item modal, closing the modal, and Cancel makes no request", async () => {

@@ -242,7 +242,7 @@ export function uploadStatusNote(uploads: Record<string, UploadRowState>, diskId
   const failed = failedCount(uploads, diskId);
   const active = pending - failed;
   const plural = (n: number) => `${n} ${n === 1 ? "photo" : "photos"}`;
-  if (active > 0) return `${plural(active)} still uploading. Save is paused until they finish.`;
-  if (failed > 0) return `${plural(failed)} didn't upload. Try again or remove ${failed === 1 ? "it" : "them"}. Save is paused until then.`;
+  if (active > 0) return `${plural(active)} still uploading. Publishing is paused until they finish.`;
+  if (failed > 0) return `${plural(failed)} didn't upload. Try again or remove ${failed === 1 ? "it" : "them"}. Publishing is paused until then.`;
   return "";
 }
