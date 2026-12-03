@@ -68,7 +68,7 @@ export default function ItemModal({ file, onClose, onEdit, onRemove, closeLabel 
       ) : null}
 
       {file.type === "note" ? (
-        <div className="paper-lines mt-5 max-h-[55vh] overflow-y-auto bg-paper-2 px-6 py-5">
+        <div className="paper-lines mt-5 max-h-[55vh] overflow-y-auto bg-paper-2 px-6 pb-8 pt-8 [background-attachment:local]">
           <p className="whitespace-pre-wrap break-words font-type text-base leading-8">{file.text}</p>
         </div>
       ) : null}
