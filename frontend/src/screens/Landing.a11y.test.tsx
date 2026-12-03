@@ -37,22 +37,42 @@ describe("Landing", () => {
   });
 
   it("makes the skip link the first tab stop, then reaches the real links in order", async () => {
+    useStore.setState({ managementToken: "tok" });
     const user = userEvent.setup();
     render(<Router />);
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Skip to content" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "How it works" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Floppygram" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "My disks" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Make a disk" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Make a floppy disk" }));
   });
-
-  it("navigates to the new disk screen from Make a disk", async () => {
+  it("hides the My disks link when this browser has no token", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await user.click(screen.getByRole("link", { name: "Make a disk" }));
+    expect(screen.queryByRole("link", { name: "My disks" })).toBeNull();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Make a floppy disk" }));
+  });
+  it("links the wordmark back to the landing page from inner screens", async () => {
+    const user = userEvent.setup();
+    render(<Router />);
+    await user.click(screen.getByRole("link", { name: "Make a floppy disk" }));
+    expect(window.location.pathname).toBe("/disks/new");
+    const mark = screen.getByRole("link", { name: "Floppygram" });
+    expect(mark.getAttribute("href")).toBe("/");
+    await user.click(mark);
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { level: 1, name: "Give someone a disk." })).toBeTruthy();
+  });
+  it("navigates to the new disk screen from Make a floppy disk", async () => {
+    const user = userEvent.setup();
+    render(<Router />);
+    await user.click(screen.getByRole("link", { name: "Make a floppy disk" }));
     expect(window.location.pathname).toBe("/disks/new");
     expect(screen.getByRole("heading", { level: 1, name: "New disk" })).toBeTruthy();
   });

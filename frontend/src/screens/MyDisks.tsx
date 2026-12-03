@@ -5,6 +5,7 @@ import ShareDialog from "../components/ShareDialog";
 import Btn from "../components/Btn";
 import Floppy from "../components/Floppy";
 import LiveRegion from "../components/LiveRegion";
+import Wordmark from "../components/Wordmark";
 import Screen, { ScreenHeading } from "../components/Screen";
 import Sleeve from "../components/Sleeve";
 import type { PublicDisk } from "../api/disks";
@@ -216,6 +217,7 @@ export default function MyDisks() {
 
   return (
     <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 py-10 text-paper">
+      <Wordmark className="mb-6" />
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
         <div>
           <p aria-hidden="true" className="font-hand text-4xl text-mustard">
@@ -286,7 +288,7 @@ export default function MyDisks() {
           {shelfEmpty && (
             <div className="mt-6">
               <Btn variant="paper" to={routePaths.diskNew()}>
-                Make a disk
+                Make a floppy disk
               </Btn>
             </div>
           )}

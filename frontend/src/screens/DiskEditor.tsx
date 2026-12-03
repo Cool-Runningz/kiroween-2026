@@ -12,6 +12,7 @@ import { saveStatusText, type DeskSaveState } from "../components/DeskBar";
 import LiveRegion from "../components/LiveRegion";
 import MuteToggle from "../components/MuteToggle";
 import StaleBanner from "../components/StaleBanner";
+import Wordmark from "../components/Wordmark";
 import RadioGroup, { type RadioOption } from "../components/RadioGroup";
 import Screen, { ScreenHeading } from "../components/Screen";
 import {
@@ -339,7 +340,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
 
       {/* The bench: the disk stays in view while you edit. */}
       <section className="desk-felt relative flex flex-col items-center px-5 pb-8 pt-6 text-paper lg:justify-center lg:px-10 lg:py-10">
-        <span className="self-start font-display text-xl font-extrabold tracking-tight">Floppygram</span>
+        <Wordmark className="self-start" />
         <p aria-hidden="true" className="mt-2 self-start font-hand text-3xl text-mustard">
           this is what they will open
         </p>

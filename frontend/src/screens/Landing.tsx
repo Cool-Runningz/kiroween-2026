@@ -1,16 +1,21 @@
-import type { MouseEvent } from "react";
 import Btn from "../components/Btn";
 import Crt from "../components/Crt";
 import Floppy from "../components/Floppy";
 import Polaroid from "../components/Polaroid";
 import Screen, { APP_NAME, ScreenHeading } from "../components/Screen";
 import Sticky from "../components/Sticky";
+import Wordmark from "../components/Wordmark";
 import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 import Link from "../router/Link";
 import { routePaths } from "../router/routes";
+import { useStore } from "../store";
 
 const HAND = "Caveat, cursive";
-const STEPS_ID = "how-it-works";
+const STEPS = [
+  { title: "Fill it", body: "Add photos, a letter and a few links.", rotate: -2 },
+  { title: "Label it", body: "Pick a color and write the label.", rotate: 1.5 },
+  { title: "Hand it over", body: "Send one private link.", rotate: -1 },
+];
 
 /** Static stand-ins for the frame's sample photos. No network requests. */
 function DockArt() {
@@ -41,13 +46,8 @@ function PancakesArt() {
 
 export default function Landing({ notice }: { notice?: string }) {
   const reduced = usePrefersReducedMotion();
-  const showSteps = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    const steps = document.getElementById(STEPS_ID);
-    steps?.focus();
-    steps?.scrollIntoView?.({ block: "center" });
-  };
-
+  // Boolean only: the token itself never reaches this component.
+  const hasDisks = useStore((s) => s.managementToken !== null);
   return (
     <Screen
       title={APP_NAME}
@@ -55,23 +55,22 @@ export default function Landing({ notice }: { notice?: string }) {
       className="desk-felt relative flex min-h-screen w-full flex-col overflow-hidden text-paper lg:flex-row"
     >
       <header className="relative z-20 flex items-center justify-between px-6 py-7 lg:absolute lg:inset-x-0 lg:top-0 lg:px-12">
-        <div className="font-display text-xl font-extrabold tracking-tight">{APP_NAME}</div>
-        <nav aria-label="Main" className="flex items-center gap-8 font-mono text-xs uppercase tracking-widest">
-          <a href={`#${STEPS_ID}`} onClick={showSteps} className="underline decoration-mustard decoration-2 underline-offset-4">
-            How it works
-          </a>
-          <Link to={routePaths.disks()}>My disks</Link>
-        </nav>
+        <Wordmark />
+        {hasDisks && (
+          <nav aria-label="Main" className="font-mono text-xs uppercase tracking-widest">
+            <Link to={routePaths.disks()}>My disks</Link>
+          </nav>
+        )}
       </header>
 
-      <section className="relative z-10 flex flex-col justify-center px-6 pb-12 pt-6 lg:w-[52%] lg:pl-16 lg:pr-4 lg:pt-0">
+      <section className="relative z-10 flex flex-col justify-center px-6 pb-12 pt-6 lg:w-[52%] lg:pl-16 lg:pb-12 lg:pr-4 lg:pt-24">
         {notice && (
           <p className="mb-6 max-w-md bg-paper p-4 text-ink shadow-[3px_3px_0_var(--color-ink)]">{notice}</p>
         )}
         <p className="mb-4 font-hand text-4xl text-mustard" style={{ transform: "rotate(-2deg)" }}>
           a little gift, saved to disk
         </p>
-        <ScreenHeading className="font-display text-6xl font-extrabold leading-[0.88] tracking-[-0.035em] lg:text-[110px]">
+        <ScreenHeading className="font-display text-6xl font-extrabold leading-[0.88] tracking-[-0.035em] lg:text-[88px]">
           Give someone a disk.
         </ScreenHeading>
         <p className="mt-8 max-w-md text-xl leading-snug text-paper/90">
@@ -79,25 +78,22 @@ export default function Landing({ notice }: { notice?: string }) {
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-6">
           <Btn to={routePaths.diskNew()} className="!px-9 !py-4 !text-sm">
-            Make a disk
+            Make a floppy disk
           </Btn>
-          <span className="font-hand text-3xl text-paper/85">no account. ~5 minutes.</span>
+          <span className="font-hand text-3xl text-paper/85">no account required</span>
         </div>
-        <ol
-          id={STEPS_ID}
-          tabIndex={-1}
-          aria-label="How it works"
-          className="mt-14 flex flex-wrap gap-x-10 gap-y-3 font-mono text-xs uppercase tracking-widest text-paper/80"
-        >
-          <li>
-            <b className="mr-2 text-xl text-mustard">01</b>Fill it
-          </li>
-          <li>
-            <b className="mr-2 text-xl text-mustard">02</b>Label it
-          </li>
-          <li>
-            <b className="mr-2 text-xl text-mustard">03</b>Hand it over
-          </li>
+        <ol aria-label="How it works" className="mt-14 flex flex-wrap gap-x-5 gap-y-6">
+          {STEPS.map((step, i) => (
+            <li
+              key={step.title}
+              className="w-40 border-t-[6px] border-tomato bg-paper px-4 pb-4 pt-3 text-ink shadow-[4px_4px_0_rgba(0,0,0,.35)]"
+              style={{ transform: `rotate(${step.rotate}deg)` }}
+            >
+              <b className="block font-display text-5xl font-extrabold leading-none">0{i + 1}</b>
+              <span className="mt-2 block font-display text-xl font-extrabold leading-tight">{step.title}</span>
+              <span className="mt-1 block text-sm leading-snug text-ink/80">{step.body}</span>
+            </li>
+          ))}
         </ol>
       </section>
 
@@ -106,11 +102,11 @@ export default function Landing({ notice }: { notice?: string }) {
         <Polaroid art={<DockArt />} caption="The dock, 6:40am" width={210} rotate={-8} className="absolute" style={{ left: 40, top: 90 }} />
         <Polaroid art={<PancakesArt />} caption="Burnt, but ours" width={190} rotate={7} className="absolute" style={{ left: 330, top: 120 }} />
         <div className="absolute left-[50px] top-[300px]" style={{ transform: "rotate(-10deg)", filter: "drop-shadow(0 18px 22px rgba(0,0,0,.5))" }}>
-          <Floppy size={340} color="#d8452a" font={HAND} title="SUMMER_24" subtitle="for Maya" />
+          <Floppy size={340} color="#d8452a" font={HAND} title="SUMMER_90" subtitle="for Maya" />
         </div>
-        <Crt width={250} diskName="SUMMER_24" className="absolute bottom-16 right-8">
+        <Crt width={250} diskName="SUMMER_90" className="absolute bottom-16 right-8">
           <p className="glow text-[20px] leading-[1.1]">
-            A:\SUMMER_24
+            A:\SUMMER_90
             <br />
             <span className="text-phos-dim">8 ITEMS</span>
             <br />

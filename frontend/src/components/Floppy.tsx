@@ -74,8 +74,8 @@ export default function Floppy({
       <rect x="54" y="4" width="96" height="62" fill={`url(#m${id})`} stroke="rgba(0,0,0,.3)" strokeWidth="1" />
       <rect x="116" y="14" width="20" height="42" fill="rgba(30,30,40,.8)" />
       {/* label */}
-      <rect x="26" y="96" width="152" height="92" rx="3" fill={LABEL_PAPER} stroke="rgba(0,0,0,.12)" strokeWidth="1" />
-      <rect x="26" y="96" width="152" height="18" fill={INK} fillOpacity=".9" />
+      <rect x="22" y="96" width="164" height="92" rx="3" fill={LABEL_PAPER} stroke="rgba(0,0,0,.12)" strokeWidth="1" />
+      <rect x="22" y="96" width="164" height="18" fill={INK} fillOpacity=".9" />
       {edition !== "none" && (
         <text x="34" y="108" fontSize="9" letterSpacing="1.6" fill="#f6ecd9" fontFamily="'IBM Plex Mono', ui-monospace, monospace">
           {editionName(edition).toUpperCase()}

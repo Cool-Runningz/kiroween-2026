@@ -152,11 +152,11 @@ describe("My Disks", () => {
     expect(urls.every((u) => !u.includes("/shared"))).toBe(true);
   });
 
-  it("shows the empty shelf with a Make a disk link", async () => {
+  it("shows the empty shelf with a Make a floppy disk link", async () => {
     stubFetch(() => json({ disks: [] }));
     const { container } = render(<Router />);
     await screen.findByRole("heading", { level: 2, name: "Your shelf is empty." });
-    expect(screen.getByRole("link", { name: "Make a disk" }).getAttribute("href")).toBe("/disks/new");
+    expect(screen.getByRole("link", { name: "Make a floppy disk" }).getAttribute("href")).toBe("/disks/new");
     const results = await axe.run(container, axeOptions);
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   });
