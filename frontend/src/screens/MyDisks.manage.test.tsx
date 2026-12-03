@@ -76,7 +76,7 @@ afterEach(() => {
 });
 
 const names = () =>
-  within(screen.getByRole("list", { name: "Your disks" }))
+  within(screen.getByRole("list", { name: "Your floppies" }))
     .getAllByRole("heading", { level: 2 })
     .map((h) => h.textContent);
 
@@ -84,12 +84,12 @@ describe("My Disks rename", () => {
   it("renames with only the draft fields, announces the Save caveat, and returns focus", async () => {
     const user = userEvent.setup();
     const { container } = render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     const opener = screen.getByRole("button", { name: "Rename Summer" });
     await user.click(opener);
 
     const dialog = screen.getByRole("dialog", { name: "Rename Summer" });
-    const input = within(dialog).getByRole("textbox", { name: "Disk name" });
+    const input = within(dialog).getByRole("textbox", { name: "Floppy name" });
     expect(document.activeElement).toBe(input);
     expect(dialog.textContent).toContain("after you publish");
     expect(dialog.classList.contains("on-paper")).toBe(true);
@@ -131,7 +131,7 @@ describe("My Disks rename", () => {
   it("rejects a From line over 25 characters without writing, and focuses it", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Rename Summer" }));
     const dialog = screen.getByRole("dialog");
     const from = within(dialog).getByRole("textbox", { name: "From" });
@@ -146,7 +146,7 @@ describe("My Disks rename", () => {
   it("closes on Escape without writing", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Rename Boo" }));
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -158,13 +158,13 @@ describe("My Disks rename", () => {
     onUpdate = () => json({ code: "INTERNAL_ERROR", error: "secret detail" }, 500);
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Rename Summer" }));
     const dialog = screen.getByRole("dialog");
-    await user.type(within(dialog).getByRole("textbox", { name: "Disk name" }), "!");
+    await user.type(within(dialog).getByRole("textbox", { name: "Floppy name" }), "!");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect((await within(dialog).findByRole("alert")).textContent).toBe("Something went wrong. Try again.");
-    expect((within(dialog).getByRole("textbox", { name: "Disk name" }) as HTMLInputElement).value).toBe("Summer!");
+    expect((within(dialog).getByRole("textbox", { name: "Floppy name" }) as HTMLInputElement).value).toBe("Summer!");
   });
 });
 
@@ -172,7 +172,7 @@ describe("My Disks delete", () => {
   it("names the disk, focuses Keep it, never mentions sharing, and Keep it deletes nothing", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     const dialog = screen.getByRole("alertdialog", { name: "Throw away Summer?" });
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Keep it" }));
@@ -194,7 +194,7 @@ describe("My Disks delete", () => {
   it("deletes, removes the card, announces, and focuses the next card", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     expect(names()).toEqual(["Summer", "Moving day", "Boo"]);
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
@@ -214,11 +214,11 @@ describe("My Disks delete", () => {
     );
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     await screen.findByRole("heading", { level: 2, name: "Your shelf is empty." });
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("link", { name: "+ New disk" })));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("link", { name: "+ New floppy" })));
   });
 
   it("shows Still deleting on OPERATION_IN_PROGRESS, retries after Retry-After, then succeeds", async () => {
@@ -227,7 +227,7 @@ describe("My Disks delete", () => {
       n < 3 ? json({ code: "OPERATION_IN_PROGRESS", error: "busy" }, 409, { "Retry-After": "2" }) : json({ diskId: "a" });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     const dialog = await screen.findByRole("alertdialog");
@@ -249,7 +249,7 @@ describe("My Disks delete", () => {
     onDelete = (n) => (n <= 5 ? json({ code: "OPERATION_IN_PROGRESS", error: "busy" }, 409) : json({ diskId: "a" }));
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     for (let i = 0; i < 6; i += 1) await act(() => vi.advanceTimersByTimeAsync(2100)); // fallback wait is 2 s
@@ -266,7 +266,7 @@ describe("My Disks delete", () => {
     onDelete = (n) => (n === 1 ? json({ code: "OPERATION_IN_PROGRESS", error: "busy" }, 409, { "Retry-After": "1" }) : json({ code: "NOT_FOUND", error: "gone" }, 404));
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Boo" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     await act(() => vi.advanceTimersByTimeAsync(1100));
@@ -278,7 +278,7 @@ describe("My Disks delete", () => {
     onDelete = () => json({ code: "UNAUTHORIZED", error: "no" }, 401);
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -290,7 +290,7 @@ describe("My Disks delete", () => {
     onDelete = () => json({ code: "INTERNAL_ERROR", error: "x" }, 500);
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     await user.click(screen.getByRole("button", { name: "Delete Summer" }));
     await user.click(screen.getByRole("button", { name: "Delete forever" }));
     const dialog = screen.getByRole("alertdialog");

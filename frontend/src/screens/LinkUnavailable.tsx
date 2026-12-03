@@ -14,12 +14,12 @@ interface LinkUnavailableProps {
 const COPY: Record<UnavailableReason, { crt: string; heading: string; explanation: string }> = {
   missing: {
     crt: "NOTHING LIVES AT THIS ADDRESS.",
-    heading: "We can't find that disk.",
+    heading: "We can't find that floppy.",
     explanation: "Check that the whole link was copied, including the end.",
   },
   off: {
     crt: "THE OWNER TURNED THIS LINK OFF.",
-    heading: "This disk was taken back.",
+    heading: "This floppy was taken back.",
     explanation: "The person who sent it turned the link off. Ask them for a new one.",
   },
 };
@@ -28,7 +28,7 @@ const felt = "desk-felt relative flex min-h-screen w-full flex-wrap items-center
 
 /**
  * The recipient's dead end (Requirement 11). Shows nothing about any disk: no name, creator or files,
- * and only one generic reason for every 404. There is no retry control; "Make your own disk" is a
+ * and only one generic reason for every 404. There is no retry control; "Make your own floppy" is a
  * full page load of `/`, which also drops the Sharing_Token from memory.
  */
 export default function LinkUnavailable({ reason }: LinkUnavailableProps) {
@@ -65,7 +65,7 @@ export default function LinkUnavailable({ reason }: LinkUnavailableProps) {
             href="/"
             className="inline-block bg-paper px-6 py-3 font-mono text-xs font-medium uppercase tracking-widest text-ink shadow-[4px_4px_0_#e6a92b]"
           >
-            Make your own disk
+            Make your own floppy
           </a>
         </div>
         <div className="mt-10">

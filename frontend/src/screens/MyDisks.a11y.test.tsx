@@ -77,8 +77,8 @@ describe("My Disks", () => {
   it("shows a loading status, then the shelf, with no axe violations and one list call", async () => {
     const fetchFn = stubFetch(() => json({ disks: DISKS }));
     const { container } = render(<Router />);
-    expect(screen.getAllByRole("status").some((r) => r.textContent === "Loading your disks")).toBe(true);
-    await screen.findByRole("list", { name: "Your disks" });
+    expect(screen.getAllByRole("status").some((r) => r.textContent === "Loading your floppies")).toBe(true);
+    await screen.findByRole("list", { name: "Your floppies" });
     expect(fetchFn).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole("main")).toHaveLength(1);
@@ -119,7 +119,7 @@ describe("My Disks", () => {
   it("shows an icon beside Shared and Link off, as decoration beside the words", async () => {
     stubFetch(() => json({ disks: DISKS }));
     const { container } = render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
     const shared = container.querySelector('[data-disk-sharing="a"]') as HTMLElement;
     const off = container.querySelector('[data-disk-sharing="c"]') as HTMLElement;
     expect(shared.textContent).toBe("Shared");
@@ -132,10 +132,10 @@ describe("My Disks", () => {
     stubFetch(() => json({ disks: DISKS }));
     const user = userEvent.setup();
     render(<Router />);
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
 
     const nameOrder = () =>
-      within(screen.getByRole("list", { name: "Your disks" }))
+      within(screen.getByRole("list", { name: "Your floppies" }))
         .getAllByRole("heading", { level: 2 })
         .map((h) => h.textContent);
     expect(nameOrder()).toEqual(["Summer", "moving day", "Boo"]);
@@ -147,7 +147,7 @@ describe("My Disks", () => {
 
     await user.clear(screen.getByRole("searchbox"));
     await user.type(screen.getByRole("searchbox"), "zzz");
-    expect(screen.getByRole("heading", { level: 2, name: 'No disks match "zzz".' })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: 'No floppies match "zzz".' })).toBeTruthy();
   });
 
   it("reaches Edit by keyboard and opens that disk", async () => {
@@ -195,7 +195,7 @@ describe("My Disks", () => {
     expect(alert.textContent).not.toContain("boom");
     fail = false;
     await user.click(screen.getByRole("button", { name: "Try again" }));
-    await screen.findByRole("list", { name: "Your disks" });
+    await screen.findByRole("list", { name: "Your floppies" });
   });
 
   it("hands a 401 to the global unauthorized alert instead of its own message", async () => {

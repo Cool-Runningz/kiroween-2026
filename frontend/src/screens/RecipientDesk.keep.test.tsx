@@ -146,7 +146,7 @@ describe("recipient item modal", () => {
     await user.click(screen.getByRole("button", { name: "Keep this" }));
     await waitFor(() => expect(useRecipientStore.getState().status).toBe("off"));
     expect(useRecipientStore.getState().openItemFileId).toBeNull();
-    await waitFor(() => expect(document.body.textContent).toContain("This disk was taken back."));
+    await waitFor(() => expect(document.body.textContent).toContain("This floppy was taken back."));
     expect(assign).not.toHaveBeenCalled();
   });
 

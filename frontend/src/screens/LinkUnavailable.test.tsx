@@ -38,8 +38,8 @@ afterEach(() => {
 
 describe("LinkUnavailable", () => {
   it.each([
-    ["missing", "We can't find that disk.", "NOTHING LIVES AT THIS ADDRESS.", /whole link was copied/],
-    ["off", "This disk was taken back.", "THE OWNER TURNED THIS LINK OFF.", /turned the link off/],
+    ["missing", "We can't find that floppy.", "NOTHING LIVES AT THIS ADDRESS.", /whole link was copied/],
+    ["off", "This floppy was taken back.", "THE OWNER TURNED THIS LINK OFF.", /turned the link off/],
   ] as const)("shows the %s variant with one h1, an alert, a way out and no axe violations", async (reason, heading, crtLine, explanation) => {
     const { container } = render(<LinkUnavailable reason={reason} />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
@@ -51,7 +51,7 @@ describe("LinkUnavailable", () => {
     expect(alert.textContent).toContain("INSERT DISK_");
     expect(screen.getByText(explanation)).toBeTruthy();
     expect(screen.getByText("nothing's wrong with your computer")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Make your own disk" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Make your own floppy" }).getAttribute("href")).toBe("/");
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByText(/try again/i)).toBeNull();
     expect(container.textContent).not.toMatch(/☺/);
@@ -79,7 +79,7 @@ describe("RecipientFlow unavailable results", () => {
   it("404 shows the generic screen and reveals nothing about any disk, with no retry", async () => {
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(404, "NOT_FOUND", "Disk Summer 24 by Maya"));
     const { container } = mount();
-    await screen.findByRole("heading", { level: 1, name: "We can't find that disk." });
+    await screen.findByRole("heading", { level: 1, name: "We can't find that floppy." });
     expect(container.textContent).not.toMatch(/Summer|Maya|taken back|turned/);
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
@@ -88,7 +88,7 @@ describe("RecipientFlow unavailable results", () => {
   it("410 shows the taken-back variant and moves focus to the h1", async () => {
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
     mount();
-    const h1 = await screen.findByRole("heading", { level: 1, name: "This disk was taken back." });
+    const h1 = await screen.findByRole("heading", { level: 1, name: "This floppy was taken back." });
     await waitFor(() => expect(document.activeElement).toBe(h1));
     expect(screen.getByRole("alert").textContent).toContain("THE OWNER TURNED THIS LINK OFF.");
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
@@ -97,7 +97,7 @@ describe("RecipientFlow unavailable results", () => {
   it("a malformed link shows the same missing screen with no Backend call", async () => {
     window.history.replaceState(null, "", "/d#s=short");
     render(<Router />);
-    await screen.findByRole("heading", { level: 1, name: "We can't find that disk." });
+    await screen.findByRole("heading", { level: 1, name: "We can't find that floppy." });
     expect(getPublishedView).not.toHaveBeenCalled();
     await act(async () => {});
   });

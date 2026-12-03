@@ -171,7 +171,7 @@ describe("ShareDialog", () => {
     render(<Host />);
     await openDialog(user);
     expect(screen.getByRole("switch", { name: "Share link" })).toHaveProperty("disabled", true);
-    expect(screen.getByText("Publish the disk first. Nobody can open it until it has been published once.")).toBeTruthy();
+    expect(screen.getByText("Publish the floppy first. Nobody can open it until it has been published once.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Make a new link" })).toBeNull();
     expect(await axeViolations()).toEqual([]);
   });

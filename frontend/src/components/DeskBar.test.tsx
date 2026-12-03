@@ -74,7 +74,7 @@ describe("DeskBar", () => {
 
   it("links back to My Disks with a real href", () => {
     setup();
-    expect(screen.getByRole("link", { name: /My disks/ }).getAttribute("href")).toBe("/disks");
+    expect(screen.getByRole("link", { name: /My floppies/ }).getAttribute("href")).toBe("/disks");
   });
 
   it("the Floppygram wordmark links home", () => {
@@ -104,7 +104,7 @@ describe("DeskBar", () => {
     expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("tabs through wordmark, My disks, Add slot, mute, then Save in order", async () => {
+  it("tabs through wordmark, My floppies, Add slot, mute, then Save in order", async () => {
     const user = userEvent.setup();
     render(
       <DeskBar
@@ -119,7 +119,7 @@ describe("DeskBar", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Floppygram" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: /My disks/ }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: /My floppies/ }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add letter" }));
     await user.tab();

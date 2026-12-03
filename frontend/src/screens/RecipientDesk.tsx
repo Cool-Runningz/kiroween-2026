@@ -114,7 +114,7 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
       <ScreenHeading className="sr-only">{`Desk for ${disk.name}`}</ScreenHeading>
       <RecipientBar diskName={disk.name} creatorLabel={from} muted={muted} onToggleMute={() => setMuted(!muted)} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside aria-label="Disk drive" className="w-full shrink-0 p-6 lg:w-[340px]">
+        <aside aria-label="Floppy drive" className="w-full shrink-0 p-6 lg:w-[340px]">
           <Crt width={300} style={{ maxWidth: "100%" }} diskName="DISK A:" diskColor={plastic}>
             <div className="glow text-[22px] leading-[1.1]">
               <p className="break-words">{`A:\\${disk.name}`}</p>
@@ -146,14 +146,14 @@ export default function RecipientDesk({ view, onEject }: RecipientDeskProps) {
           </button>
         </aside>
 
-        <section ref={deskRef} aria-label="Things on the disk" className="min-w-0 flex-1 px-4 pb-16 pt-2 sm:px-8">
+        <section ref={deskRef} aria-label="Things on the floppy" className="min-w-0 flex-1 px-4 pb-16 pt-2 sm:px-8">
           {count === 0 ? (
             <div className="mt-10 flex flex-wrap items-start gap-10">
               <p className="flex min-h-[240px] w-full max-w-[420px] items-center justify-center border-2 border-dashed border-paper/70 p-4 text-center font-hand text-4xl leading-9 text-paper">
                 nothing on the desk yet
               </p>
               <Sticky rotate={-3} width={230} className="mt-6 max-w-full">
-                This disk is empty. {from || "The sender"} may still be filling it. Try this link again later.
+                This floppy is empty. {from || "The sender"} may still be filling it. Try this link again later.
               </Sticky>
             </div>
           ) : (

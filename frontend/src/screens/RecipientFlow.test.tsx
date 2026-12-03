@@ -64,7 +64,7 @@ describe("RecipientFlow sleeve", () => {
     let resolve!: (v: PublishedView) => void;
     vi.mocked(getPublishedView).mockReturnValue(new Promise((r) => (resolve = r)));
     const { container } = mount();
-    expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Getting your disk");
+    expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Getting your floppy");
     expect(screen.queryByText(/Maya|Summer/)).toBeNull();
     expect(await violations(container)).toEqual([]);
     await act(async () => resolve(view()));
@@ -78,7 +78,7 @@ describe("RecipientFlow sleeve", () => {
     expect(screen.queryByRole("button", { name: "Skip the intro" })).toBeNull(); // there is no way to skip
     expect(screen.getByRole("link", { name: "Floppygram" }).getAttribute("href")).toBe("/"); // a way home
     expect(screen.queryByText(/SECRET LETTER BODY/)).toBeNull();
-    expect(document.title).toBe("A disk for you · Floppygram");
+    expect(document.title).toBe("A floppy for you · Floppygram");
     expect(await violations(container)).toEqual([]);
   });
 
@@ -120,7 +120,7 @@ describe("RecipientFlow sleeve", () => {
     expect(startSound).toHaveBeenCalledWith({ playSounds: true });
     const reading = await screen.findByRole("heading", { level: 1, name: /reading it/ });
     await waitFor(() => expect(document.activeElement).toBe(reading));
-    expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Reading your disk page");
+    expect(screen.getAllByRole("status").map((n) => n.textContent)).toContain("Reading your floppy page");
     await viewItems(user);
     expect(await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" })).toBeTruthy();
     // One load on arrival, one re-check when leaving the sleeve (B-1).
@@ -132,7 +132,7 @@ describe("RecipientFlow sleeve", () => {
     mount();
     await user.click(await screen.findByRole("button", { name: "Open it" }));
     await screen.findByRole("heading", { level: 1, name: /reading it/ });
-    await user.click(screen.getByRole("button", { name: "Eject disk" }));
+    await user.click(screen.getByRole("button", { name: "Eject floppy" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Maya sent you something." })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Open it" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Open it" }));
@@ -174,24 +174,24 @@ describe("RecipientFlow failures", () => {
 
   it("a malformed token shows Link unavailable with no Backend call", async () => {
     mount("#s=short");
-    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that disk." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that floppy." })).toBeTruthy();
     expect(getPublishedView).not.toHaveBeenCalled();
   });
 
   it("maps 404 to the missing screen and 410 to the taken-back screen", async () => {
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(404, "NOT_FOUND", "x"));
     mount();
-    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that disk." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that floppy." })).toBeTruthy();
     cleanup();
     useRecipientStore.getState().reset();
     vi.mocked(getPublishedView).mockRejectedValue(new ApiError(410, "LINK_OFF", "x"));
     mount();
-    expect(await screen.findByRole("heading", { level: 1, name: "This disk was taken back." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "This floppy was taken back." })).toBeTruthy();
   });
 });
 
 describe("RecipientFlow re-checks access when leaving the sleeve (B-1)", () => {
-  const takenBack = "This disk was taken back.";
+  const takenBack = "This floppy was taken back.";
 
   it("Open it after the link was turned off shows the taken-back screen, focused, with no axe violations", async () => {
     const user = userEvent.setup();

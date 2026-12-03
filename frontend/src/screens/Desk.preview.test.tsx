@@ -106,7 +106,7 @@ describe("Desk Preview button", () => {
     const { container } = setup({ savedAt: undefined });
     const btn = (await previewBtn()) as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
-    expect(screen.getByText("Publish the disk to preview it.")).toBeTruthy();
+    expect(screen.getByText("Publish the floppy to preview it.")).toBeTruthy();
     expect(btn.getAttribute("aria-describedby")).toBe("desk-preview-reason");
     expect(screen.queryByText("Finish uploads to preview.")).toBeNull();
     await user.click(btn);
@@ -118,7 +118,7 @@ describe("Desk Preview button", () => {
     setup({ savedAt: undefined, pendingUploadCount: 1 });
     expect(((await previewBtn()) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Finish uploads to preview.")).toBeTruthy();
-    expect(screen.queryByText("Publish the disk to preview it.")).toBeNull();
+    expect(screen.queryByText("Publish the floppy to preview it.")).toBeNull();
   });
   it("offers Share on the edit desk only after the disk has been published, and opens the Share dialog", async () => {
     const user = userEvent.setup({ delay: null });
@@ -138,7 +138,7 @@ describe("Desk Preview button", () => {
   it("explains the scratch pad: scratch, unpublished changes, then published", async () => {
     const first = setup({ savedAt: undefined });
     await previewBtn();
-    expect(screen.getByRole("region", { name: "Publishing" }).textContent).toContain("Nobody can open this disk until you publish it.");
+    expect(screen.getByRole("region", { name: "Publishing" }).textContent).toContain("Nobody can open this floppy until you publish it.");
     first.unmount();
     useStore.getState().markDirty("d1");
     const second = setup();

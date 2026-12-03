@@ -137,7 +137,7 @@ describe("RecipientReading", () => {
     const onEject = vi.fn();
     const onOpen = vi.fn();
     const { container } = render(<RecipientReading view={view(FILES)} onOpen={onOpen} onEject={onEject} />);
-    const eject = screen.getByRole("button", { name: "Eject disk" });
+    const eject = screen.getByRole("button", { name: "Eject floppy" });
     expect(eject.closest('[aria-hidden="true"]')).toBeNull(); // the drive decoration is hidden, the control is not
     expect(screen.queryByText("DISK READY.")).toBeNull(); // still reading
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
@@ -151,9 +151,9 @@ describe("RecipientReading", () => {
     render(<RecipientReading view={view(FILES)} onOpen={() => {}} onEject={onEject} />);
     const user = userEvent.setup();
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Eject disk" }));
-    expect(screen.getByRole("button", { name: "Eject disk" }).className).toContain("min-h-11");
-    expect(screen.getByRole("button", { name: "Eject disk" }).className).toContain("min-w-11");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Eject floppy" }));
+    expect(screen.getByRole("button", { name: "Eject floppy" }).className).toContain("min-h-11");
+    expect(screen.getByRole("button", { name: "Eject floppy" }).className).toContain("min-w-11");
     await user.keyboard("{Enter}");
     expect(onEject).toHaveBeenCalledTimes(1);
   });

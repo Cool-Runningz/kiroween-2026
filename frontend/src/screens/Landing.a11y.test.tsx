@@ -45,14 +45,14 @@ describe("Landing", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Floppygram" }));
     await user.tab();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "My disks" }));
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "My floppies" }));
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Make a floppy disk" }));
   });
-  it("hides the My disks link when this browser has no token", async () => {
+  it("hides the My floppies link when this browser has no token", async () => {
     const user = userEvent.setup();
     render(<Router />);
-    expect(screen.queryByRole("link", { name: "My disks" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "My floppies" })).toBeNull();
     await user.tab();
     await user.tab();
     await user.tab();
@@ -67,13 +67,13 @@ describe("Landing", () => {
     expect(mark.getAttribute("href")).toBe("/");
     await user.click(mark);
     expect(window.location.pathname).toBe("/");
-    expect(screen.getByRole("heading", { level: 1, name: "Give someone a disk." })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Give someone a floppy." })).toBeTruthy();
   });
   it("navigates to the new disk screen from Make a floppy disk", async () => {
     const user = userEvent.setup();
     render(<Router />);
     await user.click(screen.getByRole("link", { name: "Make a floppy disk" }));
     expect(window.location.pathname).toBe("/disks/new");
-    expect(screen.getByRole("heading", { level: 1, name: "New disk" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Customize it." })).toBeTruthy();
   });
 });

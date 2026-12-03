@@ -184,7 +184,7 @@ describe("recipient journey", () => {
     window.history.replaceState(null, "", "/d#t=some-management-token");
     replace.mockClear();
     render(<Router />);
-    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that disk." })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "We can't find that floppy." })).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(replace).not.toHaveBeenCalled();
     expect(window.location.hash).toBe("#t=some-management-token");
@@ -205,8 +205,8 @@ describe("recipient journey", () => {
     expect(sessionStorage.getItem("other-session-key")).toBe("x");
     expect(useStore.getState().managementToken).toBe(MGMT);
     const names = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
-    for (const n of names) expect(n).not.toMatch(/^(Add|Edit|Remove|Save|Rename|Share|Upload|Delete|My disks)/i);
-    expect(screen.queryByRole("link", { name: /my disks/i })).toBeNull();
+    for (const n of names) expect(n).not.toMatch(/^(Add|Edit|Remove|Save|Rename|Share|Upload|Delete|My floppies)/i);
+    expect(screen.queryByRole("link", { name: /my floppies/i })).toBeNull();
     expect(document.body.textContent).not.toContain(MGMT);
 
     for (const call of fetchSpy.mock.calls) {

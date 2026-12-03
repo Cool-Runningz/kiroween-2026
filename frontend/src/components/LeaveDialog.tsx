@@ -46,7 +46,7 @@ export default function LeaveDialog({
   const saveNote = uploading
     ? "Publish and leave is paused until the uploads finish."
     : saveBlocked
-      ? "Publishing is paused until you reload the disk."
+      ? "Publishing is paused until you reload the floppy."
       : "";
   // While saving the buttons stay focusable (aria-disabled) so focus is not dropped.
   const guard = (fn: () => void) => () => {
@@ -62,7 +62,7 @@ export default function LeaveDialog({
       widthClass="w-[min(92vw,480px)]"
     >
       <h2 id={HEADING_ID} className="font-display text-2xl font-extrabold">
-        Leave this disk?
+        Leave this floppy?
       </h2>
       {unsaved || !uploading ? (
         <p className="mt-3 text-base leading-6">

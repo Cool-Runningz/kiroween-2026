@@ -124,7 +124,7 @@ export default function SharePanel({ diskId, diskName }: SharePanelProps) {
     <>
       <div className={`mt-7 p-5 ${on ? "bg-mustard" : "border-2 border-dashed border-ink bg-ink/5"}`}>
         <p className="font-mono text-xs uppercase tracking-widest">
-          {on ? "Anyone with this link can open the published disk" : "Link is off"}
+          {on ? "Anyone with this link can open the published floppy" : "Link is off"}
         </p>
         {needsNewLink ? (
           <p className="mt-2 border-2 border-ink bg-paper px-3 py-2 text-base leading-snug">{NEEDS_NEW_LINK}</p>

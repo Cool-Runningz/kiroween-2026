@@ -100,7 +100,7 @@ function DiskCard({
           <button type="button" aria-label={`Rename ${disk.name}`} onClick={() => onRename(disk)} className={linkButton}>
             Rename
           </button>
-          {/* Nothing to share until the disk has been saved once. The dialog still guards this case. */}
+          {/* Nothing to share until the floppy has been saved once. The dialog still guards this case. */}
           {disk.savedAt && (
             <button
               type="button"
@@ -169,7 +169,7 @@ export default function MyDisks() {
   const finishRename = (updated: PublicDisk) => {
     replaceDisk(updated);
     setRenaming(null);
-    setAfter({ notice: `Updated ${updated.name}. Recipients see the changes after you publish the disk.` });
+    setAfter({ notice: `Updated ${updated.name}. Recipients see the changes after you publish the floppy.` });
   };
 
   // ModalShell returns focus to the Share button that opened the dialog. If that disk is gone, go to the next card.
@@ -189,7 +189,7 @@ export default function MyDisks() {
     removeDisk(diskId);
     setDeleting(null);
     setAfter({
-      notice: gone ? `${gone.name} was deleted.` : "The disk was deleted.",
+      notice: gone ? `${gone.name} was deleted.` : "The floppy was deleted.",
       focusDiskId: next && next.diskId !== diskId ? next.diskId : null,
     });
   };
@@ -201,13 +201,13 @@ export default function MyDisks() {
   };
 
   let announcement = "";
-  if (loading) announcement = "Loading your disks";
+  if (loading) announcement = "Loading your floppies";
   else if (status === "ready" && !shelfEmpty) {
-    announcement = `${shelf.length} ${shelf.length === 1 ? "disk" : "disks"} shown`;
+    announcement = `${shelf.length} ${shelf.length === 1 ? "floppy" : "floppies"} shown`;
   }
 
   return (
-    <Screen title="My disks" customHeading className="desk-felt relative min-h-screen w-full px-14 pb-10 pt-28 text-paper">
+    <Screen title="My floppies" customHeading className="desk-felt relative min-h-screen w-full px-14 pb-10 pt-28 text-paper">
       <Wordmark className="absolute left-6 top-7 z-20 lg:left-12" />
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
         <div>
@@ -215,7 +215,7 @@ export default function MyDisks() {
             your shelf
           </p>
           <ScreenHeading className="font-display text-7xl font-extrabold leading-none tracking-tight">
-            My disks
+            My floppies
           </ScreenHeading>
         </div>
         <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${mono}`}>
@@ -226,18 +226,18 @@ export default function MyDisks() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="disk name"
+              placeholder="floppy name"
               className="w-44 bg-transparent normal-case placeholder:text-paper/80"
             />
           </label>
           <Btn variant="paper" to={routePaths.diskNew()}>
-            + New disk
+            + New floppy
           </Btn>
         </div>
       </header>
 
       <p className="mt-6 max-w-2xl text-lg leading-snug text-paper">
-        This browser keeps the private edit links for these disks. Bookmark yours, or copy it somewhere safe.{" "}
+        This browser keeps the private edit links for these floppies. Bookmark yours, or copy it somewhere safe.{" "}
         <button type="button" onClick={forgetBrowser} className={`${linkButton} font-semibold cursor-pointer`}>
           Forget this browser
         </button>
@@ -266,11 +266,11 @@ export default function MyDisks() {
             </div>
           )}
           <h2 className="mt-10 font-display text-5xl font-extrabold leading-none tracking-tight">
-            {shelfEmpty ? "Your shelf is empty." : `No disks match "${query.trim()}".`}
+            {shelfEmpty ? "Your shelf is empty." : `No floppies match "${query.trim()}".`}
           </h2>
           <p className="mt-3 max-w-md text-lg text-paper/90">
             {shelfEmpty
-              ? "Make your first disk and it will live here. This browser keeps the private link that gets you back to it."
+              ? "Make your first floppy and it will live here. This browser keeps the private link that gets you back to it."
               : "Try a different name."}
           </p>
           {shelfEmpty && (
@@ -284,7 +284,7 @@ export default function MyDisks() {
       )}
 
       {shelf.length > 0 && (
-        <ul aria-label="Your disks" className="mt-10 grid grid-cols-4 gap-x-8 gap-y-14">
+        <ul aria-label="Your floppies" className="mt-10 grid grid-cols-4 gap-x-8 gap-y-14">
           {shelf.map((disk, i) => (
             <DiskCard key={disk.diskId} disk={disk} index={i} onRename={setRenaming}
               onShare={(d) => setSharing({ diskId: d.diskId, name: d.name })}

@@ -109,7 +109,7 @@ const mono = "font-mono text-xs uppercase tracking-widest";
 
 export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string }) {
   const token = useStore((s) => s.managementToken);
-  // A token only exists once this browser has made a disk, so My disks has something to show.
+  // A token only exists once this browser has made a floppy, so My floppies has something to show.
   const hasDisks = token !== null;
   const setToken = useStore((s) => s.setToken);
 
@@ -151,8 +151,8 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
       setValues(loaded);
       setConfirmed(loaded);
       setFormError(null);
-      setAnnouncement("Disk reloaded. You can keep editing.");
-      (step === "Fill" ? document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])') : formRef.current?.querySelector<HTMLElement>("input"))?.focus();
+      setAnnouncement("Floppy reloaded. You can keep editing.");
+      (step === "Fill" ? document.querySelector<HTMLElement>('[aria-label="Add to the floppy"] button:not([disabled])') : formRef.current?.querySelector<HTMLElement>("input"))?.focus();
     } catch (error) {
       if (!handleUnauthorized(error)) setReloadError(errorCodeOf(error));
     } finally {
@@ -168,7 +168,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     if (initialDiskId === undefined || !token) return;
     let cancelled = false;
     setLoading(true);
-    setAnnouncement("Loading your disk");
+    setAnnouncement("Loading your floppy");
     getDisk(initialDiskId, token)
       .then((loadedDisk) => {
         if (cancelled) return;
@@ -295,13 +295,13 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
     };
 
     setSubmitting(true);
-    setAnnouncement(editing ? "Updating the disk" : "Creating the disk");
+    setAnnouncement(editing ? "Updating the floppy" : "Creating the floppy");
     try {
       let disk: PublicDisk;
       if (diskId !== undefined && token) {
         disk = await updateDisk(diskId, input, token);
         useStore.getState().markDirty(diskId);
-        setAnnouncement("Look updated. Name and look changes reach recipients after you publish the disk.");
+        setAnnouncement("Look updated. Name and look changes reach recipients after you publish the floppy.");
       } else {
         // The first createDisk returns a management token once. Keep it in the store only.
         const created = await createDisk(input, token ?? undefined);
@@ -333,7 +333,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
 
   return (
     <Screen
-      title={editing ? "Edit disk" : "New disk"}
+      title={editing ? "Edit" : "Customize"}
       customHeading
       className="grid min-h-screen w-full grid-cols-1 text-ink lg:grid-cols-[1fr_520px]"
     >
@@ -365,7 +365,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
               <span className="font-bold">{status}</span>
             </p>
             <p className="mt-2 text-sm">
-              Changes to the name and look reach recipients only after you publish the disk.
+              Changes to the name and look reach recipients only after you publish the floppy.
             </p>
           </div>
         )}
@@ -415,8 +415,9 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
           noValidate
           className="flex-1 space-y-6 p-5 lg:p-8"
         >
-          <ScreenHeading className="font-display text-xl font-extrabold">{editing ? "Edit disk" : "New disk"}</ScreenHeading>
-          <h2 className="font-display text-4xl font-extrabold leading-none tracking-tight lg:text-5xl">Dress the disk.</h2>
+          <ScreenHeading className="font-display text-4xl font-extrabold leading-none tracking-tight lg:text-5xl">
+            {editing ? "Edit it." : "Customize it."}
+          </ScreenHeading>
 
           {stale ? (
             <StaleBanner ref={reloadBtnRef} busy={reloading} reloadError={reloadError} onReload={() => void reload()} className="-mx-1 shadow-[4px_4px_0_#2b2118]" />
@@ -431,14 +432,14 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
               <p>{messageFor("DISK_LIMIT_REACHED")}</p>
               <p className="mt-2">
                 <Link to={routePaths.disks()} className="inline-flex min-h-11 items-center underline underline-offset-4">
-                  Go to My Disks
+                  Go to My Floppies
                 </Link>
               </p>
             </div>
           )}
 
           <Field
-            label="Disk name"
+            label="Title"
             value={values.name}
             onChange={(e) => set("name", e.target.value)}
             error={fieldErrors.name}
@@ -449,7 +450,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
             required
           />
           <Field
-            label="From"
+            label="Message"
             value={values.creatorLabel}
             onChange={(e) => set("creatorLabel", e.target.value)}
             error={fieldErrors.creatorLabel}
@@ -460,7 +461,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
           />
 
           <RadioGroup
-            label="Floppy color"
+            label="Color"
             options={COLOR_OPTIONS}
             value={values.color}
             onChange={(c) => set("color", c)}
@@ -476,13 +477,13 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-5">
             {hasDisks ? (
               <Btn variant="ghost" to={routePaths.disks()} className="min-h-11">
-                ← My disks
+                ← My floppies
               </Btn>
             ) : (
               <span />
             )}
             <Btn type="submit" variant="primary" disabled={busy || stale} className="min-h-11">
-              {submitting ? "Working…" : editing ? "Update look" : "Create disk"}
+              {submitting ? "Working…" : editing ? "Update look" : "Create"}
             </Btn>
           </div>
         </form>
@@ -503,7 +504,7 @@ export default function DiskEditor({ diskId: initialDiskId }: { diskId?: string 
                   {messageFor(formError)}
                 </p>
               ) : (
-                <p className={mono}>Loading your disk…</p>
+                <p className={mono}>Loading your floppy…</p>
               )
             ) : (
               <>

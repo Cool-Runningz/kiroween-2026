@@ -50,7 +50,7 @@ export function useSaveDisk({ diskId, disk, setDisk, onSaved, onUploadsInFlight 
       return true;
     } catch (error) {
       if (handleUnauthorized(error)) return false;
-      if (noteStaleWrite(diskId, error)) return false; // the banner carries the message and "Reload disk"
+      if (noteStaleWrite(diskId, error)) return false; // the banner carries the message and "Reload floppy"
       const code = error instanceof ApiError ? error.code : NETWORK_ERROR;
       setSaveError(messageFor(code));
       if (code === "UPLOADS_IN_FLIGHT") onUploadsInFlight?.();

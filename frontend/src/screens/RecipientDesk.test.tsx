@@ -105,7 +105,7 @@ describe("RecipientDesk", () => {
   it("empty disk shows the dashed outline and sticky with the creator name, and axe is clean", async () => {
     const { container } = mount(mkView([]));
     expect(screen.getByText("nothing on the desk yet")).toBeTruthy();
-    expect(screen.getByText(/This disk is empty\. Maya may still be filling it/)).toBeTruthy();
+    expect(screen.getByText(/This floppy is empty\. Maya may still be filling it/)).toBeTruthy();
     expect(screen.getByText("0 ITEMS")).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });

@@ -53,11 +53,11 @@ export function routeNeedsToken(name: RouteName): boolean {
 /** Screen name used for the h1 fallback, the document title and the navigation announcement. */
 export const screenTitles: Record<RouteName, string> = {
   landing: "Floppygram",
-  disks: "My disks",
-  diskNew: "New disk",
-  diskEdit: "Edit disk",
-  disk: "Your disk",
+  disks: "My floppies",
+  diskNew: "Customize",
+  diskEdit: "Edit",
+  disk: "Your floppy",
   diskPreview: "Preview",
-  shared: "A disk for you",
+  shared: "A floppy for you",
   notFound: "Page not found",
 };

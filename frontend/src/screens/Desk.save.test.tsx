@@ -130,14 +130,14 @@ describe("Save", () => {
     expect(status().textContent).toBe("Not published yet");
   });
 
-  it("blocks the write and offers Reload disk on STALE_WRITE", async () => {
+  it("blocks the write and offers Reload floppy on STALE_WRITE", async () => {
     const user = userEvent.setup({ delay: null });
     saveResponse = async () => json(409, { code: "STALE_WRITE", error: "x" });
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
     await user.click(saveButton());
-    await screen.findByRole("button", { name: /Reload disk/ });
+    await screen.findByRole("button", { name: /Reload floppy/ });
     expect(useStore.getState().staleDisk["d1"]).toBe(true);
     expect(saveButton().disabled).toBe(true);
     expect(saveBodies).toHaveLength(1);

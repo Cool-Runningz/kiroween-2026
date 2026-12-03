@@ -23,7 +23,7 @@ export interface FillStepProps {
   /** Re-read the disk so counts and capacity follow a change. */
   refreshDisk: () => void;
   announce: (text: string) => void;
-  /** Move focus to "Reload disk" in the stale banner. */
+  /** Move focus to "Reload floppy" in the stale banner. */
   focusReload: () => void;
   /** Id the Save button points `aria-describedby` at while uploads are pending. */
   uploadNoteId: string;
@@ -43,7 +43,7 @@ function titleOf(file: PublicFile): string {
 
 /**
  * The Disk Editor's Fill step (frame "Fill it up."): the add controls, upload rows and the plain
- * list "On the disk". The list is in creator order from `orderDeskItems`; it has no reorder controls.
+ * list "On the floppy". The list is in creator order from `orderDeskItems`; it has no reorder controls.
  * It sits in the page flow, so a long list scrolls with the page and is never clipped.
  */
 export default function FillStep({ diskId, disk, stale, refreshDisk, announce, focusReload, uploadNoteId, savedTick = 0 }: FillStepProps) {
@@ -92,7 +92,7 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
   });
 
   const addGroupButton = () =>
-    rootRef.current?.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])') ?? null;
+    rootRef.current?.querySelector<HTMLElement>('[aria-label="Add to the floppy"] button:not([disabled])') ?? null;
   const rowTarget = (index: number): HTMLElement | null => {
     const rows = listRef.current?.querySelectorAll<HTMLElement>(":scope > li") ?? [];
     return rows[index]?.querySelector<HTMLElement>("button") ?? null;
@@ -218,11 +218,11 @@ export default function FillStep({ diskId, disk, stale, refreshDisk, announce, f
           </button>
         </div>
       ) : cachedFiles === undefined ? (
-        <p className="font-mono text-xs uppercase tracking-widest">Loading what is on the disk…</p>
+        <p className="font-mono text-xs uppercase tracking-widest">Loading what is on the floppy…</p>
       ) : files.length === 0 ? (
-        <p className="border-y-2 border-ink py-4 text-sm">Nothing on the disk yet. Add a photo, a letter or a link.</p>
+        <p className="border-y-2 border-ink py-4 text-sm">Nothing on the floppy yet. Add a photo, a letter or a link.</p>
       ) : (
-        <ol aria-label="On the disk" ref={listRef} className="divide-y-2 divide-ink border-y-2 border-ink">
+        <ol aria-label="On the floppy" ref={listRef} className="divide-y-2 divide-ink border-y-2 border-ink">
           {ordered.map((f, i) => {
             const title = titleOf(f);
             return (

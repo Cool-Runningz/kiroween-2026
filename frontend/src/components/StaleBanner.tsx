@@ -34,7 +34,7 @@ const StaleBanner = forwardRef<HTMLButtonElement, StaleBannerProps>(function Sta
         onClick={onReload}
         className="min-h-10 bg-ink px-6 font-mono text-xs font-medium uppercase tracking-widest text-paper shadow-[4px_4px_0_#d8452a] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {busy ? "Reloading…" : "Reload disk"}
+        {busy ? "Reloading…" : "Reload floppy"}
       </button>
     </div>
   );

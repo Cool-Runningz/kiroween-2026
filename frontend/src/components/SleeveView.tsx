@@ -15,7 +15,7 @@ import type { PublicDisk } from "../api/disks";
 
 export interface SleeveViewProps {
   disk: Pick<PublicDisk, "name" | "creatorLabel" | "colors" | "labelStyle">;
-  /** Screen name for the document title. Defaults to "Your disk". Must not contain the disk or creator name. */
+  /** Screen name for the document title. Defaults to "Your floppy". Must not contain the disk or creator name. */
   title?: string;
   eyebrow: string;
   headline: string;
@@ -43,7 +43,7 @@ const shell = "desk-felt relative flex min-h-screen w-full flex-col items-center
  */
 export default function SleeveView({
   disk,
-  title = "Your disk",
+  title = "Your floppy",
   eyebrow,
   headline,
   tagline,

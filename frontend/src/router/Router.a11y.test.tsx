@@ -53,10 +53,10 @@ describe("shell", () => {
   it("moves focus to the new h1, sets the title and announces on navigation", async () => {
     render(<Router />);
     go("/disks/new");
-    const h1 = screen.getByRole("heading", { level: 1, name: "New disk" });
+    const h1 = screen.getByRole("heading", { level: 1, name: "Customize it." });
     expect(document.activeElement).toBe(h1);
-    expect(document.title).toBe("New disk · Floppygram");
-    expect(screen.getAllByRole("status").some((r) => r.textContent?.includes("New disk page"))).toBe(true);
+    expect(document.title).toBe("Customize · Floppygram");
+    expect(screen.getAllByRole("status").some((r) => r.textContent?.includes("Customize page"))).toBe(true);
   });
 
   it("follows Back through popstate", async () => {
@@ -65,13 +65,13 @@ describe("shell", () => {
     act(() => {
       window.history.back();
     });
-    await screen.findByRole("heading", { level: 1, name: "Give someone a disk." });
+    await screen.findByRole("heading", { level: 1, name: "Give someone a floppy." });
   });
 
   it("shows Landing with an explanation when a screen needs a token", async () => {
     const { container } = render(<Router />);
     go("/disks");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Give someone a disk.");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Give someone a floppy.");
     expect(screen.getByText(/doesn't have access to any yet/)).toBeTruthy();
     expect(await violations(container)).toEqual([]);
   });
@@ -80,7 +80,7 @@ describe("shell", () => {
     useStore.setState({ managementToken: "tok" });
     render(<Router />);
     go("/disks");
-    expect(screen.getByRole("heading", { level: 1, name: "My disks" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "My floppies" })).toBeTruthy();
   });
 
   it("shows a 404 screen with a way back for unknown paths", async () => {
@@ -132,7 +132,7 @@ describe("disk flow", () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it("goes straight to the desk from the My disks Edit link: no sleeve, no reading screen", async () => {
+  it("goes straight to the desk from the My floppies Edit link: no sleeve, no reading screen", async () => {
     const user = userEvent.setup();
     window.history.replaceState(null, "", "/disks");
     const { container } = render(<Router />);
@@ -146,7 +146,7 @@ describe("disk flow", () => {
     expect(document.title).toBe("Desk · Floppygram");
     expect(await violations(container)).toEqual([]);
   });
-  it("Back returns to My disks, and Forward returns to the desk", async () => {
+  it("Back returns to My floppies, and Forward returns to the desk", async () => {
     window.history.replaceState(null, "", "/disks");
     render(<Router />);
     go("/disks");
@@ -155,7 +155,7 @@ describe("disk flow", () => {
     act(() => {
       window.history.back();
     });
-    await screen.findByRole("heading", { level: 1, name: "My disks" });
+    await screen.findByRole("heading", { level: 1, name: "My floppies" });
     act(() => {
       window.history.forward();
     });

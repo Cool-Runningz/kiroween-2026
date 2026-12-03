@@ -73,7 +73,7 @@ export default function AddControls({
   return (
     <>
       {variant === "stack" ? (
-        <div role="group" aria-label="Add to the disk" className="mt-6 flex flex-col gap-3">
+        <div role="group" aria-label="Add to the floppy" className="mt-6 flex flex-col gap-3">
           <Btn variant="paper" disabled={photosDisabled} ariaDescribedBy={photosDesc} onClick={pickPhotos} className={stackClass}>
             <span aria-hidden="true">+ </span>Add photos
           </Btn>
@@ -85,7 +85,7 @@ export default function AddControls({
           </Btn>
         </div>
       ) : (
-        <div role="group" aria-label="Add to the disk" className="grid grid-cols-3 gap-2 lg:gap-3">
+        <div role="group" aria-label="Add to the floppy" className="grid grid-cols-3 gap-2 lg:gap-3">
           {(
             [
               ["Photos", "Add photos", "bg-felt text-paper", photosDisabled, pickPhotos, photosDesc],

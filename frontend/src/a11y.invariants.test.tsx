@@ -130,7 +130,7 @@ describe("cross-screen structure invariants", () => {
   it("My Disks: clean with a disk listed", async () => {
     go("/disks");
     render(<Router />);
-    await screen.findByRole("heading", { level: 1, name: "My disks" });
+    await screen.findByRole("heading", { level: 1, name: "My floppies" });
     await screen.findAllByText("Summer 24");
     expectClean();
   });

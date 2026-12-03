@@ -65,7 +65,7 @@ async function tabTo(user: ReturnType<typeof userEvent.setup>, name: string) {
 }
 
 function deskNames(): string[] {
-  const region = screen.getByRole("region", { name: "Things on the disk" });
+  const region = screen.getByRole("region", { name: "Things on the floppy" });
   return within(region)
     .getAllByRole("button")
     .concat(within(region).queryAllByRole("link"))

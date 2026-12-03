@@ -57,8 +57,13 @@ export default function Landing({ notice }: { notice?: string }) {
       <header className="relative z-20 flex items-center justify-between px-6 py-7 lg:absolute lg:inset-x-0 lg:top-0 lg:px-12">
         <Wordmark />
         {hasDisks && (
-          <nav aria-label="Main" className="font-mono text-xs uppercase tracking-widest">
-            <Link to={routePaths.disks()}>My disks</Link>
+          <nav aria-label="Main">
+            <Link
+              to={routePaths.disks()}
+              className="inline-flex min-h-11 items-center bg-paper px-3 font-mono text-xs font-semibold uppercase tracking-widest text-ink motion-safe:transition hover:bg-mustard"
+            >
+              My floppies
+            </Link>
           </nav>
         )}
       </header>
@@ -71,7 +76,7 @@ export default function Landing({ notice }: { notice?: string }) {
           a little gift, saved to disk
         </p>
         <ScreenHeading className="font-display text-6xl font-extrabold leading-[0.88] tracking-[-0.035em] lg:text-[88px]">
-          Give someone a disk.
+          Give someone a floppy.
         </ScreenHeading>
         <p className="mt-8 max-w-md text-xl leading-snug text-paper/90">
           Fill a floppy with photos, a letter and a few links. Send one private link. They slide it in and open it like a present.

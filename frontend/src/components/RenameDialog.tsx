@@ -100,7 +100,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
         <div className="mt-7">
           <div className="flex items-baseline justify-between">
             <label htmlFor={fieldId} className="font-mono text-xs uppercase tracking-widest">
-              Disk name
+              Floppy name
             </label>
             <span
               aria-hidden
@@ -128,7 +128,7 @@ export default function RenameDialog({ disk, onClose, onRenamed }: RenameDialogP
             </p>
           ) : null}
           <p id={hintId} className="mt-2 text-sm leading-snug text-ink/80">
-            Recipients see the changes after you publish the disk.
+            Recipients see the changes after you publish the floppy.
           </p>
         </div>
         <div className="mt-6">

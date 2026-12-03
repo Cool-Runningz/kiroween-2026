@@ -69,7 +69,7 @@ async function goStale(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("Stale-write guard", () => {
-  it("shows one persistent alert with Reload disk and blocks Add and Save", async () => {
+  it("shows one persistent alert with Reload floppy and blocks Add and Save", async () => {
     const user = userEvent.setup({ delay: null });
     await ready();
     const banner = await goStale(user);
@@ -77,20 +77,20 @@ describe("Stale-write guard", () => {
     expect(liveAlerts()).toHaveLength(1);
     expect(useStore.getState().staleDisk["d1"]).toBe(true);
     expect(useStore.getState().dirtyByDisk["d1"]).toBeFalsy();
-    expect(within(banner).getByRole("button", { name: "Reload disk" })).toBeTruthy();
+    expect(within(banner).getByRole("button", { name: "Reload floppy" })).toBeTruthy();
     for (const name of [/Add photos/, /Add letter/, /Add link/, "Publish"]) {
       expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
     }
     expect((await axe.run(document.body, axeOptions)).violations.map((v) => v.id)).toEqual([]);
   });
 
-  it("blocks further remove and edit in code and sends the creator to Reload disk", async () => {
+  it("blocks further remove and edit in code and sends the creator to Reload floppy", async () => {
     const user = userEvent.setup({ delay: null });
     await ready();
     await goStale(user);
     const before = calls.length;
     await user.click(screen.getByRole("button", { name: /^Remove letter/ }));
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reload disk" }));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reload floppy" }));
     await user.click(screen.getByRole("button", { name: /^Edit letter/ }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(calls.length).toBe(before);
@@ -102,13 +102,13 @@ describe("Stale-write guard", () => {
     await goStale(user);
     calls.length = 0;
     custom = () => undefined;
-    const reload = screen.getByRole("button", { name: "Reload disk" });
+    const reload = screen.getByRole("button", { name: "Reload floppy" });
     reload.focus();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(liveAlerts()).toHaveLength(0));
     expect(calls).toEqual(expect.arrayContaining(["GET /disks/d1", "GET /disks/d1/files"]));
     expect(useStore.getState().staleDisk["d1"]).toBe(false);
-    expect(screen.getByText("Disk reloaded. You can keep editing.", { selector: "[role='status']" })).toBeTruthy();
+    expect(screen.getByText("Floppy reloaded. You can keep editing.", { selector: "[role='status']" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: /Add photos/ }));
     // The blocked removal never applied, so there is still nothing unpublished to publish.
     expect((screen.getByRole("button", { name: "Publish" }) as HTMLButtonElement).disabled).toBe(true);
@@ -120,11 +120,11 @@ describe("Stale-write guard", () => {
     await ready();
     await goStale(user);
     custom = (m, p) => (m === "GET" && p === "/disks/d1/files" ? json(500, { code: "INTERNAL_ERROR", error: "x" }) : undefined);
-    await user.click(screen.getByRole("button", { name: "Reload disk" }));
+    await user.click(screen.getByRole("button", { name: "Reload floppy" }));
     await waitFor(() => expect(liveAlert().textContent).toMatch(/changed somewhere else[\s\S]+\S/));
     expect(liveAlert().querySelectorAll("p")).toHaveLength(2);
     expect(useStore.getState().staleDisk["d1"]).toBe(true);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reload disk" })));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reload floppy" })));
   });
 
   it("marks the disk stale when an edit gets STALE_WRITE, and a later submit sends nothing", async () => {

@@ -1,7 +1,7 @@
 export type PublishNoteState = "scratch" | "unpublished" | "published";
 
 const COPY: Record<PublishNoteState, { label: string; text: string }> = {
-  scratch: { label: "Scratch pad", text: "Nobody can open this disk until you publish it." },
+  scratch: { label: "Scratch pad", text: "Nobody can open this floppy until you publish it." },
   unpublished: { label: "Unpublished changes", text: "Recipients still see the last published version until you publish." },
   published: { label: "Published", text: "Recipients see this version." },
 };

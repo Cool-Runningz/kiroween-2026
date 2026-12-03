@@ -61,14 +61,14 @@ describe("Disk Editor, Look step", () => {
     expect(results.violations).toEqual([]);
   });
 
-  it("hides the My disks button until this browser has a token, and offers it after", () => {
+  it("hides the My floppies button until this browser has a token, and offers it after", () => {
     const { unmount } = render(<Router />);
-    expect(screen.queryByRole("link", { name: /My disks/ })).toBeNull();
-    expect(screen.getByRole("radiogroup", { name: "Floppy color" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /My floppies/ })).toBeNull();
+    expect(screen.getByRole("radiogroup", { name: "Color" })).toBeTruthy();
     unmount();
     useStore.setState({ managementToken: "tok" });
     render(<Router />);
-    expect(screen.getByRole("link", { name: /My disks/ }).getAttribute("href")).toBe("/disks");
+    expect(screen.getByRole("link", { name: /My floppies/ }).getAttribute("href")).toBe("/disks");
   });
   it("moves checked color with arrow keys, wrapping, with roving tabindex", async () => {
     const user = userEvent.setup();
@@ -91,13 +91,13 @@ describe("Disk Editor, Look step", () => {
     const user = userEvent.setup();
     const fetchFn = stubFetch(() => json({}));
     render(<Router />);
-    await user.type(screen.getByLabelText("From"), "Dan");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
-    const name = screen.getByLabelText("Disk name");
+    await user.type(screen.getByLabelText("Message"), "Dan");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    const name = screen.getByLabelText("Title");
     expect(name.getAttribute("aria-invalid")).toBe("true");
     expect(name.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getAllByRole("alert").some((a) => /name of 1 to 25/.test(a.textContent ?? ""))).toBe(true);
-    expect((screen.getByLabelText("From") as HTMLInputElement).value).toBe("Dan");
+    expect((screen.getByLabelText("Message") as HTMLInputElement).value).toBe("Dan");
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
@@ -106,11 +106,11 @@ describe("Disk Editor, Look step", () => {
     const fetchFn = stubFetch(() => json({ ...DISK, managementToken: "issued-token" }, 201));
     const log = vi.spyOn(console, "log");
     const { container } = render(<Router />);
-    await user.type(screen.getByLabelText("Disk name"), "  Summer ");
+    await user.type(screen.getByLabelText("Title"), "  Summer ");
     await user.click(screen.getByRole("radio", { name: "Blue" }));
     await user.click(screen.getByRole("radio", { name: "Typed" }));
     await user.click(screen.getByRole("radio", { name: "Kiro purple" }));
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
+    await user.click(screen.getByRole("button", { name: "Create" }));
 
     const heading = await screen.findByRole("heading", { name: "Keep your private link." });
     expect(useStore.getState().managementToken).toBe("issued-token");
@@ -129,7 +129,7 @@ describe("Disk Editor, Look step", () => {
     expect(log).not.toHaveBeenCalled();
     expect((await axe.run(container, axeOptions)).violations).toEqual([]);
 
-    await user.click(screen.getByRole("button", { name: "Continue to my disk" }));
+    await user.click(screen.getByRole("button", { name: "Continue to my floppy" }));
     expect(window.location.pathname).toBe("/disks/d1");
   });
 
@@ -155,8 +155,8 @@ describe("Disk Editor, Look step", () => {
     const user = userEvent.setup();
     stubFetch(() => json({ ...DISK, managementToken: "issued-token" }, 201));
     render(<Router />);
-    await user.type(screen.getByLabelText("Disk name"), "Summer");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
+    await user.type(screen.getByLabelText("Title"), "Summer");
+    await user.click(screen.getByRole("button", { name: "Create" }));
     const box = (await screen.findByRole("checkbox", { name: "Remember this browser" })) as HTMLInputElement;
     expect(box.checked).toBe(false);
     expect(window.sessionStorage.length).toBe(1);
@@ -173,8 +173,8 @@ describe("Disk Editor, Look step", () => {
     const user = userEvent.setup();
     stubFetch(() => json({ ...DISK, managementToken: "issued-token" }, 201));
     render(<Router />);
-    await user.type(screen.getByLabelText("Disk name"), "Summer");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
+    await user.type(screen.getByLabelText("Title"), "Summer");
+    await user.click(screen.getByRole("button", { name: "Create" }));
     const copy = await screen.findByRole("button", { name: "Copy edit link" });
     const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("no"));
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
@@ -193,23 +193,23 @@ describe("Disk Editor, Look step", () => {
     useStore.setState({ managementToken: "t" });
     const fetchFn = stubFetch(() => json(DISK, 201));
     render(<Router />);
-    await user.type(screen.getByLabelText("Disk name"), "Summer");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
+    await user.type(screen.getByLabelText("Title"), "Summer");
+    await user.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() => expect(window.location.pathname).toBe("/disks/d1"));
     expect((fetchFn.mock.calls[0][1].headers as Record<string, string>).Authorization).toBe("Bearer t");
     expect(screen.queryByRole("heading", { name: "Keep your private link." })).toBeNull();
   });
 
-  it("explains DISK_LIMIT_REACHED with a link to My Disks and keeps input", async () => {
+  it("explains DISK_LIMIT_REACHED with a link to My Floppies and keeps input", async () => {
     const user = userEvent.setup();
     useStore.setState({ managementToken: "t" });
     stubFetch(() => json({ error: "x", code: "DISK_LIMIT_REACHED" }, 409));
     render(<Router />);
-    await user.type(screen.getByLabelText("Disk name"), "Another");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
-    const link = await screen.findByRole("link", { name: "Go to My Disks" });
+    await user.type(screen.getByLabelText("Title"), "Another");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    const link = await screen.findByRole("link", { name: "Go to My Floppies" });
     expect(link.getAttribute("href")).toBe("/disks");
-    expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Another");
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Another");
   });
 
   it("raises the global alert on 401 instead of its own message", async () => {
@@ -222,8 +222,8 @@ describe("Disk Editor, Look step", () => {
         <Router />
       </>,
     );
-    await user.type(screen.getByLabelText("Disk name"), "Another");
-    await user.click(screen.getByRole("button", { name: "Create disk" }));
+    await user.type(screen.getByLabelText("Title"), "Another");
+    await user.click(screen.getByRole("button", { name: "Create" }));
     await screen.findByText("probe: unauthorized");
     expect(screen.queryByText("Something went wrong. Try again.")).toBeNull();
   });
@@ -233,7 +233,7 @@ describe("Disk Editor, Look step", () => {
     useStore.setState({ managementToken: "t" });
     stubFetch(() => json(DISK));
     render(<Router />);
-    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
     expect(screen.getByRole("radio", { name: "Typed" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("radio", { name: "Kiro purple" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("img", { name: /Kiro Edition/ })).toBeTruthy();
@@ -243,7 +243,7 @@ describe("Disk Editor, Look step", () => {
     useStore.setState({ managementToken: "t" });
     stubFetch(() => json({ ...DISK, colors: ["pumpkin"] }));
     render(<Router />);
-    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
     expect(screen.getByRole("radio", { name: "Kiro purple" }).getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("img", { name: /Kiro Edition/ })).toBeTruthy();
   });

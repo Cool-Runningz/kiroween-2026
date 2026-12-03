@@ -33,10 +33,10 @@ function nameOf(context?: ErrorContext): string {
 function roomLeft(context?: ErrorContext): string {
   const mb = context?.remainingMb;
   if (mb === undefined || !Number.isFinite(mb) || mb <= 0) {
-    return "There is no room left on this disk.";
+    return "There is no room left on this floppy.";
   }
   const rounded = mb < 10 ? Math.round(mb * 10) / 10 : Math.round(mb);
-  return `There is about ${rounded} MB of room left on this disk.`;
+  return `There is about ${rounded} MB of room left on this floppy.`;
 }
 
 type Template = (context?: ErrorContext) => string;
@@ -44,13 +44,13 @@ type Template = (context?: ErrorContext) => string;
 const MESSAGES: Record<string, Template> = {
   DISK_FULL: (c) => `${nameOf(c)} would not fit. ${roomLeft(c)}`,
   ITEM_LIMIT_REACHED: () =>
-    "This disk already holds the most it can, 100 items. Remove something to add more.",
+    "This floppy already holds the most it can, 100 items. Remove something to add more.",
   FILE_TOO_LARGE: (c) => `${nameOf(c)} is too big. Photos can be 10 MB at most.`,
   UNSUPPORTED_FILE_TYPE: (c) =>
-    `${nameOf(c)} isn't a type this disk accepts. Only JPEG, PNG and WebP photos.`,
+    `${nameOf(c)} isn't a type this floppy accepts. Only JPEG, PNG and WebP photos.`,
   UPLOAD_INVALID: (c) =>
     `${nameOf(c)} didn't match its type or size, so it was not added. Choose a different file to try again.`,
-  STALE_WRITE: () => "This disk was changed somewhere else. Reload it to keep editing safely.",
+  STALE_WRITE: () => "This floppy was changed somewhere else. Reload it to keep editing safely.",
   UPLOADS_IN_FLIGHT: () => "Photos are still uploading. Publish once they finish.",
   CONFIRMATION_IN_PROGRESS: () => "Still finishing up. This will just take a moment.",
   OPERATION_IN_PROGRESS: () => "Still finishing up. This will just take a moment.",
@@ -58,14 +58,14 @@ const MESSAGES: Record<string, Template> = {
   ALREADY_COMMITTED: () => "",
   UPLOAD_NOT_FOUND: (c) => `${nameOf(c)} wasn't received. Choose the file again to retry.`,
   DISK_LIMIT_REACHED: () =>
-    "You've reached the limit of 50 disks. Manage your existing ones from My Disks.",
+    "You've reached the limit of 50 floppies. Manage your existing ones from My Floppies.",
   VALIDATION_ERROR: () => "Please check what you entered and try again.",
-  UNAUTHORIZED: () => "This browser no longer has access to that disk.",
-  NOT_FOUND: () => "That disk or item isn't there anymore.",
+  UNAUTHORIZED: () => "This browser no longer has access to that floppy.",
+  NOT_FOUND: () => "That floppy or item isn't there anymore.",
   INTERNAL_ERROR: () => GENERIC,
-  NOT_SAVED_YET: () => "Publish the disk first. Nobody can open it until it has been published once.",
-  NO_LINK_YET: () => "This disk doesn't have a link yet. Turn the link on first.",
-  LINK_OFF: () => "This disk was taken back.",
+  NOT_SAVED_YET: () => "Publish the floppy first. Nobody can open it until it has been published once.",
+  NO_LINK_YET: () => "This floppy doesn't have a link yet. Turn the link on first.",
+  LINK_OFF: () => "This floppy was taken back.",
   CLIPBOARD_FAILED: () => "Couldn't copy the link. Select it and copy it by hand.",
   [NETWORK_ERROR]: () => "Can't reach Floppygram right now. Check your connection and try again.",
 };

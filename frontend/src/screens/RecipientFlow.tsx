@@ -19,10 +19,10 @@ const felt = "desk-felt relative flex min-h-screen w-full flex-col items-center 
 type View = "loading" | "error" | "sleeve" | "reading" | "desk" | "missing" | "off" | "notSaved";
 
 const STAGE_NAMES: Record<View, string> = {
-  loading: "Getting your disk",
-  error: "We couldn't open this disk",
+  loading: "Getting your floppy",
+  error: "We couldn't open this floppy",
   sleeve: screenTitles.shared,
-  reading: "Reading your disk",
+  reading: "Reading your floppy",
   desk: "Desk",
   missing: "Link unavailable",
   off: "Link unavailable",
@@ -35,7 +35,7 @@ const FOCUS_H1: ReadonlySet<View> = new Set(["sleeve", "reading", "desk", "missi
 /** The status region mounts empty and receives its text after mounting, so screen readers announce it. */
 function LoadingStatus() {
   const [text, setText] = useState("");
-  useEffect(() => setText("Getting your disk"), []);
+  useEffect(() => setText("Getting your floppy"), []);
   return (
     <p role="status" className="mt-4 font-mono text-xs uppercase tracking-widest">
       {text}
@@ -49,7 +49,7 @@ function RetryError({ onRetry }: { onRetry: () => void }) {
     retry.current?.focus();
   }, []);
   return (
-    <Screen title={screenTitles.shared} heading="We couldn't open this disk" className={felt}>
+    <Screen title={screenTitles.shared} heading="We couldn't open this floppy" className={felt}>
       <p role="alert" className="mt-4 max-w-prose text-center">
         {messageFor(NETWORK_ERROR)}
       </p>

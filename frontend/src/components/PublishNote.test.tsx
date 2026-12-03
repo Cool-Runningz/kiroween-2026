@@ -10,7 +10,7 @@ describe("PublishNote", () => {
   it("tells a never-published disk that it is a scratch pad", () => {
     render(<PublishNote state="scratch" />);
     expect(screen.getByText("Scratch pad")).toBeTruthy();
-    expect(screen.getByText("Nobody can open this disk until you publish it.")).toBeTruthy();
+    expect(screen.getByText("Nobody can open this floppy until you publish it.")).toBeTruthy();
   });
 
   it("says recipients still see the last published version while there are changes", () => {

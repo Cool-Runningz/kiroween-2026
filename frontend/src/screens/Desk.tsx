@@ -256,7 +256,7 @@ export default function Desk({
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-  // "Reload disk": refetch the disk and files; the stale flag clears only when both succeed.
+  // "Reload floppy": refetch the disk and files; the stale flag clears only when both succeed.
   const reload = useCallback(async () => {
     if (reloading) return;
     setReloading(true);
@@ -264,7 +264,7 @@ export default function Desk({
     try {
       focusAfterReloadRef.current = true;
       setDisk(await reloadDisk(diskId));
-      announce("Disk reloaded. You can keep editing.");
+      announce("Floppy reloaded. You can keep editing.");
     } catch (error) {
       focusAfterReloadRef.current = false;
       if (!handleUnauthorized(error)) setReloadError(error instanceof ApiError ? error.code : NETWORK_ERROR);
@@ -280,7 +280,7 @@ export default function Desk({
   useEffect(() => {
     if (stale || !focusAfterReloadRef.current) return;
     focusAfterReloadRef.current = false;
-    document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])')?.focus();
+    document.querySelector<HTMLElement>('[aria-label="Add to the floppy"] button:not([disabled])')?.focus();
   }, [stale]);
   // A reload that failed keeps the banner: put focus back on its button.
   useEffect(() => {
@@ -343,7 +343,7 @@ export default function Desk({
     const next = items.length > 0 ? items[Math.min(openIndexRef.current, items.length - 1)] : undefined;
     const target =
       next?.querySelector<HTMLElement>('[aria-label^="Open "]') ??
-      document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])');
+      document.querySelector<HTMLElement>('[aria-label="Add to the floppy"] button:not([disabled])');
     target?.focus();
   }, [itemGone, setOpenItem]);
 
@@ -367,7 +367,7 @@ export default function Desk({
     const next = items.length > 0 ? items[Math.min(index, items.length - 1)] : undefined;
     (
       next?.querySelector<HTMLElement>('[aria-label^="Open "]') ??
-      document.querySelector<HTMLElement>('[aria-label="Add to the disk"] button:not([disabled])')
+      document.querySelector<HTMLElement>('[aria-label="Add to the floppy"] button:not([disabled])')
     )?.focus();
   });
   // The modal belongs to this disk only.
@@ -382,7 +382,7 @@ export default function Desk({
         className="desk-felt flex min-h-screen w-full flex-col items-center justify-center p-6 text-paper"
       >
         <ScreenHeading className="mb-6 text-center font-hand text-4xl text-paper">
-          {notFound ? "no disk here." : errorCode ? "that didn't work." : "setting up your desk…"}
+          {notFound ? "no floppy here." : errorCode ? "that didn't work." : "setting up your desk…"}
         </ScreenHeading>
         {errorCode !== null && !(unauthorized && unauthorizedShown) ? (
           <p role="alert" className="max-w-md text-center font-mono text-sm leading-6">
@@ -438,7 +438,7 @@ export default function Desk({
   // Preview shows the last saved version, so a disk that has never been saved has nothing to show yet.
   const neverSaved = !disk.savedAt;
   const previewBlocked = uploadsBlockPreview || neverSaved;
-  const previewReason = uploadsBlockPreview ? "Finish uploads to preview." : "Publish the disk to preview it.";
+  const previewReason = uploadsBlockPreview ? "Finish uploads to preview." : "Publish the floppy to preview it.";
   const chooseFiles = (list: FileList | readonly File[] | null | undefined) => {
     const chosen = Array.from(list ?? []);
     if (chosen.length > 0 && !addPhotosDisabled) {
@@ -469,7 +469,7 @@ export default function Desk({
       />
       {stale ? <StaleBanner ref={reloadBtnRef} busy={reloading} reloadError={reloadError} onReload={() => void reload()} /> : null}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <aside aria-label="Disk controls" className="w-full shrink-0 p-6 lg:w-[340px]">
+        <aside aria-label="Floppy controls" className="w-full shrink-0 p-6 lg:w-[340px]">
           <div aria-hidden="true" className="mb-3 flex items-end justify-center gap-3">
             <Floppy
               decorative
@@ -531,7 +531,7 @@ export default function Desk({
               >
                 Preview
               </Btn>
-              {/* Nothing to share until the disk has been published once. */}
+              {/* Nothing to share until the floppy has been published once. */}
               {neverSaved ? null : (
                 <Btn variant="ghost" onClick={() => setSharing(true)}>
                   Share
@@ -549,7 +549,7 @@ export default function Desk({
 
         <section
           ref={deskRef}
-          aria-label="Things on the disk"
+          aria-label="Things on the floppy"
           className={`min-w-0 flex-1 px-4 pb-16 pt-2 sm:px-8 ${dragging ? "outline-dashed outline-2 outline-paper" : ""}`}
           onDragOver={(e) => {
             if (addPhotosDisabled || !e.dataTransfer.types.includes("Files")) return;

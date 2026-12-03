@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 async function openFill(user: ReturnType<typeof userEvent.setup>) {
-  await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+  await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
   await user.click(screen.getByRole("tab", { name: /Fill/ }));
   await screen.findByRole("heading", { name: "Fill it up." });
 }
@@ -75,7 +75,7 @@ describe("Disk Editor, Fill step", () => {
     const user = userEvent.setup({ delay: null });
     const { container } = render(<Router />);
     await openFill(user);
-    const list = await screen.findByRole("list", { name: "On the disk" });
+    const list = await screen.findByRole("list", { name: "On the floppy" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
     expect(within(list).getByText("Our trip")).toBeTruthy();
@@ -90,7 +90,7 @@ describe("Disk Editor, Fill step", () => {
   it("switches steps with arrow keys and keeps one tab stop", async () => {
     const user = userEvent.setup({ delay: null });
     render(<Router />);
-    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
     const [look, fill] = screen.getAllByRole("tab");
     expect([look!.tabIndex, fill!.tabIndex]).toEqual([0, -1]);
     look!.focus();
@@ -110,7 +110,7 @@ describe("Disk Editor, Fill step", () => {
     await waitFor(() => expect(removed).toEqual(["n1"]));
     await waitFor(() => expect(screen.queryByRole("button", { name: /^Remove letter/ })).toBeNull());
     expect(useStore.getState().dirtyByDisk["d1"]).toBe(true);
-    await waitFor(() => expect(screen.getByRole("list", { name: "On the disk" }).contains(document.activeElement)).toBe(true));
+    await waitFor(() => expect(screen.getByRole("list", { name: "On the floppy" }).contains(document.activeElement)).toBe(true));
   });
 
   it("clears the removal message on Save, and the status and preview chip agree", async () => {
@@ -132,7 +132,7 @@ describe("Disk Editor, Fill step", () => {
   it("clears the Look-step notice on Save", async () => {
     const user = userEvent.setup({ delay: null });
     render(<Router />);
-    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
     await user.click(screen.getByRole("button", { name: "Update look" }));
     await screen.findByText(/Look updated\./, { selector: "[role='status']" });
     await user.click(screen.getByRole("tab", { name: /Fill/ }));
@@ -145,7 +145,7 @@ describe("Disk Editor, Fill step", () => {
     render(<Router />);
     expect(screen.getAllByText("Loading…").length).toBeGreaterThan(0);
     expect(screen.queryByText("Not published yet")).toBeNull();
-    await waitFor(() => expect((screen.getByLabelText("Disk name") as HTMLInputElement).value).toBe("Summer"));
+    await waitFor(() => expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Summer"));
     expect(screen.getByText("Not published yet")).toBeTruthy();
   });
   it("opens the add letter dialog from the Fill step", async () => {

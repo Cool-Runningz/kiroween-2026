@@ -66,7 +66,7 @@ afterEach(() => {
 async function ready() {
   await screen.findByRole("heading", { level: 1, name: "Desk for Summer 24" });
 }
-const dialog = () => screen.queryByRole("alertdialog", { name: "Leave this disk?" });
+const dialog = () => screen.queryByRole("alertdialog", { name: "Leave this floppy?" });
 const unload = () => {
   const event = new Event("beforeunload", { cancelable: true });
   window.dispatchEvent(event);
@@ -83,15 +83,15 @@ describe("leave guard", () => {
     expect(unload()).toBe(false);
   });
 
-  it("the My disks link leaves a clean desk, and asks first when dirty", async () => {
+  it("the My floppies link leaves a clean desk, and asks first when dirty", async () => {
     const user = userEvent.setup({ delay: null });
     useStore.getState().markDirty("d1");
     render(<Desk diskId="d1" />);
     await ready();
-    const link = screen.getByRole("link", { name: /My disks/ });
+    const link = screen.getByRole("link", { name: /My floppies/ });
     link.focus();
     await user.keyboard("{Enter}");
-    await screen.findByRole("alertdialog", { name: "Leave this disk?" });
+    await screen.findByRole("alertdialog", { name: "Leave this floppy?" });
     expect(window.location.pathname).toBe("/disks/d1");
     await user.click(screen.getByRole("button", { name: "Leave, keep as draft" }));
     expect(window.location.pathname).toBe("/disks");
@@ -104,7 +104,7 @@ describe("leave guard", () => {
     const save = screen.getByRole("button", { name: "Publish" });
     save.focus();
     act(() => navigate("/disks"));
-    const d = await screen.findByRole("alertdialog", { name: "Leave this disk?" });
+    const d = await screen.findByRole("alertdialog", { name: "Leave this floppy?" });
     expect(window.location.pathname).toBe("/disks/d1");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep editing" }));
     expect((await axe.run(d, axeOptions)).violations.map((v) => v.id)).toEqual([]);

@@ -98,13 +98,13 @@ export default function CrtReadingView({
   const lines = ["FLOPPYGRAM BIOS 1.44  ·  DRIVE A: OK", readingLine, ...extraLines];
   if (ready && counts) lines.push(countsLine(counts, zeroAsItems));
 
-  const heading = notFound ? "no disk here." : failed ? "that didn't work." : ready ? "all there." : "one moment, reading it…";
+  const heading = notFound ? "no floppy here." : failed ? "that didn't work." : ready ? "all there." : "one moment, reading it…";
   const plastic = disk ? PLASTIC_HEX[plasticFromColors(disk.colors)] : undefined;
   const motion = !reduced;
 
   return (
     <Screen
-      title="Reading your disk"
+      title="Reading your floppy"
       customHeading
       className="desk-felt relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden p-6 text-paper"
     >
@@ -139,8 +139,8 @@ export default function CrtReadingView({
                 <button
                   type="button"
                   onClick={onEject}
-                  aria-label="Eject disk"
-                  title="Eject disk"
+                  aria-label="Eject floppy"
+                  title="Eject floppy"
                   className="flex min-h-11 min-w-11 items-center justify-center border-2 border-[#7a6c4f] bg-[#d3c7a6] px-2 text-ink shadow-[3px_3px_0_#7a6c4f] motion-safe:transition-[box-shadow,transform] motion-safe:hover:translate-x-[1px] motion-safe:hover:translate-y-[1px] hover:bg-[#c9bc98] hover:shadow-[2px_2px_0_#7a6c4f]"
                 >
                   <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">

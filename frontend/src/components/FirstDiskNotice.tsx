@@ -23,7 +23,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
 
   useEffect(() => {
     headingRef.current?.focus();
-    setAnnouncement("Disk created. Keep your private link safe: it is the only way back to your disks.");
+    setAnnouncement("Floppy created. Keep your private link safe: it is the only way back to your floppies.");
   }, []);
 
   const onRemember = (checked: boolean) => {
@@ -56,7 +56,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
     <div className="flex flex-1 flex-col">
       <LiveRegion message={announcement} />
       <div className="flex-1 p-5 lg:p-8">
-        <p className={mono}>Disk created</p>
+        <p className={mono}>Floppy created</p>
         <h2
           ref={headingRef}
           tabIndex={-1}
@@ -68,7 +68,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
         <div className="mt-7 border-2 border-dashed border-ink p-5">
           <p className={mono}>Your private edit link</p>
           <p className="mt-2 text-base leading-snug">
-            This link and this browser are the only way back to your disks. Anyone with the link can manage them,
+            This link and this browser are the only way back to your floppies. Anyone with the link can manage them,
             so keep it to yourself.
           </p>
           <div className="mt-4">
@@ -104,7 +104,7 @@ export default function FirstDiskNotice({ onContinue }: { onContinue: () => void
 
       <footer className="flex items-center justify-end border-t-2 border-ink p-5">
         <DialogBtn variant="primary" onClick={onContinue}>
-          Continue to my disk
+          Continue to my floppy
         </DialogBtn>
       </footer>
     </div>

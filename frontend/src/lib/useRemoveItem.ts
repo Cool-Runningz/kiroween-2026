@@ -15,7 +15,7 @@ interface Options {
   refreshDisk: () => void;
   /** Called after a removal succeeded, with the removed item's index in `ordered`. */
   onRemoved?: (index: number, fileId: string) => void;
-  /** Called when a stale disk blocks the action, so the screen can focus "Reload disk". */
+  /** Called when a stale disk blocks the action, so the screen can focus "Reload floppy". */
   onBlockedByStale: () => void;
 }
 

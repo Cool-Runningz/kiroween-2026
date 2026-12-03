@@ -79,7 +79,7 @@ export default function DeskBar({
           to={routePaths.disks()}
           className="inline-flex min-h-11 items-center bg-ink px-3 font-mono text-xs font-semibold uppercase tracking-widest text-paper motion-safe:transition hover:bg-ink/80"
         >
-          <span aria-hidden="true">←&nbsp;</span>My disks
+          <span aria-hidden="true">←&nbsp;</span>My floppies
         </Link>
         <span aria-hidden="true" className="h-5 w-px bg-ink/40" />
         <span title={diskName} className="min-w-0 max-w-[24ch] truncate font-mono text-xs uppercase tracking-widest">

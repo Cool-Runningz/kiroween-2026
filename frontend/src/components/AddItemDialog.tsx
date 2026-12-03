@@ -64,7 +64,7 @@ export default function AddItemDialog({ diskId, kind, editing, onClose, onAdded,
       return;
     }
     if (isDiskStale(diskId)) {
-      setFormError(messageFor("STALE_WRITE")); // blocked in code; the banner offers "Reload disk"
+      setFormError(messageFor("STALE_WRITE")); // blocked in code; the banner offers "Reload floppy"
       return;
     }
     setBusy(true);
