@@ -87,7 +87,7 @@ export default function SleeveView({
       {/* Decorative: clicking the sleeve opens the disk, but it is not a second control for keyboard or screen-reader users. */}
       <div
         onClick={onOpen}
-        className="mt-32 w-full max-w-[460px] cursor-pointer motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:-translate-y-3"
+        className="mt-28 w-full max-w-[460px] cursor-pointer"
       >
         <Sleeve
           disk={{
