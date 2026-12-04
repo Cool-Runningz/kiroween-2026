@@ -38,7 +38,7 @@ Everything Kiro used is committed in [`.kiro/`](.kiro/). Kiro proposed plans and
 
 ## Run it locally
 
-You need Node.js, Docker and the AWS SAM CLI. No AWS account is needed. The step-by-step guide is in [docs/running-locally.md](docs/running-locally.md).
+You don't need to run anything to try Floppygram, since the live site above is the full app. To run it on your machine, you need Node.js, Docker and the AWS SAM CLI. No AWS account is needed. **The step-by-step setup is in [docs/running-locally.md](docs/running-locally.md).**
 
 ```bash
 cd frontend && npm install && npm test   # 579 tests
@@ -50,6 +50,6 @@ cd backend && npm install && npm test    # 382 tests
 - [Project brief](docs/project-brief.md)
 - [Build journal](docs/build-journal.md)
 - [Design handoff](docs/design/README.md)
-- [Development notes](docs/development-notes.md): per-phase run, verify and known-limitation notes from the build
+- [Development notes](docs/development-notes.md): a build record with per-phase verify steps and known limitations (not needed for setup)
 - [Accessibility checklist](docs/a11y-manual-checklist.md): the keyboard and screen-reader pass is not complete, so the app is not claimed to meet WCAG
 - [Teardown](docs/teardown.md): how to remove everything from AWS
