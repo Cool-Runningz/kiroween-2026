@@ -2,11 +2,13 @@
 
 ![Floppygram landing page: a floppy disk, Polaroids, a sticky note and a small CRT on a green desk](frontend/public/og-image.png)
 
-**Live site: https://floppygram.vercel.app\*\* (no account needed)
+**Live site:** https://floppygram.vercel.app (no account needed)
 
 Floppygram turns a floppy disk into a gift. You fill a virtual floppy with photos, a letter, and a few links, give it a color and a label, and send one private link. The person who gets it slides the disk into a small retro computer on a warm desk and opens each memory as a Polaroid, a sheet of lined paper, or a luggage tag.
 
-Built for Kiroween 2026, **Resurrection** category. It doesn't bring back floppy *storage*. It brings back the feeling of being handed one. Blog post: https://blog.alyssaholland.me/kiroween-2026-hackathon
+Built for Kiroween 2026, **Resurrection** category. It doesn't bring back floppy *storage*. It brings back the feeling of being handed one. 
+
+📝 Read [blog post](https://blog.alyssaholland.me/kiroween-2026-hackathon).
 
 ## Try it in about a minute
 
@@ -39,11 +41,7 @@ Everything Kiro used is committed in [`.kiro/`](.kiro/). Kiro proposed plans and
 ## Run it locally
 
 You don't need to run anything to try Floppygram, since the live site above is the full app. To run it on your machine, you need Node.js, Docker and the AWS SAM CLI. No AWS account is needed. **The step-by-step setup is in [docs/running-locally.md](docs/running-locally.md).**
-
-```bash
-cd frontend && npm install && npm test   # 579 tests
-cd backend && npm install && npm test    # 382 tests
-```
+å
 
 ## More
 
