@@ -7,7 +7,7 @@ export const DISK_NAME_MAX = 25;
 export const CREATOR_LABEL_MAX = 25;
 export const NOTE_MAX = 10_000;
 export const LINK_URL_MAX = 2_048;
-export const LINK_LABEL_MAX = 100;
+export const LINK_LABEL_MAX = 50;
 export const PHOTO_MAX_BYTES = 10 * 1024 * 1024;
 
 export const PHOTO_TYPES: Readonly<Record<string, readonly string[]>> = {
@@ -45,7 +45,7 @@ export function validateNoteText(text: string): ValidationResult {
 }
 
 export function validateLinkLabel(label: string): ValidationResult {
-  return checkTrimmed(label, 1, LINK_LABEL_MAX, "label", "A link label needs 1 to 100 characters.");
+  return checkTrimmed(label, 1, LINK_LABEL_MAX, "label", "A link label needs 1 to 50 characters.");
 }
 
 export function validateLinkUrl(url: string): ValidationResult {

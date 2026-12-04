@@ -88,7 +88,6 @@ export default function DeskSurface({ files, cols, single, onOpen, onPreviewErro
             key={f.fileId}
             label={f.label ?? ""}
             url={f.url ?? ""}
-            width={single ? SINGLE_WIDTH.link : undefined}
             {...common}
             onEdit={actions ? () => actions.onEdit(f.fileId) : undefined}
             onRemove={actions ? () => actions.onRemove(f.fileId) : undefined}

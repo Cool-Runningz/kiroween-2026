@@ -33,7 +33,7 @@ export interface LinkInput {
 export const MAX_FILE_NAME_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 10_000;
 export const MAX_LINK_URL_LENGTH = 2_048;
-export const MAX_LINK_LABEL_LENGTH = 100;
+export const MAX_LINK_LABEL_LENGTH = 50;
 
 function fail(field: string, message: string): { ok: false; field: string; message: string } {
   return { ok: false, field, message };
@@ -123,7 +123,7 @@ export function validateNote(body: unknown): ValidationResult<NoteInput> {
   return { ok: true, value: { text } };
 }
 
-/** Validates a link body: http(s) URL up to 2,048 characters and a 1 to 100 character label. */
+/** Validates a link body: http(s) URL up to 2,048 characters and a 1 to 50 character label. */
 export function validateLink(body: unknown): ValidationResult<LinkInput> {
   const input = asObject(body);
   if (!input) return fail("body", "Request body must be a JSON object");
@@ -146,7 +146,7 @@ export function validateLink(body: unknown): ValidationResult<LinkInput> {
   if (typeof input.label !== "string") return fail("label", "label must be a string");
   const label = input.label.trim();
   if (label.length < 1 || label.length > MAX_LINK_LABEL_LENGTH) {
-    return fail("label", "label must be 1 to 100 characters");
+    return fail("label", "label must be 1 to 50 characters");
   }
 
   return { ok: true, value: { url, label } };

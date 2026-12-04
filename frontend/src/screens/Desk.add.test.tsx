@@ -177,7 +177,7 @@ describe("Add link", () => {
     await user.click(within(dialog).getByRole("button", { name: "Add link" }));
     const alerts = within(dialog).getAllByRole("alert").map((a) => a.textContent);
     expect(alerts.some((t) => /http/.test(t ?? ""))).toBe(true);
-    expect(alerts.some((t) => /1 to 100/.test(t ?? ""))).toBe(true);
+    expect(alerts.some((t) => /1 to 50/.test(t ?? ""))).toBe(true);
     expect(fetchMock.mock.calls.some(([, i]) => (i as RequestInit | undefined)?.method === "POST")).toBe(false);
   });
 });

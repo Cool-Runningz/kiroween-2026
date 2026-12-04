@@ -75,12 +75,12 @@ describe("validateLink", () => {
     if (!r.ok) expect(r.message).not.toContain(url);
   });
 
-  it("enforces URL length 2,048 and label length 100", () => {
+  it("enforces URL length 2,048 and label length 50", () => {
     const base = "https://example.com/";
     expect(validateLink(link({ url: base + "a".repeat(2048 - base.length) })).ok).toBe(true);
     expect(validateLink(link({ url: base + "a".repeat(2049 - base.length) })).ok).toBe(false);
-    expect(validateLink(link({ label: "a".repeat(100) })).ok).toBe(true);
-    expect(validateLink(link({ label: "a".repeat(101) })).ok).toBe(false);
+    expect(validateLink(link({ label: "a".repeat(50) })).ok).toBe(true);
+    expect(validateLink(link({ label: "a".repeat(51) })).ok).toBe(false);
     expect(validateLink(link({ label: "  " })).ok).toBe(false);
   });
 });

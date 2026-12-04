@@ -37,7 +37,7 @@ export default function ShareDialog({ diskId, diskName, onClose }: ShareDialogPr
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 shrink-0 px-2 font-mono text-xl"
+          className="flex h-12 w-12 shrink-0 items-center justify-center border-2 border-ink font-mono text-4xl leading-none"
         >
           <span aria-hidden>×</span>
           <span className="sr-only">Close</span>

@@ -25,8 +25,8 @@ describe("text bounds", () => {
     expect(ok(validateNoteText(""))).toBe(false);
     expect(ok(validateNoteText("a".repeat(10_000)))).toBe(true);
     expect(ok(validateNoteText("a".repeat(10_001)))).toBe(false);
-    expect(ok(validateLinkLabel("a".repeat(100)))).toBe(true);
-    expect(ok(validateLinkLabel("a".repeat(101)))).toBe(false);
+    expect(ok(validateLinkLabel("a".repeat(50)))).toBe(true);
+    expect(ok(validateLinkLabel("a".repeat(51)))).toBe(false);
   });
 });
 
