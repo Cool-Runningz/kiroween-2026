@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1200" width="1800" height="1200">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;display=swap');
+      text { font-family: 'Caveat', 'Comic Sans MS', cursive; fill: #1e1e1e; }
+      .b { font-weight: 700; }
+      .g { fill: #555; }
+      .p { fill: #8F46FF; }
+      .box { fill: #fff; stroke: #1e1e1e; stroke-width: 4; }
+      .arr { fill: none; stroke: #1e1e1e; stroke-width: 4; stroke-linecap: round; }
+    </style>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+    </filter>
+    <marker id="head" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#1e1e1e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1800" height="1200" fill="#fffdf8"/>
+
+  <!-- title -->
+  <text x="900" y="100" text-anchor="middle" font-size="84" class="b p">Floppygram Architecture</text>
+  <text x="900" y="148" text-anchor="middle" font-size="36" class="g">a virtual floppy disk you can give to someone, on a serverless AWS stack</text>
+
+  <g filter="url(#rough)">
+    <!-- Vercel -->
+    <rect class="box" x="60" y="190" width="300" height="130" rx="12"/>
+    <polygon points="110,225 150,295 70,295" fill="#1e1e1e" transform="translate(10 0)"/>
+    <!-- Browser -->
+    <rect class="box" x="60" y="400" width="300" height="300" rx="12"/>
+    <line x1="60" y1="452" x2="360" y2="452" stroke="#1e1e1e" stroke-width="4"/>
+    <circle cx="92" cy="426" r="8" fill="#e8553d"/><circle cx="122" cy="426" r="8" fill="#f2b83c"/><circle cx="152" cy="426" r="8" fill="#4caf50"/>
+    <!-- API Gateway -->
+    <rect class="box" x="560" y="450" width="240" height="180" rx="12"/>
+    <rect x="640" y="468" width="80" height="80" rx="14" fill="#E7157B" stroke="#1e1e1e" stroke-width="3"/>
+    <!-- Lambda -->
+    <rect class="box" x="1000" y="430" width="260" height="220" rx="12"/>
+    <rect x="1090" y="448" width="80" height="80" rx="14" fill="#ED7100" stroke="#1e1e1e" stroke-width="3"/>
+    <!-- DynamoDB -->
+    <rect class="box" x="1440" y="200" width="300" height="240" rx="12"/>
+    <rect x="1460" y="220" width="80" height="80" rx="14" fill="#3B48CC" stroke="#1e1e1e" stroke-width="3"/>
+    <!-- S3 -->
+    <rect class="box" x="1440" y="640" width="300" height="240" rx="12"/>
+    <rect x="1460" y="660" width="80" height="80" rx="14" fill="#3F8624" stroke="#1e1e1e" stroke-width="3"/>
+    <!-- Kiro -->
+    <rect x="60" y="1040" width="1680" height="125" rx="14" fill="#f4edff" stroke="#8F46FF" stroke-width="4" stroke-dasharray="14 10"/>
+    <rect x="86" y="1062" width="80" height="80" rx="14" fill="#8F46FF" stroke="#1e1e1e" stroke-width="3"/>
+
+    <!-- arrows -->
+    <path class="arr" d="M210 322 L210 396" marker-end="url(#head)"/>
+    <path class="arr" d="M364 540 L556 540" marker-start="url(#head)" marker-end="url(#head)"/>
+    <path class="arr" d="M804 540 L996 540" marker-start="url(#head)" marker-end="url(#head)"/>
+    <path class="arr" d="M1262 490 C1350 490 1350 340 1436 335" marker-end="url(#head)"/>
+    <path class="arr" d="M1262 590 C1350 590 1350 745 1436 750" marker-end="url(#head)"/>
+    <path class="arr" d="M210 704 C210 960 1200 990 1436 800" marker-end="url(#head)" stroke-dasharray="2 12"/>
+  </g>
+
+  <!-- icon glyphs (unfiltered, crisp) -->
+  <!-- browser content -->
+  <text x="210" y="515" text-anchor="middle" font-size="50" class="b">Browser</text>
+  <text x="210" y="565" text-anchor="middle" font-size="32">React + TypeScript</text>
+  <text x="210" y="605" text-anchor="middle" font-size="32">Zustand, Tailwind</text>
+  <text x="210" y="655" text-anchor="middle" font-size="28" class="g">creator desk, recipient desk</text>
+  <!-- vercel -->
+  <text x="185" y="250" font-size="46" class="b">Vercel</text>
+  <text x="185" y="292" font-size="27" class="g">static React app</text>
+  <!-- api gateway -->
+  <text x="680" y="523" text-anchor="middle" font-size="46" font-weight="700" style="fill:#fff">{ }</text>
+  <text x="680" y="590" text-anchor="middle" font-size="38" class="b">API Gateway</text>
+  <text x="680" y="620" text-anchor="middle" font-size="26" class="g">REST, throttled</text>
+  <!-- lambda -->
+  <text x="1130" y="515" text-anchor="middle" font-size="68" font-weight="700" style="fill:#fff">λ</text>
+  <text x="1130" y="575" text-anchor="middle" font-size="42" class="b">Lambda</text>
+  <text x="1130" y="607" text-anchor="middle" font-size="26" class="g">one function</text>
+  <text x="1130" y="636" text-anchor="middle" font-size="26" class="g">internal router</text>
+  <text x="1130" y="412" text-anchor="middle" font-size="27" class="g">/disks  /files  /sharing  /shared</text>
+  <!-- dynamo -->
+  <ellipse cx="1500" cy="244" rx="22" ry="7" fill="#fff"/>
+  <path d="M1478 244 v36 a22 7 0 0 0 44 0 v-36" fill="none" stroke="#fff" stroke-width="4"/>
+  <path d="M1478 262 a22 7 0 0 0 44 0" fill="none" stroke="#fff" stroke-width="4"/>
+  <text x="1555" y="268" font-size="40" class="b">DynamoDB</text>
+  <text x="1590" y="348" text-anchor="middle" font-size="27">single table, on-demand</text>
+  <text x="1590" y="380" text-anchor="middle" font-size="27">token hashes only</text>
+  <text x="1590" y="412" text-anchor="middle" font-size="27">never the raw tokens</text>
+  <!-- s3 -->
+  <ellipse cx="1500" cy="687" rx="24" ry="7" fill="#fff"/>
+  <path d="M1476 687 l6 38 q18 8 36 0 l6 -38" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <text x="1560" y="710" font-size="42" class="b">S3</text>
+  <text x="1590" y="788" text-anchor="middle" font-size="27">private bucket</text>
+  <text x="1590" y="820" text-anchor="middle" font-size="27">pending → committed</text>
+  <text x="1590" y="852" text-anchor="middle" font-size="27">pending expires in 7 days</text>
+  <!-- kiro ghost -->
+  <g transform="translate(106 1080) scale(2.4)">
+    <path d="M3.80081 18.5661C1.32306 24.0572 6.59904 25.434 10.4904 22.2205C11.6339 25.8242 15.926 23.1361 17.4652 20.3445C20.8578 14.1915 19.4877 7.91459 19.1361 6.61988C16.7244 -2.20972 4.67055 -2.21852 2.59581 6.6649C2.11136 8.21946 2.10284 9.98752 1.82846 11.8233C1.69011 12.749 1.59258 13.3398 1.23436 14.3135C1.02841 14.8733 0.745043 15.3704 0.299833 16.2082C-0.391594 17.5095 -0.0998802 20.021 3.46397 18.7186V18.7195L3.80081 18.5661Z" fill="#fff"/>
+    <path d="M10.9614 10.4413C9.97202 10.4413 9.82422 9.25893 9.82422 8.55407C9.82422 7.91791 9.93824 7.4124 10.1542 7.09197C10.3441 6.81003 10.6158 6.66699 10.9614 6.66699C11.3071 6.66699 11.6036 6.81228 11.8128 7.09892C12.0511 7.42554 12.177 7.92861 12.177 8.55407C12.177 9.73591 11.7226 10.4413 10.9616 10.4413H10.9614Z" fill="#000"/>
+    <path d="M15.0318 10.4413C14.0423 10.4413 13.8945 9.25893 13.8945 8.55407C13.8945 7.91791 14.0086 7.4124 14.2245 7.09197C14.4144 6.81003 14.6861 6.66699 15.0318 6.66699C15.3774 6.66699 15.6739 6.81228 15.8831 7.09892C16.1214 7.42554 16.2474 7.92861 16.2474 8.55407C16.2474 9.73591 15.793 10.4413 15.0319 10.4413H15.0318Z" fill="#000"/>
+  </g>
+  <text x="200" y="1100" font-size="48" class="b p">Built with Kiro</text>
+  <text x="200" y="1146" font-size="32">6 specs · 5 steering docs · build-journal hook · MCP: Magic Patterns, Chrome DevTools, Agent Toolkit for AWS</text>
+
+  <!-- arrow labels -->
+  <text x="235" y="365" font-size="30">1  loads the app</text>
+  <text x="460" y="478" text-anchor="middle" font-size="30">2  JSON</text>
+  <text x="460" y="510" text-anchor="middle" font-size="30">over HTTPS</text>
+  <text x="460" y="582" text-anchor="middle" font-size="26" class="g">secret token</text>
+  <text x="460" y="612" text-anchor="middle" font-size="26" class="g">in the header</text>
+  <text x="900" y="515" text-anchor="middle" font-size="30">any route</text>
+  <text x="900" y="585" text-anchor="middle" font-size="30">proxy</text>
+  <text x="1335" y="350" text-anchor="middle" font-size="28">read, write</text>
+  <text x="1300" y="712" text-anchor="middle" font-size="28">signed URLs,</text>
+  <text x="1300" y="742" text-anchor="middle" font-size="28">copy, delete</text>
+  <text x="735" y="975" text-anchor="middle" font-size="34">3  photos go straight to S3 with a short-lived signed URL</text>
+</svg>

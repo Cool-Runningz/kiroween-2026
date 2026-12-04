@@ -1,0 +1,174 @@
+# Development notes
+
+Per-phase run, verify and known-limitation notes written while building. Some limitations listed here were fixed in later phases; treat this file as a build record, not current status.
+
+## Local development
+
+### Create the local DynamoDB table
+
+1. Start DynamoDB Local (requires Docker):
+
+   ```bash
+   docker run --rm -p 8000:8000 amazon/dynamodb-local \
+     -jar DynamoDBLocal.jar -sharedDb -inMemory
+   ```
+
+2. In another terminal, create the table (no AWS CLI needed):
+
+   ```bash
+   cd backend
+   node scripts/create-local-table.mjs
+   ```
+
+   The script creates `FloppygramTable` (PK/SK, GSI1, GSI2, on-demand billing) at `http://localhost:8000`. It sets dummy credentials and region `us-east-1` if none are configured. Override the defaults with `DYNAMODB_LOCAL_ENDPOINT` or `TABLE_NAME`.
+
+   The database is in-memory, so rerun the script each time DynamoDB Local restarts. Running it again against the same instance is safe: it reports that the table already exists and exits 0.
+
+## Phase 2: run and verify locally
+
+Phase 2 (disk persistence) runs entirely on your machine. It needs no AWS account, AWS credentials, or AWS CLI, and nothing is deployed. Run each long-running command in its own terminal.
+
+1. **DynamoDB Local** (requires Docker). Use the `docker run` command from the section above.
+2. **Create the table**, from `backend/`:
+
+   ```bash
+   node scripts/create-local-table.mjs
+   ```
+
+3. **SAM Local**, from `backend/`. Copy `env.json.example` to `env.json` first if you have not already. It supplies `DYNAMODB_ENDPOINT`, `TABLE_NAME`, `BUCKET_NAME`, and `ALLOWED_ORIGIN`.
+
+   ```bash
+   sam build
+   sam local start-api --port 3000 --env-vars env.json
+   ```
+
+4. **Vite dev server**, from `frontend/`:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open `http://localhost:5173`. In development the page includes a dev-only test page for exercising the disk API.
+
+5. **Run the checks**, from `backend/`, in another terminal:
+
+   ```bash
+   scripts/phase2-journey.sh
+   scripts/check-cors.sh
+   ```
+
+   `phase2-journey.sh` walks the whole flow with `curl` (create, list, get, update, save, stale save, delete, wrong or missing token). It reads `API_URL` (default `http://127.0.0.1:3000`). To also check that the management token never appears in logs, capture SAM Local output to a file and pass that file as an argument. `check-cors.sh` sends preflight requests from `http://localhost:5173` and checks the CORS headers.
+
+Unit tests need none of the above. Run `npx vitest --run` in `backend/` or `frontend/`.
+
+**Data is lost on restart.** DynamoDB Local runs in memory. When it restarts, all data is wiped and every management token issued before then stops working. Rerun the table script and create new disks.
+
+## Phase 2 known limitations
+
+These gaps are deliberate. Later phases and the Phase 4 UI are expected to handle them.
+
+- **Lost create response.** The first `POST /disks` returns the management token once. If that response is lost (network failure, closed tab), the disk exists but its creator cannot manage it. The Phase 4 UI is expected to mitigate this.
+- **No idempotency on first create.** Repeating a `POST /disks` that has no token creates a separate identity, a new management token, and a separate disk. The earlier identity and disk stay unreachable by the new token. A client that still holds its original token should send it. Idempotency keys and deduplication are out of scope for the MVP. This is the retry variant of the lost create response above.
+- **Identity items persist.** Deleting every disk in a management identity does not delete the identity. The token stays valid and `GET /disks` returns an empty list. The storage cost is tiny and accepted.
+- **The token controls everything.** Anyone holding a management token can manage all disks in its identity. Losing the token means losing access.
+- **The 50-disk limit is approximate.** It applies per management identity, does not limit how many identities a caller can create, and there is no rate limiting in Phase 2.
+- **Eventually consistent list.** `GET /disks` and the 50-disk count read `GSI1`, which is eventually consistent on AWS, so a just-created disk can be briefly missing from a list. DynamoDB Local does not reproduce this. The journey script retries list checks to allow for it.
+- **Draft versus published.** Edits (`PUT /disks/{diskId}`) change only the draft. Save copies the draft into the published fields (`name`, `creatorLabel`, `colors`, `labelStyle`) and increments `publishedGeneration`. Phase 2 responses show the draft values. Phase 5 recipient views are expected to read the published fields and treat a disk with no `savedAt` as not yet shared.
+- **Not deployed.** The Phase 1 deployment tasks remain on hold, and Phase 2 has not been deployed to AWS.
+
+## Phase 3: file uploads, run and verify locally
+
+Phase 3 (photos, notes, links) also runs entirely on your machine. It needs no AWS account, AWS credentials, or AWS CLI, and nothing is deployed. MinIO stands in for S3. Run each long-running command in its own terminal.
+
+1. **DynamoDB Local** and the **table**: same as Phase 2.
+2. **MinIO** (requires Docker). The official MinIO images can no longer be pulled, so this uses a pinned community rebuild of the last release. Choose your own local-only root credentials and do not commit them. Do not publish the ports beyond your machine.
+
+   ```bash
+   docker run -d --name floppygram-minio -p 9000:9000 -p 9001:9001 \
+     -e MINIO_ROOT_USER=<your local user> \
+     -e MINIO_ROOT_PASSWORD=<your local password> \
+     -e MINIO_API_CORS_ALLOW_ORIGIN=http://localhost:5173 \
+     ghcr.io/coollabsio/minio:RELEASE.2025-10-15T17-29-55Z \
+     server /data --console-address ":9001"
+   ```
+
+   MinIO needs a few seconds to start. Check it with `curl http://localhost:9000/minio/health/live`.
+
+3. **Create the bucket**, from `backend/`. The script reads `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` from your environment, so export the same values you gave the container.
+
+   ```bash
+   node scripts/create-local-bucket.mjs
+   ```
+
+   It creates `floppygram-local-bucket` and a 7-day expiration rule on `uploads/pending/` only, then reads the rule back. It is safe to re-run. Override the defaults with `S3_LOCAL_ENDPOINT` or `BUCKET_NAME`. It does not set CORS (see the limitations below).
+
+4. **Set `env.json`**, in `backend/`. Copy `env.json.example` if you have not already, and fill in the MinIO keys. `env.json` is gitignored; never commit real values.
+
+   | Key | Value |
+   | --- | --- |
+   | `S3_ENDPOINT` | `http://host.docker.internal:9000`. How the Lambda container reaches MinIO. |
+   | `S3_PUBLIC_ENDPOINT` | `http://localhost:9000`. The host that goes into signed URLs, so the browser can reach MinIO. |
+   | `S3_ACCESS_KEY_ID` | `<your local MinIO access key>` (the root user above) |
+   | `S3_SECRET_ACCESS_KEY` | `<your local MinIO secret key>` (the root password above) |
+
+5. **SAM Local** and **Vite**: same commands as Phase 2.
+6. **Run the checks**, from `backend/`, in another terminal:
+
+   ```bash
+   scripts/phase3-journey.sh
+   scripts/check-cors.sh
+   ```
+
+   `phase3-journey.sh` walks photos, notes, links, limits, save and delete with `curl`. Like the Phase 2 script it reads `API_URL` and takes an optional SAM Local log file to scan for leaked tokens and signed-URL text. It also talks to DynamoDB Local for one step, so `DYNAMODB_LOCAL_ENDPOINT` and `TABLE_NAME` apply. `check-cors.sh` sends preflight requests from `http://localhost:5173` to the API.
+
+### Phase 3 constants
+
+| Limit | Value |
+| --- | --- |
+| Per file | 10 MB |
+| Per disk | 25 MB |
+| Items per disk | 100 |
+| Upload URL lifetime | 15 minutes |
+| Download URL lifetime | 5 minutes |
+
+## Phase 3 known limitations
+
+- **Upload-time size enforcement is unproven on real S3.** MinIO rejected a mismatched length and type in the local check. Real S3 has not been tested. Presigned `PUT` is kept provisionally; presigned POST with `content-length-range` is the documented fallback. `HeadObject` at confirmation is the authority either way.
+- **The 25 MB cap is a reservation cap, not a physical bound.** An oversized object can be stored temporarily under `uploads/pending/`. It is never promoted, and is deleted on failed verification or expires after 7 days.
+- **Signed URLs stay valid until they expire.** This includes download URLs after a share revoke or disk delete, and an upload URL issued before a disk delete. A late upload is removed by the 7-day lifecycle rule.
+- **Orphans and leftovers.**
+  - A copy made by a confirmation that crashed before finalizing stays until the creator retries, cancels, or deletes the disk.
+  - Removed and replaced photos keep their S3 objects until the disk is deleted, so storage no longer counted toward capacity can accumulate.
+  - Superseded and removed items stay as rows until the disk is deleted, so stored rows can exceed 100.
+  - Abandoned pending objects expire after 7 days, but their photo items stay until cancelled.
+- **Delete can ask you to retry.** After a crashed confirmation, `DELETE` can return a retryable `409` for a short lease period. A disk being deleted is hidden until the delete completes.
+- **No rate limiting** on upload requests.
+- **MinIO and S3 CORS differ.** MinIO Community has no per-bucket CORS. Local CORS is the server-wide `MINIO_API_CORS_ALLOW_ORIGIN` variable set on the container, while the deployed bucket uses per-bucket `CorsRules` in `template.yaml`. A passing local CORS check does not prove the deployed rules.
+- **No real-bucket check yet.** Signing, CORS, the `HeadObject` 404 on a missing key, and signed-header enforcement have only been checked against MinIO. One real-bucket check is deferred until an AWS account exists.
+- **Not deployed.** Phase 3 has not been deployed to AWS.
+
+## Phase 4: the creator desk, run and verify locally
+
+Phase 4 is the creator-facing interface in `frontend/`. It uses the same local stack as Phases 2 and 3: DynamoDB Local, the table script, MinIO, the bucket script, `env.json`, SAM Local and the Vite dev server. Use the commands from those sections. No AWS account is needed and nothing is deployed.
+
+From `frontend/`:
+
+```bash
+npm run dev        # Vite dev server at http://localhost:5173
+npm run typecheck
+npm test           # vitest --run
+```
+
+The manual accessibility checklist is [docs/a11y-manual-checklist.md](docs/a11y-manual-checklist.md).
+
+## Phase 4 known limitations
+
+- **No item reordering.** The backend returns no creation order, so the desk orders items by type, then `addedInGeneration`, then `fileId`. There are no reorder controls (Open Decision 6, Option A). An edited note or link gets a new `fileId`, so it can move position.
+- **No `labelLine`.** The second label line from the design is omitted. The label shows the disk name only (Open Decision 9, Option A).
+- **Ghost Edition is only the ghost mark on the disk label.** It is stored as a marker in the `colors` array. The desk, the My Disks shelf and the sleeve do not treat it as a separate look.
+- **Mute control wording is open.** The mute button uses `aria-pressed` and a name that states the current state, as Requirement 14.3 says. The Magic Patterns frame changes only the name. The developer has not decided between them.
+- **Unsaved state is unknown after a reload.** Unsaved changes are tracked for the current browser session only. After a reload the app cannot tell whether the working state differs from the saved one.
+- **Nothing is verified against real S3.** Uploads and previews were only run against MinIO.
+- **The manual checklist has not been run.** [docs/a11y-manual-checklist.md](docs/a11y-manual-checklist.md) (contrast, 320 px, VoiceOver) is still unchecked. The jsdom axe tests cannot judge color contrast.
+- **No mobile layouts.** Desktop and tablet only, with no horizontal scrolling at 320 px (Open Decision 10, Option A).
+- **Not deployed.** Phase 4 has not been deployed.
